@@ -673,5 +673,30 @@
     "abcDisponibilidade": "nao",
     "instagram": "rony_mattos",
     "whatsapp": "35999087116"
+  },
+  {
+    "nome": "DJ Mirão",
+    "categoria": "artista",
+    "tipoArtista": "DJ",
+    "foto": "dj-mirao.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "djmirao",
+    "whatsapp": ""
+  },
+  {
+    "nome": "Márcio Mendonça",
+    "referencia": "Banda Tequila",
+    "categoria": "artista",
+    "tipoArtista": "Cantor solo",
+    "foto": "marcio-mendonca.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "marcio_mendonca_cantor",
+    "whatsapp": ""
   }
 ]
