@@ -564,6 +564,24 @@
   @media (prefers-color-scheme: dark){
     .btn-fav[aria-pressed="true"]{color:#fbbf24; border-color:#fbbf24; background:rgba(251,191,36,.12)}
   }
+  /* ---------- v27.1: botões de compartilhar e montar equipe menores no canto superior direito ---------- */
+  .card-topo{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
+  .card-topo .name{flex:1 1 auto; min-width:0}
+  .card-util{display:flex; align-items:center; gap:5px; flex:none; margin:-4px -4px 0 0}
+  .btn-util{
+    position:relative; display:inline-flex; align-items:center; justify-content:center;
+    width:23px; height:23px; padding:0; border-radius:7px;
+    border:1px solid var(--line); background:transparent; color:var(--muted);
+    cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+    transition:color .15s, border-color .15s, background-color .15s, transform .08s;
+  }
+  .btn-util::after{content:""; position:absolute; inset:-4px -2px}
+  .btn-util svg{width:12px; height:12px; fill:currentColor; flex:none}
+  @media (hover:hover){ .btn-util:hover{color:var(--text); border-color:var(--muted); background:var(--bg)} }
+  .btn-util:active{transform:scale(.92)}
+  .btn-util:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .balao-contato li.card .card-util{margin-top:0; margin-right:16px}
+  @media (prefers-reduced-motion: reduce){ .btn-util{transition:none} .btn-util:active{transform:none} }
 </style>
 </head>
 <body>
@@ -753,7 +771,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v27
+    Lista de Contatos de Músicos · v27.1
   </footer>
 </div>
 
@@ -1807,7 +1825,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v27";
+const VERSAO_LISTA = "v27.1";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -2648,7 +2666,36 @@ function criarCartao(c, estado = abertos, noBalao = false){
     tags.appendChild(t);
   });
 
-  corpo.append(nome, local, tags);
+  const topo = document.createElement("div");
+  topo.className = "card-topo";
+  topo.appendChild(nome);
+  if(!PREVIA){
+    const util = document.createElement("div");
+    util.className = "card-util";
+    const bSh = document.createElement("button");
+    bSh.type = "button"; bSh.className = "btn-util btn-share";
+    bSh.title = "Compartilhar contato";
+    bSh.setAttribute("aria-label", "Compartilhar link direto de " + c.nome);
+    bSh.appendChild(criarIcone("i-share"));
+    bSh.addEventListener("click", () => compartilharContato(c, bSh));
+    util.appendChild(bSh);
+
+    if(c._slug){
+      const marcado = favs.has(c._slug);
+      const bFav = document.createElement("button");
+      bFav.type = "button"; bFav.className = "btn-util btn-fav";
+      bFav.dataset.favSlug = c._slug;
+      bFav.setAttribute("aria-pressed", String(marcado));
+      bFav.title = marcado ? "Remover dos favoritos" : "Salvar nos favoritos (montar equipe)";
+      bFav.setAttribute("aria-label", (marcado ? "Remover " : "Salvar ") + c.nome + " nos favoritos");
+      bFav.appendChild(criarIcone(marcado ? "i-star-fill" : "i-star"));
+      bFav.addEventListener("click", () => alternarFav(c));
+      util.appendChild(bFav);
+    }
+    topo.appendChild(util);
+  }
+
+  corpo.append(topo, local, tags);
   if(c.logo){                                     // v21: a logo recortada, embaixo da foto (o "Perfil completo" vem depois dela)
     const src = urlLogo(c.logo);                  // v23.1: da pasta logos
     if(src && LOGO_MARCA_DAGUA) li.appendChild(criarMarcaDagua(li, src));   // v24: marca d'água no meio do cartão
@@ -2747,29 +2794,6 @@ function criarCartao(c, estado = abertos, noBalao = false){
   const em = linkEmail(c.email);
   if(em) acoes.appendChild(contado(botaoLink(em, "E-mail de " + c.nome, "i-mail", BOTOES_SO_ICONE), c, "email"));
   listaLinks(c).forEach(l => acoes.appendChild(contado(botaoLink(l.url, l.rotulo, iconeDoLink(l.url, l.rotulo)), c, "link", l.rotulo)));
-
-  if(!PREVIA){
-    const bSh = document.createElement("button");
-    bSh.type = "button"; bSh.className = "btn so-icone btn-share";
-    bSh.title = "Compartilhar contato";
-    bSh.setAttribute("aria-label", "Compartilhar link direto de " + c.nome);
-    bSh.appendChild(criarIcone("i-share"));
-    bSh.addEventListener("click", () => compartilharContato(c, bSh));
-    acoes.appendChild(bSh);
-
-    if(c._slug){
-      const marcado = favs.has(c._slug);
-      const bFav = document.createElement("button");
-      bFav.type = "button"; bFav.className = "btn so-icone btn-fav";
-      bFav.dataset.favSlug = c._slug;
-      bFav.setAttribute("aria-pressed", String(marcado));
-      bFav.title = marcado ? "Remover dos favoritos" : "Salvar nos favoritos (montar equipe)";
-      bFav.setAttribute("aria-label", (marcado ? "Remover " : "Salvar ") + c.nome + " nos favoritos");
-      bFav.appendChild(criarIcone(marcado ? "i-star-fill" : "i-star"));
-      bFav.addEventListener("click", () => alternarFav(c));
-      acoes.appendChild(bFav);
-    }
-  }
 
   if(acoes.children.length) corpo.append(acoes);
   if(painelFones) corpo.append(painelFones);
@@ -3440,7 +3464,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v27.html
+ Arquivo: Lista_Contatos_Musicos_v27.1.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -4127,6 +4151,23 @@ v27 — 2026-11-29
       * Registro anônimo de buscas sem resultado em nenhuma aba na coleção
         "buscas_vazias" do Firestore (requer regras v14; visualizado no
         Painel v31), além das ações "compartilhar" e "vcard" nos cliques.
+  - Pendências:
+      * A questão de contatos ocultos (que permanecem no contatos.json
+        público com "oculto": true) e cadastros excluídos (cujo documento
+        em cadastros/{id} permanece no Firestore).
+  - Sugestões (não realizadas por enquanto):
+      * Selo Membro ABC clicável (para abrir o cartão do artista/banda).
+      * Filtros na URL generalizando ?so=acordeonistas (ex.:
+        ?aba=musico&i=bateria ou ?aba=empresa) — por enquanto fica somente
+        ?so=acordeonistas (além do link direto ?c=...).
+
+v27.1 — 2026-11-29
+  - Layout dos cartões:
+      * Os botões de compartilhar contato e favoritar/montar equipe (⭐)
+        foram movidos para o canto superior direito de cada cartão, separados
+        dos botões de contato e links, com metade do tamanho (23×23 px) e
+        espaçamento seguro para nunca sobrepor nomes compridos, selos ou o
+        botão de fechar no balão de @menção.
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
