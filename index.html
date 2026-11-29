@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Lista de contatos de músicos, técnicos, artistas, bandas, cantores e empresas da música.">
+<meta property="og:title" content="Contatos dos Músicos">
+<meta property="og:description" content="Encontre músicos, técnicos, artistas, bandas e empresas da música por cidade e atuação.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23b4531a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%F0%9F%AA%97%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
 <title>Contatos dos Músicos</title>
 <style>
   :root{
@@ -107,8 +116,9 @@
   /* o contador pode ter o nome dos instrumentos marcados: usa até 2 linhas e os botões ao lado não quebram */
   #contador{flex:1 1 auto; min-width:0; overflow-wrap:anywhere; padding-right:8px; line-height:1.25;
     display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden}
-  .botoes{flex:none; flex-wrap:nowrap}
+  .botoes{flex:0 1 auto; flex-wrap:wrap; justify-content:flex-end}
   .shuffle{white-space:nowrap}
+  .shuffle.ativo{background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:700}
   .filtros{position:relative; margin-top:8px}
   .filtros[hidden]{display:none}
   .filtros-rail{
@@ -505,6 +515,55 @@
   .outras-abas{margin:2px 0 12px; font-size:.92rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px; align-items:center}
   .ir-aba{font:inherit; font-size:.9rem; font-weight:650; padding:5px 12px; border-radius:999px; border:1px solid var(--line);
     background:var(--card); color:var(--accent); cursor:pointer}
+
+  /* ---------- v27: filtro de cidade/raio, disponíveis, link direto, vCard, favoritos, balão multi-perfil e lote ---------- */
+  .painel-local{
+    margin-top:8px; padding:10px 12px; background:var(--card); border:1px solid var(--line); border-radius:12px;
+    display:grid; gap:8px; font-size:.86rem;
+  }
+  .painel-local[hidden]{display:none}
+  .painel-local-linha{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .painel-local label{display:grid; gap:3px; font-size:.76rem; font-weight:650; color:var(--muted)}
+  .painel-local select{
+    width:100%; min-width:0; padding:7px 9px; border-radius:8px; border:1px solid var(--line);
+    background:var(--bg); color:var(--text); font:inherit; font-size:.86rem;
+  }
+  .painel-local-rodape{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+  .dica-local{font-size:.78rem; color:var(--muted); flex:1 1 auto}
+  .chip-livre{--h:138}
+  .banner-topo{
+    margin:0 0 12px; padding:10px 12px; background:var(--accent-soft); border:1px solid var(--accent); border-radius:12px;
+    display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:.88rem;
+  }
+  .banner-topo[hidden]{display:none}
+  .banner-topo .banner-acoes{display:flex; flex-wrap:wrap; gap:6px}
+  .btn-fav[aria-pressed="true"]{color:#d97706; border-color:#d97706; background:rgba(217,119,6,.1)}
+  .btn-share.copiado{color:var(--wpp); border-color:var(--wpp)}
+  .vcard-btn{
+    display:inline-flex; align-items:center; gap:6px; margin-top:9px; padding:6px 12px; min-height:32px;
+    border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--muted);
+    font:inherit; font-size:.8rem; font-weight:600; cursor:pointer;
+  }
+  .vcard-btn:active{background:var(--accent-soft); color:var(--accent)}
+  .vcard-btn svg{width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none}
+  .balao-contato-abas{display:flex; flex-wrap:wrap; gap:5px; padding:4px 28px 6px 4px}
+  .balao-contato-abas[hidden]{display:none}
+  .balao-aba{
+    font:inherit; font-size:.78rem; font-weight:650; padding:4px 10px; border-radius:999px;
+    border:1px solid var(--line); background:var(--card); color:var(--muted); cursor:pointer;
+  }
+  .balao-aba[aria-pressed="true"]{background:var(--accent-soft); border-color:var(--accent); color:var(--accent)}
+  .mais-box{display:flex; flex-direction:column; align-items:center; gap:6px; margin:16px 0 4px}
+  .mais-box[hidden]{display:none}
+  .mais-box .shuffle{padding:9px 18px; font-size:.88rem; font-weight:650}
+  @media (min-width:900px){
+    .painel-local{order:3}
+    .painel-local-linha{grid-template-columns:1fr}
+  }
+  html.modo-previa #bannerCompartilhado, html.modo-previa #barraFavs, html.modo-previa #maisBox{display:none !important}
+  @media (prefers-color-scheme: dark){
+    .btn-fav[aria-pressed="true"]{color:#fbbf24; border-color:#fbbf24; background:rgba(251,191,36,.12)}
+  }
 </style>
 </head>
 <body>
@@ -542,6 +601,52 @@
       <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
     </g>
   </symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M3.6 9h16.8M3.6 15h16.8"/>
+      <path d="M12 3a13.5 13.5 0 0 1 0 18 13.5 13.5 0 0 1 0-18"/>
+    </g>
+  </symbol>
+  <symbol id="i-spotify" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10" fill="#1db954"/>
+    <path d="M7.2 9.4c3.2-.9 7.1-.6 9.9.9M7.9 12.6c2.6-.7 5.8-.5 8.1.8M8.6 15.6c2-.5 4.4-.3 6.2.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-deezer" viewBox="0 0 24 24">
+    <path fill="#a238ff" d="M12 20.5s-7.5-4.7-9.2-9.2C1.7 8.4 3.4 5 6.8 5c2 0 3.7 1.1 5.2 2.9C13.5 6.1 15.2 5 17.2 5c3.4 0 5.1 3.4 4 6.3-1.7 4.5-9.2 9.2-9.2 9.2z"/>
+  </symbol>
+  <symbol id="i-soundcloud" viewBox="0 0 24 24">
+    <path fill="#ff5500" d="M11.6 17.5h6.7a3.2 3.2 0 0 0 .3-6.4 4.7 4.7 0 0 0-8.6-1.8v8.2h1.6zm-3.1 0h1.4V9.7H8.5v7.8zm-2.8 0h1.4v-6.1H5.7v6.1zm-2.7 0h1.3v-4.2H3v4.2z"/>
+  </symbol>
+  <symbol id="i-tiktok" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M16.6 5.8A4.4 4.4 0 0 1 15.2 3h-2.8v11.7a2.4 2.4 0 1 1-2.4-2.4c.3 0 .5 0 .8.1V9.5a5.2 5.2 0 1 0 4.4 5.2V8.8a7.1 7.1 0 0 0 4.2 1.4V7.4a4.4 4.4 0 0 1-2.8-1.6z"/>
+  </symbol>
+  <symbol id="i-facebook" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10" fill="#1877f2"/>
+    <path fill="#fff" d="M13.4 21v-7.4h2.5l.4-2.9h-2.9V8.9c0-.8.2-1.4 1.4-1.4h1.6V4.9c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2h-2.5v2.9h2.5V21h3.1z"/>
+  </symbol>
+  <symbol id="i-x" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M18.2 3h3l-6.6 7.5L22.3 21h-6l-4.7-6.2L6.2 21h-3l7-8L2.7 3h6.2l4.2 5.6L18.2 3zm-1.1 16.2h1.7L7.9 4.7H6.1l11 14.5z"/>
+  </symbol>
+  <symbol id="i-share" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="18" cy="5" r="2.6"/>
+      <circle cx="6" cy="12" r="2.6"/>
+      <circle cx="18" cy="19" r="2.6"/>
+      <path d="M8.4 10.7l7.2-4.4M8.4 13.3l7.2 4.4"/>
+    </g>
+  </symbol>
+  <symbol id="i-star" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3.5l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6-4.3-4.2 6-.9z"/>
+  </symbol>
+  <symbol id="i-star-fill" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M12 3.5l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6-4.3-4.2 6-.9z"/>
+  </symbol>
+  <symbol id="i-vcard" viewBox="0 0 24 24">
+    <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+    <circle cx="9.5" cy="10.5" r="2.2"/>
+    <path d="M6.2 16.2c.7-1.6 2-2.2 3.3-2.2s2.6.6 3.3 2.2M14.5 9.5h3.8M14.5 13h3.2"/>
+  </symbol>
 </svg>
 <div class="wrap">
   <div class="lateral">
@@ -573,8 +678,35 @@
       <span id="contador" aria-live="polite" aria-atomic="true"></span>
       <span class="botoes">
         <button id="perto" class="shuffle" type="button">📍 Perto de mim</button>
+        <button id="btnLocal" class="shuffle" type="button" aria-expanded="false" aria-controls="painelLocal">🏙️ Cidade / Raio</button>
         <button id="embaralhar" class="shuffle" type="button">🔀 Embaralhar</button>
+        <button id="btnFavs" class="shuffle" type="button" aria-pressed="false" hidden>⭐ Favoritos</button>
       </span>
+    </div>
+    <div id="painelLocal" class="painel-local" hidden>
+      <div class="painel-local-linha">
+        <label>Estado / País
+          <select id="filtroRegiao"></select>
+        </label>
+        <label>Cidade
+          <select id="filtroCidade"></select>
+        </label>
+      </div>
+      <label>Distância / Raio
+        <select id="filtroRaio">
+          <option value="">Só o local escolhido (qualquer distância)</option>
+          <option value="ref">Ordenar a partir desta cidade</option>
+          <option value="30">Até 30 km</option>
+          <option value="50">Até 50 km</option>
+          <option value="100">Até 100 km</option>
+          <option value="200">Até 200 km</option>
+          <option value="500">Até 500 km</option>
+        </select>
+      </label>
+      <div class="painel-local-rodape">
+        <span id="dicaLocal" class="dica-local"></span>
+        <button id="limparLocal" class="shuffle" type="button" hidden>Limpar local</button>
+      </div>
     </div>
     <div id="status" class="status"></div>
   </div>
@@ -582,8 +714,26 @@
 
   <div class="resultados">
   <h2 id="tituloLista" class="titulo-lista">Instrumentos e Funções · Atuações</h2>
+  <div id="bannerCompartilhado" class="banner-topo" hidden>
+    <span id="bannerCompartilhadoTexto"></span>
+    <span class="banner-acoes">
+      <button id="verListaInteira" class="shuffle" type="button">Ver a lista inteira</button>
+    </span>
+  </div>
+  <div id="barraFavs" class="banner-topo" hidden>
+    <span id="barraFavsTexto"></span>
+    <span class="banner-acoes">
+      <button id="copiarFavs" class="shuffle" type="button">📋 Copiar equipe (WhatsApp)</button>
+      <button id="limparFavs" class="shuffle" type="button">🗑️ Limpar</button>
+      <button id="sairFavs" class="shuffle" type="button">Voltar à lista</button>
+    </span>
+  </div>
   <p id="outrasAbas" class="outras-abas" hidden></p>
   <ul id="lista"></ul>
+  <div id="maisBox" class="mais-box" hidden>
+    <button id="btnMais" class="shuffle" type="button">Mostrar mais</button>
+    <div id="maisSentinela" aria-hidden="true" style="height:1px;width:100%"></div>
+  </div>
   <div id="vazio" class="empty" hidden>
     <p id="vazio-texto">Nenhum contato encontrado.</p>
     <button id="limpar" class="shuffle" type="button" hidden>Limpar filtros</button>
@@ -595,15 +745,15 @@
       <strong>Está ligado à música e ainda não está na lista?</strong>
       <span>Músicos, artistas, bandas, cantores e empresas podem se cadastrar. O cadastro é conferido antes de entrar.</span>
       <div class="botoes-cadastre">
-        <a class="btn-cadastre" id="linkCadastroRapido" href="https://saulohenriquef.github.io/contatomusicos/cadastro-rapido.html" rel="noopener">⚡ Cadastro rápido <small>1 minuto</small></a>
-        <a class="btn-cadastre secundario" id="linkCadastro" href="https://saulohenriquef.github.io/contatomusicos/cadastro.html" rel="noopener">📝 Cadastro completo</a>
+        <a class="btn-cadastre" id="linkCadastroRapido" href="cadastro-rapido.html" rel="noopener">⚡ Cadastro rápido <small>1 minuto</small></a>
+        <a class="btn-cadastre secundario" id="linkCadastro" href="cadastro.html" rel="noopener">📝 Cadastro completo</a>
       </div>
-      <span class="editar">Já tem cadastro? <a id="linkEditar" href="https://saulohenriquef.github.io/contatomusicos/cadastro.html#editar" rel="noopener">Editar meu cadastro</a></span>
+      <span class="editar">Já tem cadastro? <a id="linkEditar" href="cadastro.html#editar" rel="noopener">Editar meu cadastro</a></span>
     </div>
-    <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="https://saulohenriquef.github.io/contatomusicos/excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
+    <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v26
+    Lista de Contatos de Músicos · v27
   </footer>
 </div>
 
@@ -616,6 +766,7 @@
 
 <div id="balaoContato" class="balao-contato" role="dialog" aria-label="Contato" hidden>
   <button type="button" id="balaoContatoFechar" class="balao-contato-fechar" aria-label="Fechar">×</button>
+  <div id="balaoContatoAbas" class="balao-contato-abas" hidden></div>
   <div class="balao-contato-corpo"><ul id="balaoContatoCartao"></ul></div>
   <span class="balao-seta"></span>
 </div>
@@ -1022,6 +1173,15 @@ function embaralhar(arr){
 
 const FAIXA_KM = 0;   // 0 = só empata quem está na mesma cidade; ex.: 25 = quem difere menos de 25 km fica embaralhado
 let pos = null;       // posição da pessoa; fica só na memória do aparelho
+let filtroRegiao = "", filtroCidade = "", filtroRaio = "";   // v27: filtro por UF/país, cidade, referência e raio
+
+function pontoRef(){
+  if(filtroCidade && filtroRaio){
+    const p = MAPA_CIDADES.get(chaveCidade(filtroCidade));
+    if(p) return {lat: p[0], lon: p[1], rotulo: cidadeSemPais(filtroCidade), origem: "cidade"};
+  }
+  return pos ? {lat: pos.lat, lon: pos.lon, rotulo: "", origem: "gps"} : null;
+}
 
 function distKm(a, b){
   const R = 6371, rad = x => x*Math.PI/180;
@@ -1032,15 +1192,16 @@ function distKm(a, b){
 
 // menor distância até qualquer cidade do contato; Infinity se não houver localização/coordenadas
 function distanciaDe(c){
-  if(!pos || !Array.isArray(c.coords) || !c.coords.length) return Infinity;
-  return Math.min(...c.coords.map(p => distKm([pos.lat, pos.lon], p)));
+  const ref = pontoRef();
+  if(!ref || !Array.isArray(c.coords) || !c.coords.length) return Infinity;
+  return Math.min(...c.coords.map(p => distKm([ref.lat, ref.lon], p)));
 }
 
-// 1º sorteia tudo; 2º, se houver localização, ordena por distância (a ordenação é estável,
+// 1º sorteia tudo; 2º, se houver localização (GPS ou cidade de referência), ordena por distância (a ordenação é estável,
 // então os empates mantêm a ordem aleatória do sorteio)
 function ordenar(){
   const base = embaralhar(CONTATOS);
-  if(!pos) return base;
+  if(!pontoRef()) return base;
   const chave = c => {
     const d = distanciaDe(c);
     return (FAIXA_KM > 0 && isFinite(d)) ? Math.floor(d / FAIXA_KM) : d;
@@ -1053,9 +1214,25 @@ function ordenar(){
 }
 
 // a cidade inteira vale como um ponto: perto disso, "5 km" não diz nada
-function textoDist(d){ return d < 15 ? "na sua região" : "≈ " + Math.round(d) + " km"; }
+function textoDist(d){
+  const ref = pontoRef();
+  if(d < 15) return ref && ref.origem === "cidade" ? "mesma região" : "na sua região";
+  return "≈ " + Math.round(d) + " km";
+}
 function status(t){ $("status").textContent = t; }
 function atualizarBotao(){ $("perto").textContent = pos ? "📍 Só aleatório" : "📍 Perto de mim"; }
+
+function atualizarStatusLocal(){
+  const ref = pontoRef();
+  const raioKm = Number(filtroRaio) || 0;
+  if(ref && ref.origem === "cidade"){
+    status("📍 Ordenado a partir de " + ref.rotulo + (raioKm ? " (até " + raioKm + " km)." : " (em linha reta)."));
+  }else if(pos){
+    status("📍 Do mais perto para o mais longe (em linha reta)" + (raioKm ? " · até " + raioKm + " km." : ". Na mesma cidade, a ordem é aleatória."));
+  }else if(filtroCidade || filtroRegiao){
+    status("");
+  }
+}
 
 function pedirLocalizacao(){
   if(!("geolocation" in navigator)){
@@ -1066,8 +1243,8 @@ function pedirLocalizacao(){
   navigator.geolocation.getCurrentPosition(p => {
     pos = {lat:p.coords.latitude, lon:p.coords.longitude};
     ordem = ordenar();
-    atualizarBotao(); render();
-    status("📍 Do mais perto para o mais longe (em linha reta). Na mesma cidade, a ordem é aleatória.");
+    atualizarBotao(); atualizarPainelLocal(); render();
+    atualizarStatusLocal();
   }, err => {
     atualizarBotao();
     status(err && err.code === 1
@@ -1194,7 +1371,7 @@ function iniciais(nome){
    Para pôr foto, coloque no contato "foto": "nome-do-arquivo.jpg" (o arquivo fica na pasta PASTA_FOTOS
    do repositório). Sem foto, ou se o arquivo não for encontrado, aparece o círculo com as iniciais. */
 const PASTA_FOTOS = "fotos/";   // pasta das fotos no repositório, com a barra no fim
-const LOGO_MARCA_DAGUA = false;  // v24: true = a logo grande e clarinha no meio do cartão (marca d'água); false = pequena, embaixo da foto (v21)
+const LOGO_MARCA_DAGUA = true;  // v24: true = a logo grande e clarinha no meio do cartão (marca d'água); false = pequena, embaixo da foto (v21)
 const PASTA_LOGOS = "logos/";   // v23.1: pasta das logos ("logo": "nome-do-arquivo.webp"), com a barra no fim; as de antes podem estar ainda em PASTA_FOTOS
 const COR_POR_NOME = true;      // true = cada pessoa tem uma cor própria nas iniciais; false = todas laranja
 
@@ -1324,7 +1501,7 @@ function criarMarcaDagua(li, src){
   const md = document.createElement("div");
   md.className = "marca-dagua"; md.setAttribute("aria-hidden", "true");
   const im = document.createElement("img");
-  im.alt = ""; im.decoding = "async";
+  im.alt = ""; im.loading = "lazy"; im.decoding = "async";
   im.addEventListener("load", () => prepararLogoTema(im));
   im.addEventListener("error", () => {
     const r = reservaLogo(im.getAttribute("src") || "");   // a logo de antes, ainda na pasta das fotos
@@ -1587,6 +1764,21 @@ function whatsDoCartao(c){
 }
 
 // "links": [{"rotulo": "Site", "url": "https://..."}]
+function iconeDoLink(url, rotulo){
+  try{
+    const h = new URL(url).hostname.toLowerCase().replace(/^(www|m|open|music|vm|vt)\./, "");
+    if(h === "spotify.com" || h.endsWith(".spotify.com")) return "i-spotify";
+    if(h === "deezer.com" || h.endsWith(".deezer.com") || h === "deezer.page.link") return "i-deezer";
+    if(h === "soundcloud.com" || h.endsWith(".soundcloud.com")) return "i-soundcloud";
+    if(h === "tiktok.com" || h.endsWith(".tiktok.com")) return "i-tiktok";
+    if(h === "facebook.com" || h.endsWith(".facebook.com") || h === "fb.com" || h === "fb.watch") return "i-facebook";
+    if(h === "x.com" || h === "twitter.com" || h.endsWith(".twitter.com")) return "i-x";
+    if(h === "instagram.com" || h === "instagr.am") return "i-ig";
+    if(h === "youtube.com" || h === "youtu.be") return "i-yt";
+  }catch(e){}
+  if(/\b(site|website|portf[oó]lio|loja|agenda|cat[aá]logo|web)\b/i.test(String(rotulo || ""))) return "i-globe";
+  return "i-link";
+}
 function listaLinks(c){
   return (Array.isArray(c.links) ? c.links : []).map(l => {
     if(typeof l === "string") l = {url: l};
@@ -1615,7 +1807,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v26";
+const VERSAO_LISTA = "v27";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -1658,6 +1850,299 @@ function registrarClique(c, acao, alvo){
   }catch(e){}
 }
 const contado = (el, c, acao, alvo) => { el.addEventListener("click", () => registrarClique(c, acao, alvo)); return el; };
+
+/* ---------- v27: analytics de buscas sem resultado (buscas_vazias) ---------- */
+const buscasVaziasEnviadas = new Set();
+let timerBuscaVazia = 0;
+function registrarBuscaVazia(bruto){
+  try{
+    if(naoContarCliques || !FIREBASE.projectId || !FIREBASE.apiKey || !/^https?:$/.test(location.protocol)) return;
+    const termo = String(bruto || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    if(termo.length < 3) return;
+    const k = norm(termo);
+    if(!k || buscasVaziasEnviadas.has(k)) return;
+    buscasVaziasEnviadas.add(k);
+    const base = "projects/" + FIREBASE.projectId + "/databases/(default)/documents";
+    const corpo = JSON.stringify({writes: [{
+      update: {
+        name: base + "/buscas_vazias/" + idDoClique(),
+        fields: {
+          termo: {stringValue: termo},
+          aba: {stringValue: categoriaAtiva},
+          pagina: {stringValue: VERSAO_LISTA}
+        }
+      },
+      currentDocument: {exists: false},
+      updateTransforms: [{fieldPath: "em", setToServerValue: "REQUEST_TIME"}]
+    }]});
+    const url = "https://firestore.googleapis.com/v1/" + base + ":commit?key=" + encodeURIComponent(FIREBASE.apiKey);
+    fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: corpo, keepalive: true}).catch(() => {});
+  }catch(e){}
+}
+
+/* ---------- v27: salvar na agenda (.vcf / vCard 3.0) ---------- */
+const escVCard = s => String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/;/g, "\\;").replace(/,/g, "\\,");
+function baixarVCard(c){
+  const fones = fonesDoCartao(c);
+  const nome = c.nome + (c.referencia ? " [" + c.referencia + "]" : "");
+  const linhas = [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    "FN:" + escVCard(nome),
+    "N:;" + escVCard(nome) + ";;;"
+  ];
+  const papel = [c.tipoArtista, ...(c.instrumentos || [])].filter(Boolean).join(", ");
+  if(papel) linhas.push("TITLE:" + escVCard(papel));
+  fones.forEach(t => {
+    const e164 = doExterior(t.numero) ? t.numero : "+55" + t.numero;
+    const tipo = ehCelular(t.numero) ? "CELL,VOICE" : "VOICE";
+    linhas.push("TEL;TYPE=" + tipo + ":" + e164);
+  });
+  if(linkEmail(c.email)) linhas.push("EMAIL;TYPE=INTERNET:" + escVCard(String(c.email).trim()));
+  const ig = linkInstagram(c.instagram);
+  if(ig) linhas.push("URL:" + escVCard(ig));
+  const links = listaLinks(c);
+  if(links.length) linhas.push("URL:" + escVCard(links[0].url));
+  if((c.cidades || []).length) linhas.push("ADR;TYPE=WORK:;;;" + escVCard(textoCidade(c.cidades[0])) + ";;;");
+  const nota = [
+    (c.cidades || []).map(textoCidade).join(" / "),
+    papel,
+    usuarioInstagram(c.instagram) ? "@" + usuarioInstagram(c.instagram) : "",
+    "Contatos dos Músicos"
+  ].filter(Boolean).join(" · ");
+  if(nota) linhas.push("NOTE:" + escVCard(nota));
+  linhas.push("END:VCARD");
+  const blob = new Blob([linhas.join("\r\n") + "\r\n"], {type: "text/vcard;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = (c._slug || "contato") + ".vcf";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  registrarClique(c, "vcard");
+}
+
+/* ---------- v27: link direto (?c=...) e compartilhar ---------- */
+let mapaSlug = new Map();
+let contatoCompartilhado = null;
+const slugSimples = s => norm(String(s || "")).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 44);
+function montarMapaCompartilhar(){
+  mapaSlug = new Map();
+  const contaIg = new Map();
+  CONTATOS.forEach(c => { const u = usuarioInstagram(c.instagram); if(u) contaIg.set(u, (contaIg.get(u) || 0) + 1); });
+  CONTATOS.forEach(c => {
+    const u = usuarioInstagram(c.instagram);
+    let base = (u && contaIg.get(u) === 1) ? u : (slugSimples(c.nome) || "contato");
+    let slug = base;
+    if(mapaSlug.has(slug)) slug = base + "-" + c.categoria;
+    let n = 2;
+    while(mapaSlug.has(slug)) slug = base + "-" + (n++);
+    c._slug = slug;
+    mapaSlug.set(slug, c);
+  });
+}
+function acharContatoPorSlug(param){
+  const raw = String(param || "").trim().replace(/^@/, "");
+  if(!raw) return null;
+  const k = raw.toLowerCase();
+  if(mapaSlug.has(k)) return mapaSlug.get(k);
+  const s = slugSimples(raw);
+  if(mapaSlug.has(s)) return mapaSlug.get(s);
+  const listaIg = mapaInstagram.get(k);
+  return listaIg && listaIg.length ? listaIg[0] : null;
+}
+function urlDoContato(c){
+  const u = new URL(location.href);
+  u.search = "?c=" + encodeURIComponent(c._slug || slugSimples(c.nome));
+  u.hash = "";
+  return u.href;
+}
+async function compartilharContato(c, btn){
+  registrarClique(c, "compartilhar");
+  const url = urlDoContato(c);
+  const titulo = c.nome + " · Contatos dos Músicos";
+  const texto = [c.nome, (c.instrumentos || []).slice(0, 3).join(", "), (c.cidades || []).map(cidadeSemPais).join(" / ")].filter(Boolean).join(" — ");
+  try{
+    if(navigator.share){
+      await navigator.share({title: titulo, text: texto, url});
+      return;
+    }
+  }catch(e){
+    if(e && e.name === "AbortError") return;
+  }
+  const ok = await copiarTexto(url);
+  if(ok && btn){
+    btn.classList.add("copiado");
+    const ant = btn.title;
+    btn.title = "Link copiado ✓";
+    status("🔗 Link de " + c.nome + " copiado.");
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => { btn.classList.remove("copiado"); btn.title = ant; }, 1800);
+  }
+}
+function sairContatoCompartilhado(atualizarUrl = true){
+  if(!contatoCompartilhado) return;
+  contatoCompartilhado = null;
+  $("bannerCompartilhado").hidden = true;
+  if(atualizarUrl){
+    try{
+      const u = new URL(location.href);
+      u.searchParams.delete("c");
+      history.replaceState(null, "", u.pathname + (u.search || "") + (u.hash || ""));
+    }catch(e){}
+  }
+}
+
+/* ---------- v27: favoritos / montar equipe (localStorage) ---------- */
+const FAVS_CHAVE = "listaMusicosFavs";
+const favs = new Set();
+let soFavoritos = false;
+let confirmandoLimparFavs = false;
+function carregarFavs(){
+  try{
+    const arr = JSON.parse(localStorage.getItem(FAVS_CHAVE) || "[]");
+    if(Array.isArray(arr)) arr.forEach(s => { if(typeof s === "string" && s) favs.add(s); });
+  }catch(e){}
+}
+function salvarFavs(){
+  try{ localStorage.setItem(FAVS_CHAVE, JSON.stringify([...favs])); }catch(e){}
+}
+function contatosFavoritos(){
+  return ordem.filter(c => c._slug && favs.has(c._slug) && passaVista(c));
+}
+function atualizarUiFavs(){
+  const qtd = CONTATOS.filter(c => c._slug && favs.has(c._slug) && passaVista(c)).length;
+  const btn = $("btnFavs");
+  btn.hidden = !qtd && !soFavoritos;
+  btn.textContent = "⭐ Favoritos (" + qtd + ")";
+  btn.setAttribute("aria-pressed", String(soFavoritos));
+  btn.classList.toggle("ativo", soFavoritos);
+  $("barraFavs").hidden = !soFavoritos;
+  if(soFavoritos){
+    $("barraFavsTexto").textContent = qtd
+      ? "⭐ Equipe salva: " + qtd + (qtd === 1 ? " contato" : " contatos") + " (todas as abas)"
+      : "⭐ Nenhum favorito salvo.";
+  }
+  confirmandoLimparFavs = false;
+  $("limparFavs").textContent = "🗑️ Limpar";
+}
+function alternarFav(c){
+  if(!c._slug) return;
+  const ligado = !favs.has(c._slug);
+  if(ligado) favs.add(c._slug); else favs.delete(c._slug);
+  salvarFavs();
+  document.querySelectorAll('.btn-fav[data-fav-slug="' + CSS.escape(c._slug) + '"]').forEach(b => {
+    b.setAttribute("aria-pressed", String(ligado));
+    b.title = ligado ? "Remover dos favoritos" : "Salvar nos favoritos (montar equipe)";
+    b.setAttribute("aria-label", (ligado ? "Remover " : "Salvar ") + c.nome + " nos favoritos");
+    b.textContent = "";
+    b.appendChild(criarIcone(ligado ? "i-star-fill" : "i-star"));
+  });
+  atualizarUiFavs();
+  if(soFavoritos) render();
+}
+function textoEquipeFavs(){
+  const lista = contatosFavoritos();
+  if(!lista.length) return "";
+  const linhas = ["*Equipe — Contatos dos Músicos*"];
+  lista.forEach(c => {
+    const papel = [c.tipoArtista, ...(c.instrumentos || [])].filter(Boolean).join(", ");
+    const cid = (c.cidades || []).map(cidadeSemPais).join(" / ");
+    const w = whatsDoCartao(c);
+    const fones = fonesDoCartao(c);
+    const foneVisivel = w ? formatarTel(w) : (fones.length ? formatarTel(fones[0].numero) : "");
+    const ig = usuarioInstagram(c.instagram) ? "@" + usuarioInstagram(c.instagram) : "";
+    const extras = [cid, foneVisivel, ig].filter(Boolean).join(" · ");
+    linhas.push("• " + c.nome + (papel ? " (" + papel + ")" : "") + (extras ? " — " + extras : ""));
+  });
+  return linhas.join("\n");
+}
+
+/* ---------- v27: filtro por estado/país, cidade e raio ---------- */
+function regiaoDe(k){
+  const p = partesCidade(k);
+  if(p.pais) return "PAIS:" + p.pais;
+  return p.regiao ? "UF:" + p.regiao.toUpperCase() : "";
+}
+function rotuloRegiao(cod){
+  if(cod.startsWith("UF:")) return cod.slice(3);
+  if(cod.startsWith("PAIS:")) return nomePais(cod.slice(5)) + " (" + siglaPais(cod.slice(5)) + ")";
+  return cod;
+}
+function popularFiltroLocal(){
+  const base = CONTATOS.filter(passaVista);
+  const regMap = new Map(), cidMap = new Map();
+  base.forEach(c => {
+    const regVistas = new Set(), cidVistas = new Set();
+    (c.cidades || []).forEach(k => {
+      const reg = regiaoDe(k);
+      if(reg && !regVistas.has(reg)){ regVistas.add(reg); regMap.set(reg, (regMap.get(reg) || 0) + 1); }
+      if(filtroRegiao && reg !== filtroRegiao) return;
+      const ck = chaveCidade(k);
+      if(ck && !cidVistas.has(ck)){
+        cidVistas.add(ck);
+        const e = cidMap.get(ck);
+        if(e) e.qtd++; else cidMap.set(ck, {chave: k, rotulo: textoCidade(k), qtd: 1});
+      }
+    });
+  });
+  const selR = $("filtroRegiao"), selC = $("filtroCidade");
+  selR.textContent = "";
+  const opR0 = document.createElement("option");
+  opR0.value = ""; opR0.textContent = "Todos os estados / países";
+  selR.appendChild(opR0);
+  const ufs = [...regMap.entries()].filter(([k]) => k.startsWith("UF:")).sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
+  const paises = [...regMap.entries()].filter(([k]) => k.startsWith("PAIS:")).sort((a, b) => rotuloRegiao(a[0]).localeCompare(rotuloRegiao(b[0]), "pt-BR"));
+  [...ufs, ...paises].forEach(([cod, qtd]) => {
+    const o = document.createElement("option");
+    o.value = cod; o.textContent = rotuloRegiao(cod) + " (" + qtd + ")";
+    selR.appendChild(o);
+  });
+  selR.value = regMap.has(filtroRegiao) ? filtroRegiao : "";
+  filtroRegiao = selR.value;
+
+  selC.textContent = "";
+  const opC0 = document.createElement("option");
+  opC0.value = ""; opC0.textContent = "Todas as cidades";
+  selC.appendChild(opC0);
+  [...cidMap.values()].sort((a, b) => a.rotulo.localeCompare(b.rotulo, "pt-BR", {sensitivity: "base"})).forEach(item => {
+    const o = document.createElement("option");
+    o.value = item.chave; o.textContent = item.rotulo + " (" + item.qtd + ")";
+    selC.appendChild(o);
+  });
+  selC.value = [...cidMap.values()].some(x => x.chave === filtroCidade) ? filtroCidade : "";
+  filtroCidade = selC.value;
+  atualizarPainelLocal();
+}
+function atualizarPainelLocal(){
+  const ativo = !!(filtroRegiao || filtroCidade || filtroRaio);
+  $("btnLocal").classList.toggle("ativo", ativo);
+  $("limparLocal").hidden = !ativo;
+  const temCoordCid = !!(filtroCidade && MAPA_CIDADES.has(chaveCidade(filtroCidade)));
+  const dica = $("dicaLocal");
+  if(filtroRaio && !temCoordCid && !pos){
+    dica.textContent = filtroCidade
+      ? "Esta cidade ainda não tem coordenadas para calcular o raio."
+      : "Escolha uma cidade acima ou toque em 📍 Perto de mim para usar o raio.";
+  }else if(filtroRaio === "ref" && temCoordCid){
+    dica.textContent = "Ordenando pela distância até " + cidadeSemPais(filtroCidade) + ".";
+  }else if(Number(filtroRaio) > 0 && pontoRef()){
+    const ref = pontoRef();
+    dica.textContent = "Mostrando até " + filtroRaio + " km " + (ref.origem === "cidade" ? "de " + ref.rotulo : "de você") + ".";
+  }else{
+    dica.textContent = "";
+  }
+}
+function passaLocal(c){
+  const raioKm = Number(filtroRaio) || 0;
+  if(raioKm > 0 && pontoRef()) return distanciaDe(c) <= raioKm;
+  if(filtroRaio === "ref" && filtroCidade && MAPA_CIDADES.has(chaveCidade(filtroCidade))) return true;
+  if(filtroCidade) return (c.cidades || []).some(k => chaveCidade(k) === chaveCidade(filtroCidade));
+  if(filtroRegiao) return (c.cidades || []).some(k => regiaoDe(k) === filtroRegiao);
+  return true;
+}
 
 function botaoLink(href, rotulo, icone, soIcone){
   const a = document.createElement("a");
@@ -1731,8 +2216,9 @@ const tomInstr = nome => AJ.infoInstrumento(nome).tom;
 
 const filtroInstr = new Set();
 let nomesInstr = new Map();
-let infoFiltros = new Map();   // chave -> {nome, qtd} dos botões de instrumento da aba (as sugestões da busca usam)
+let infoFiltros = new Map();   // chave -> {nome, qtd} dos botões de filtro da aba (as sugestões da busca usam)
 let categoriaAtiva = "musico";
+let soDisponiveis = false;     // v27: esconde quem marcou que não aceita free-lances (selo vermelho)
 const AREAS_MUSICO = ["instrumentos", "servicos"];
 const areasMusicoAtivas = new Set(AREAS_MUSICO);
 const ehServicoLista = nome => AJ.ehFuncao(nome);   // instrumento ou função: vem do catálogo (Lista_Contatos_Musicos_atuacoes.json; sem ele, a tabela do AJ)
@@ -1741,7 +2227,11 @@ const tagsDaArea = (c, area) => (c.instrumentos || []).filter(i => ehServicoList
 const ofereceFreelance = c => c.categoria === "artista" && (c.instrumentos || []).length > 0 && ["sim", "raramente"].includes(c.abcDisponibilidade);
 const naAba = (c, categoria) => c.categoria === categoria || (categoria === "musico" && ofereceFreelance(c));
 const contatosDaArea = () => CONTATOS.filter(c => naAba(c, categoriaAtiva));
-const passaInstr = c => !filtroInstr.size || (c.instrumentos || []).some(i => filtroInstr.has(chaveInstr(i)));
+const estaDisponivel = c => !(c.selos.includes("IFC") && c.ifcDisponibilidade === "nao") && !(c.categoria === "musico" && c.selos.includes("ABC") && c.abcDisponibilidade === "nao");
+const passaDisponivel = c => !soDisponiveis || categoriaAtiva !== "musico" || estaDisponivel(c);
+const passaInstr = c => !filtroInstr.size || (categoriaAtiva === "artista"
+  ? filtroInstr.has(chaveInstr(c.tipoArtista))
+  : (c.instrumentos || []).some(i => filtroInstr.has(chaveInstr(i))));
 let chavesVista = null;                          // v23: os instrumentos da lista travada (?so=...)
 const passaVista = c => {
   if(!VISTA) return true;
@@ -1782,6 +2272,8 @@ function atualizarChips(){
   $("areas-rail").querySelectorAll(".chip[data-area]").forEach(b => {
     b.setAttribute("aria-pressed", String(areasMusicoAtivas.has(b.dataset.area)));
   });
+  const btnLivre = $("areas-rail").querySelector(".chip-livre");
+  if(btnLivre) btnLivre.setAttribute("aria-pressed", String(soDisponiveis));
 }
 
 function atualizarFades(rail = $("filtros-rail"), caixa = $("filtros")){   // sombra nas pontas da fileira quando ela rola para o lado (celular)
@@ -1800,6 +2292,8 @@ function voltarAoInicio(){   // se a pessoa estava lá embaixo na lista, volta p
   if(window.scrollY > topo) window.scrollTo({top: Math.max(0, topo)});
 }
 function aoMudarFiltro(){
+  sairContatoCompartilhado();
+  if(soFavoritos){ soFavoritos = false; atualizarUiFavs(); }
   atualizarChips();
   render();
   voltarAoInicio();
@@ -1807,10 +2301,20 @@ function aoMudarFiltro(){
 function alternarInstr(k){ filtroInstr.has(k) ? filtroInstr.delete(k) : filtroInstr.add(k); aoMudarFiltro(); }
 function limparInstr(){ filtroInstr.clear(); aoMudarFiltro(); }
 function limparTudo(){
+  sairContatoCompartilhado();
+  soFavoritos = false;
+  soDisponiveis = false;
   $("busca").value = "";
   filtroInstr.clear();
   AREAS_MUSICO.forEach(area => areasMusicoAtivas.add(area));
-  atualizarChips(); render(); voltarAoInicio();
+  const mudouRef = !!(filtroCidade && filtroRaio);
+  filtroRegiao = ""; filtroCidade = ""; filtroRaio = "";
+  $("filtroRegiao").value = ""; $("filtroCidade").value = ""; $("filtroRaio").value = "";
+  popularFiltroLocal();
+  if(mudouRef) ordem = ordenar();
+  atualizarStatusLocal();
+  atualizarUiFavs();
+  montarFiltros(); render(); voltarAoInicio();
 }
 
 /* ---------- celular e tablet: os botões de instrumento abrem num balão, todos à vista (como no computador) ---------- */
@@ -1826,7 +2330,8 @@ function sincronizarSeletor(){
   btn.hidden = $("filtros").hidden;
   if(btn.hidden) fecharSeletor();
   const nomes = [...filtroInstr].map(k => nomesInstr.get(k) || k);
-  $("abrirFiltrosTexto").textContent = nomes.length ? nomes.join(", ") : "Escolher instrumento ou função";
+  const padrao = categoriaAtiva === "artista" ? "Escolher tipo de projeto" : "Escolher instrumento ou função";
+  $("abrirFiltrosTexto").textContent = nomes.length ? nomes.join(", ") : padrao;
   btn.classList.toggle("com-filtro", nomes.length > 0);
   atualizarSugestoes();
 }
@@ -1838,15 +2343,16 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => { if(e.key === "Escape") fecharSeletor(); });
 TELA_GRANDE.addEventListener("change", fecharSeletor);
 
-/* ---------- sugestões na busca: o instrumento ou a função que bate com o que foi digitado vira um balão; tocar seleciona ---------- */
+/* ---------- sugestões na busca: o instrumento, a função ou o tipo que bate com o que foi digitado vira um balão; tocar seleciona ---------- */
 function atualizarSugestoes(){
   const box = $("sugestoes");
   box.textContent = "";
   const bruto = $("busca").value.trim(), q = norm(bruto);
   if(q.length < 2 || $("filtros").hidden){ box.hidden = true; return; }
-  const canon = chaveInstr(AJ.instrumento(bruto));   // "baterista" -> Bateria, "técnico de som" -> T. Som
+  const ehArtista = categoriaAtiva === "artista";
+  const canon = ehArtista ? chaveInstr(bruto) : chaveInstr(AJ.instrumento(bruto));   // "baterista" -> Bateria, "técnico de som" -> T. Som
   const achados = [...infoFiltros].map(([k, v]) => {
-    const n = norm(v.nome), cpl = norm(AJ.nomeCompleto(v.nome));
+    const n = norm(v.nome), cpl = ehArtista ? "" : norm(AJ.nomeCompleto(v.nome));
     const nota = k === canon ? 0 : (n.startsWith(q) || (cpl && cpl.startsWith(q))) ? 1 : (n.includes(q) || (cpl && cpl.includes(q))) ? 2 : 9;
     return {k, v, nota};
   }).filter(x => x.nota < 9)
@@ -1856,11 +2362,12 @@ function atualizarSugestoes(){
   rotulo.className = "sugestoes-rotulo"; rotulo.textContent = "Filtrar por:";
   box.appendChild(rotulo);
   achados.forEach(({k, v}) => {
-    const b = criarChip(v.nome, v.qtd, matizInstr(v.nome), USAR_EMOJI_NOS_BOTOES ? emojiInstr(v.nome) : "", tomInstr(v.nome));
+    const info = ehArtista ? AJ.infoTipo(v.nome) : AJ.infoInstrumento(v.nome);
+    const b = criarChip(v.nome, v.qtd, info.matiz, USAR_EMOJI_NOS_BOTOES ? info.emoji : "", info.tom);
     b.setAttribute("aria-pressed", String(filtroInstr.has(k)));
-    const completo = AJ.nomeCompleto(v.nome);
+    const completo = ehArtista ? "" : AJ.nomeCompleto(v.nome);
     if(completo){ b.title = completo; b.querySelector(".chip-nome").textContent = v.nome + " · " + completo; }
-    b.addEventListener("click", () => {     // vira filtro de instrumento e a busca é limpa
+    b.addEventListener("click", () => {     // vira filtro e a busca é limpa
       filtroInstr.add(k);
       $("busca").value = "";
       aoMudarFiltro();
@@ -1880,6 +2387,8 @@ function montarFiltros(){
     const b = criarChip(area === "instrumentos" ? "🎸 Instrumentos" : "🧰 Apenas funções", qtd, area === "instrumentos" ? 210 : 35, "", 1);
     b.dataset.area = area;
     b.addEventListener("click", () => {
+      sairContatoCompartilhado();
+      if(soFavoritos){ soFavoritos = false; atualizarUiFavs(); }
       if(areasMusicoAtivas.has(area)) areasMusicoAtivas.delete(area);
       else areasMusicoAtivas.add(area);
       filtroInstr.clear();
@@ -1887,41 +2396,89 @@ function montarFiltros(){
     });
     areaRail.appendChild(b);
   });
-
-  contatos.forEach(c => {
-    const vistos = new Set();
-    const tags = categoriaAtiva === "musico"
-      ? AREAS_MUSICO.filter(area => areasMusicoAtivas.has(area)).flatMap(area => tagsDaArea(c, area))
-      : (c.instrumentos || []);
-    tags.forEach(i => {
-      const nome = String(i == null ? "" : i).trim(), k = chaveInstr(nome);
-      if(!k || vistos.has(k)) return;
-      vistos.add(k);
-      const e = mapa.get(k);
-      if(e) e.qtd++; else mapa.set(k, {nome, qtd: 1});
-    });
+  // v27: filtro rápido "Só disponíveis" na aba de músicos (esconde quem marcou selo vermelho: não aceita free-lances)
+  const qtdDisp = contatos.filter(estaDisponivel).length;
+  const bLivre = criarChip("🟢 Só disponíveis", qtdDisp, 138, "", 1);
+  bLivre.classList.add("chip-livre");
+  bLivre.title = "Esconde quem marcou que não aceita free-lances (selo vermelho)";
+  bLivre.addEventListener("click", () => {
+    sairContatoCompartilhado();
+    if(soFavoritos){ soFavoritos = false; atualizarUiFavs(); }
+    soDisponiveis = !soDisponiveis;
+    atualizarChips(); render(); voltarAoInicio();
   });
-  nomesInstr = new Map([...mapa].map(([k, v]) => [k, v.nome]));
-  infoFiltros = mapa;
-  filtroInstr.clear();
+  areaRail.appendChild(bLivre);
+
   const rail = $("filtros-rail");
   rail.textContent = "";
   $("atuacoes").hidden = categoriaAtiva !== "musico";
-  if(categoriaAtiva !== "musico" || mapa.size < 2){ $("filtros").hidden = true; atualizarChips(); return; }
-  $("filtros").hidden = false;
+  const topoSpan = $("filtros").querySelector(".filtros-topo span");
 
-  const todos = criarChip("Todos", contatos.filter(c => AREAS_MUSICO.some(area => areasMusicoAtivas.has(area) && tagsDaArea(c, area).length)).length, null, "", 1);
-  todos.classList.add("chip-todos"); todos.dataset.k = "";
-  todos.addEventListener("click", limparInstr);
-  rail.appendChild(todos);
-  [...mapa].sort((a, b) => a[1].nome.localeCompare(b[1].nome, "pt-BR", {sensitivity: "base"})).forEach(([k, v]) => {
-    const b = criarChip(v.nome, v.qtd, matizInstr(v.nome), USAR_EMOJI_NOS_BOTOES ? emojiInstr(v.nome) : "", tomInstr(v.nome));
-    b.dataset.k = k;
-    const completo = AJ.nomeCompleto(v.nome);
-    if(completo){ b.title = completo; b.dataset.nome = v.nome; b.dataset.completo = completo; }
-    b.addEventListener("click", () => alternarInstr(k));
-    rail.appendChild(b);
-  });
+  if(categoriaAtiva === "musico"){
+    contatos.forEach(c => {
+      const vistos = new Set();
+      const tags = AREAS_MUSICO.filter(area => areasMusicoAtivas.has(area)).flatMap(area => tagsDaArea(c, area));
+      tags.forEach(i => {
+        const nome = String(i == null ? "" : i).trim(), k = chaveInstr(nome);
+        if(!k || vistos.has(k)) return;
+        vistos.add(k);
+        const e = mapa.get(k);
+        if(e) e.qtd++; else mapa.set(k, {nome, qtd: 1});
+      });
+    });
+    nomesInstr = new Map([...mapa].map(([k, v]) => [k, v.nome]));
+    infoFiltros = mapa;
+    filtroInstr.clear();
+    if(topoSpan) topoSpan.textContent = "Instrumentos e funções";
+    if(mapa.size < 2){ $("filtros").hidden = true; atualizarChips(); return; }
+    $("filtros").hidden = false;
+
+    const todos = criarChip("Todos", contatos.filter(c => AREAS_MUSICO.some(area => areasMusicoAtivas.has(area) && tagsDaArea(c, area).length)).length, null, "", 1);
+    todos.classList.add("chip-todos"); todos.dataset.k = "";
+    todos.addEventListener("click", limparInstr);
+    rail.appendChild(todos);
+    [...mapa].sort((a, b) => a[1].nome.localeCompare(b[1].nome, "pt-BR", {sensitivity: "base"})).forEach(([k, v]) => {
+      const b = criarChip(v.nome, v.qtd, matizInstr(v.nome), USAR_EMOJI_NOS_BOTOES ? emojiInstr(v.nome) : "", tomInstr(v.nome));
+      b.dataset.k = k;
+      const completo = AJ.nomeCompleto(v.nome);
+      if(completo){ b.title = completo; b.dataset.nome = v.nome; b.dataset.completo = completo; }
+      b.addEventListener("click", () => alternarInstr(k));
+      rail.appendChild(b);
+    });
+  }else if(categoriaAtiva === "artista"){
+    // v27: chips de tipoArtista (Cantor solo, Dupla, Banda...) na aba Artistas / Bandas / Cantores
+    contatos.forEach(c => {
+      const nome = String(c.tipoArtista || "").trim(), k = chaveInstr(nome);
+      if(!k) return;
+      const e = mapa.get(k);
+      if(e) e.qtd++; else mapa.set(k, {nome, qtd: 1});
+    });
+    nomesInstr = new Map([...mapa].map(([k, v]) => [k, v.nome]));
+    infoFiltros = mapa;
+    filtroInstr.clear();
+    if(topoSpan) topoSpan.textContent = "Tipo de projeto";
+    if(mapa.size < 2){ $("filtros").hidden = true; atualizarChips(); return; }
+    $("filtros").hidden = false;
+
+    const todos = criarChip("Todos", contatos.length, null, "", 1);
+    todos.classList.add("chip-todos"); todos.dataset.k = "";
+    todos.addEventListener("click", limparInstr);
+    rail.appendChild(todos);
+    [...mapa].sort((a, b) => a[1].nome.localeCompare(b[1].nome, "pt-BR", {sensitivity: "base"})).forEach(([k, v]) => {
+      const info = AJ.infoTipo(v.nome);
+      const b = criarChip(v.nome, v.qtd, info.matiz, USAR_EMOJI_NOS_BOTOES ? info.emoji : "", info.tom);
+      b.dataset.k = k;
+      b.addEventListener("click", () => alternarInstr(k));
+      rail.appendChild(b);
+    });
+  }else{
+    nomesInstr = new Map();
+    infoFiltros = new Map();
+    filtroInstr.clear();
+    $("filtros").hidden = true;
+    atualizarChips();
+    return;
+  }
   $("filtros").hidden = false;
   atualizarChips();
   requestAnimationFrame(() => atualizarFades());
@@ -2000,13 +2557,13 @@ function montarPerfil(c, alvo){
   };
   if(c.bio){
     const p = document.createElement("p");
-    p.className = "bio"; preencherComMencoes(p, c.bio);
+    p.className = "bio"; preencherComMencoes(p, c.bio, c);
     secao("Sobre").appendChild(p);
   }
   if(c.servicos.length){
     const ul = document.createElement("ul");
     ul.className = "servicos";
-    c.servicos.forEach(t => { const li = document.createElement("li"); preencherComMencoes(li, t); ul.appendChild(li); });
+    c.servicos.forEach(t => { const li = document.createElement("li"); preencherComMencoes(li, t, c); ul.appendChild(li); });
     secao("Serviços oferecidos").appendChild(ul);
   }
   if(c.videos.length){
@@ -2020,7 +2577,7 @@ function montarPerfil(c, alvo){
 /* ---------- cartão de um contato (o da lista e o do balão de uma @menção) ---------- */
 // estado = quais cartões estão com o telefone ou o perfil aberto (o balão tem o seu, separado da lista)
 function criarCartao(c, estado = abertos, noBalao = false){
-  const mostraTipo = noBalao ? c.categoria === "artista" : categoriaAtiva === "artista";   // tipo de artista vira etiqueta
+  const mostraTipo = (noBalao || soFavoritos || !!contatoCompartilhado) ? c.categoria === "artista" : categoriaAtiva === "artista";   // tipo de artista vira etiqueta
   const li = document.createElement("li");
   li.className = "card";
   const idCard = ++proximoId;
@@ -2100,7 +2657,7 @@ function criarCartao(c, estado = abertos, noBalao = false){
       lg.type = "button"; lg.className = "logo-contato";
       lg.setAttribute("aria-label", "Logo de " + c.nome + ". Toque para ampliar.");
       const im = document.createElement("img");
-      im.alt = ""; im.decoding = "async";
+      im.alt = ""; im.loading = "lazy"; im.decoding = "async";
       im.addEventListener("load", () => prepararLogoTema(im));   // v22: a preta no tema escuro vira branca (e a branca no claro, preta)
       im.addEventListener("error", () => {
         const r = reservaLogo(im.getAttribute("src") || "");   // v23.1: a logo de antes, ainda na pasta das fotos
@@ -2129,7 +2686,7 @@ function criarCartao(c, estado = abertos, noBalao = false){
   const obs = String(c.observacoes || "").trim();
   if(obs){
     const o = document.createElement("div");
-    o.className = "obs"; preencherComMencoes(o, obs);
+    o.className = "obs"; preencherComMencoes(o, obs, c);
     corpo.append(o);
   }else{   // sem recado: espaço reservado de 1 linha, para os cartões ficarem parecidos (quem tem recado fica maior)
     const vazio = document.createElement("div");
@@ -2147,6 +2704,13 @@ function criarCartao(c, estado = abertos, noBalao = false){
     painelFones = document.createElement("div");
     painelFones.className = "fones"; painelFones.id = "fones-" + idCard;
     fones.forEach(t => painelFones.appendChild(linhaTelefone(c, t)));
+    const bVcf = document.createElement("button");
+    bVcf.type = "button"; bVcf.className = "vcard-btn";
+    bVcf.appendChild(criarIcone("i-vcard"));
+    bVcf.append("Salvar na agenda (.vcf)");
+    bVcf.setAttribute("aria-label", "Salvar " + c.nome + " na agenda (.vcf)");
+    bVcf.addEventListener("click", () => baixarVCard(c));
+    painelFones.appendChild(bVcf);
     const bt = document.createElement("button");
     bt.type = "button"; bt.className = "btn tel so-icone";
     bt.setAttribute("aria-controls", painelFones.id);
@@ -2182,7 +2746,30 @@ function criarCartao(c, estado = abertos, noBalao = false){
   if(yt) acoes.appendChild(contado(botaoLink(yt, "YouTube de " + c.nome, "i-yt", BOTOES_SO_ICONE), c, "youtube"));
   const em = linkEmail(c.email);
   if(em) acoes.appendChild(contado(botaoLink(em, "E-mail de " + c.nome, "i-mail", BOTOES_SO_ICONE), c, "email"));
-  listaLinks(c).forEach(l => acoes.appendChild(contado(botaoLink(l.url, l.rotulo, "i-link"), c, "link", l.rotulo)));
+  listaLinks(c).forEach(l => acoes.appendChild(contado(botaoLink(l.url, l.rotulo, iconeDoLink(l.url, l.rotulo)), c, "link", l.rotulo)));
+
+  if(!PREVIA){
+    const bSh = document.createElement("button");
+    bSh.type = "button"; bSh.className = "btn so-icone btn-share";
+    bSh.title = "Compartilhar contato";
+    bSh.setAttribute("aria-label", "Compartilhar link direto de " + c.nome);
+    bSh.appendChild(criarIcone("i-share"));
+    bSh.addEventListener("click", () => compartilharContato(c, bSh));
+    acoes.appendChild(bSh);
+
+    if(c._slug){
+      const marcado = favs.has(c._slug);
+      const bFav = document.createElement("button");
+      bFav.type = "button"; bFav.className = "btn so-icone btn-fav";
+      bFav.dataset.favSlug = c._slug;
+      bFav.setAttribute("aria-pressed", String(marcado));
+      bFav.title = marcado ? "Remover dos favoritos" : "Salvar nos favoritos (montar equipe)";
+      bFav.setAttribute("aria-label", (marcado ? "Remover " : "Salvar ") + c.nome + " nos favoritos");
+      bFav.appendChild(criarIcone(marcado ? "i-star-fill" : "i-star"));
+      bFav.addEventListener("click", () => alternarFav(c));
+      acoes.appendChild(bFav);
+    }
+  }
 
   if(acoes.children.length) corpo.append(acoes);
   if(painelFones) corpo.append(painelFones);
@@ -2223,34 +2810,45 @@ function criarCartao(c, estado = abertos, noBalao = false){
 
 /* ---------- @menções, como no Instagram ----------
    Na bio, no recado e nos serviços, "@usuario" de um Instagram cadastrado na lista fica destacado; ao tocar,
-   abre um balão com o cartão dessa pessoa. "@" que não é de ninguém da lista fica como texto normal. */
-let mapaInstagram = new Map();   // usuário do Instagram (minúsculo) -> contato
+   abre um balão com o cartão dessa pessoa. "@" que não é de ninguém da lista fica como texto normal.
+   v27: quando mais de um cadastro (ex.: músico e banda) compartilha o mesmo @, o balão mostra abas para alternar. */
+let mapaInstagram = new Map();   // usuário do Instagram (minúsculo) -> lista de contatos
 function usuarioInstagram(v){
   const s = String(v || "").trim().replace(/^https?:\/\//i, "").replace(/^(www\.)?instagram\.com\//i, "").replace(/^@/, "").split(/[\/?#\s]/)[0];
   return /^[A-Za-z0-9._]{1,30}$/.test(s) ? s.replace(/\.+$/, "").toLowerCase() : "";
 }
 function montarMapaInstagram(){
   mapaInstagram = new Map();
-  CONTATOS.forEach(c => { const u = usuarioInstagram(c.instagram); if(u && !mapaInstagram.has(u)) mapaInstagram.set(u, c); });
+  CONTATOS.forEach(c => {
+    const u = usuarioInstagram(c.instagram);
+    if(!u) return;
+    const arr = mapaInstagram.get(u);
+    if(arr) arr.push(c); else mapaInstagram.set(u, [c]);
+  });
 }
 const RE_MENCAO = /(^|[^A-Za-z0-9._@])@([A-Za-z0-9._]{1,30})/g;   // "email@site.com" não conta: antes do @ não pode ter letra
-function preencherComMencoes(el, texto){
+const ROTULO_CAT_CURTO = {musico: "Músico", artista: "Artista", empresa: "Empresa"};
+function preencherComMencoes(el, texto, origem = null){
   const s = String(texto || "");
   el.textContent = "";
   let ultimo = 0, m;
   RE_MENCAO.lastIndex = 0;
   while((m = RE_MENCAO.exec(s))){
     const usuario = m[2].replace(/\.+$/, "");         // ponto no fim é da frase ("toco com @zack.")
-    const alvo = usuario && mapaInstagram.get(usuario.toLowerCase());
-    if(!alvo) continue;
+    const candidatos = usuario && mapaInstagram.get(usuario.toLowerCase());
+    if(!candidatos || !candidatos.length) continue;
+    const prefCat = (origem && origem.categoria === "musico") ? "artista" : categoriaAtiva;
+    const alvo = candidatos.find(x => x !== origem && x.categoria === prefCat)
+      || candidatos.find(x => x !== origem)
+      || candidatos[0];
     const inicio = m.index + m[1].length;
     el.append(s.slice(ultimo, inicio));
     const b = document.createElement("button");
     b.type = "button"; b.className = "mencao"; b.textContent = "@" + usuario;
     b.setAttribute("aria-haspopup", "dialog");
     b.setAttribute("aria-expanded", "false");
-    b.setAttribute("aria-label", "@" + usuario + ": ver o contato de " + alvo.nome);
-    b.addEventListener("click", () => alternarBalaoContato(b, alvo));
+    b.setAttribute("aria-label", "@" + usuario + ": ver o contato de " + alvo.nome + (candidatos.length > 1 ? " (" + candidatos.length + " cadastros)" : ""));
+    b.addEventListener("click", () => alternarBalaoContato(b, candidatos, alvo));
     el.append(b);
     ultimo = inicio + 1 + usuario.length;
   }
@@ -2265,21 +2863,47 @@ function fecharBalaoContato(){
   if(videoAtivo && bal.contains(videoAtivo.caixa)) fecharVideo();
   bal.hidden = true;
   $("balaoContatoCartao").textContent = "";
+  $("balaoContatoAbas").textContent = "";
+  $("balaoContatoAbas").hidden = true;
   if(balaoContatoDe){ balaoContatoDe.setAttribute("aria-expanded", "false"); balaoContatoDe = null; }
 }
-function alternarBalaoContato(btn, c){
+function alternarBalaoContato(btn, candidatos, inicial){
   if(balaoContatoDe === btn){ fecharBalaoContato(); return; }
+  const listaCand = Array.isArray(candidatos) ? candidatos : [candidatos];
+  const primeiro = inicial || listaCand[0];
   const bal = $("balaoContato");
   const dentro = !bal.hidden && bal.contains(btn);          // @menção dentro do próprio balão: troca o cartão no mesmo lugar
   fecharBalao();
   if(videoAtivo && bal.contains(videoAtivo.caixa)) fecharVideo();
   if(balaoContatoDe) balaoContatoDe.setAttribute("aria-expanded", "false");
   abertosNoBalao.fone.clear(); abertosNoBalao.perfil.clear();
+
+  const abas = $("balaoContatoAbas");
   const ul = $("balaoContatoCartao");
-  ul.textContent = "";
-  ul.appendChild(criarCartao(c, abertosNoBalao, true));
-  bal.setAttribute("aria-label", "Contato de " + c.nome);
-  bal.querySelector(".balao-contato-corpo").scrollTop = 0;
+  const mostrar = c => {
+    if(videoAtivo && bal.contains(videoAtivo.caixa)) fecharVideo();
+    ul.textContent = "";
+    ul.appendChild(criarCartao(c, abertosNoBalao, true));
+    bal.setAttribute("aria-label", "Contato de " + c.nome);
+    bal.querySelector(".balao-contato-corpo").scrollTop = 0;
+    abas.querySelectorAll(".balao-aba").forEach((el, idx) => el.setAttribute("aria-pressed", String(listaCand[idx] === c)));
+  };
+  abas.textContent = "";
+  if(listaCand.length > 1){
+    listaCand.forEach(cand => {
+      const bt = document.createElement("button");
+      bt.type = "button"; bt.className = "balao-aba";
+      bt.textContent = cand.nome + " · " + (ROTULO_CAT_CURTO[cand.categoria] || cand.categoria);
+      bt.setAttribute("aria-pressed", String(cand === primeiro));
+      bt.addEventListener("click", () => mostrar(cand));
+      abas.appendChild(bt);
+    });
+    abas.hidden = false;
+  }else{
+    abas.hidden = true;
+  }
+  mostrar(primeiro);
+
   if(!dentro){
     const largura = Math.min(420, window.innerWidth - 16);
     bal.style.width = largura + "px";
@@ -2309,82 +2933,143 @@ window.addEventListener("resize", () => { if(window.innerWidth !== larguraBalaoC
 
 /* ---------- estado e renderização ---------- */
 let ordem = [];
+const LOTE_CARTOES = 40;       // v27: renderização incremental em lotes (evita travar em listas grandes)
+let visiveisAtual = [];
+let renderizadosAtual = 0;
 
-/* ---------- v25: a busca ----------
-   Acha pelo texto do cartão (nome, referência, cidade, instrumentos, serviços...) e, quando o que foi escrito é um jeito
-   de dizer um instrumento ou função, por ele também: "baterista" -> Bateria e "tecladista" -> Teclado (pelos apelidos
-   do catálogo), "sanfona" e "sanfoneiro" -> Acordeon. Só vale para instrumento ou função que alguém da lista tem. */
+/* ---------- v25 / v27: a busca ----------
+   Acha pelo texto do cartão (nome, referência, cidade, instrumentos, nome completo da abreviação, serviços, @instagram...)
+   e por múltiplas palavras independentes ("violão varginha", "baterista franca", "joão silva").
+   Cada palavra precisa bater no texto em cache ou num apelido de instrumento/função da lista ("baterista" -> Bateria,
+   "sanfona" / "sanfoneiro" -> Acordeon). */
 const SANFONA = ["Acordeon", "Sanfona"];
 const SINONIMOS_BUSCA = {sanfona: SANFONA, sanfonas: SANFONA, sanfoneiro: SANFONA, sanfoneira: SANFONA, sanfoneiros: SANFONA};
-function instrumentosDaBusca(bruto){
+let instrNaListaCache = null;
+function instrumentosDaLista(){
+  if(!instrNaListaCache) instrNaListaCache = new Set(CONTATOS.flatMap(c => (c.instrumentos || []).map(chaveInstr)));
+  return instrNaListaCache;
+}
+function instrumentosDaPalavra(bruto, naLista){
   const q = norm(bruto).trim();
   if(q.length < 3) return null;
-  const naLista = new Set(ordem.flatMap(c => (c.instrumentos || []).map(chaveInstr)));
   const chaves = [...(SINONIMOS_BUSCA[q] || []).map(chaveInstr), chaveInstr(AJ.instrumento(bruto))].filter(k => k && naLista.has(k));
   return chaves.length ? new Set(chaves) : null;
 }
-function bateBusca(c, q, instr){
-  if(!q) return true;
-  const termos = [c.nome,c.referencia,c.tipoArtista,(c.cidades||[]).map(k => { const p = partesCidade(k); return cidadeSemPais(k) + (p.pais ? " " + nomePais(p.pais) + " " + siglaPais(p.pais) : ""); }).join(" "),(c.instrumentos||[]).join(" "),
-    (c.selos||[]).join(" "), (c.hashtags||[]).join(" "), (c.servicos||[]).join(" "), c.bio, c.observacoes].join(" ");
-  return norm(termos).includes(q) || !!(instr && (c.instrumentos || []).some(i => instr.has(chaveInstr(i))));
+function prepararBusca(bruto){
+  const limpo = String(bruto || "").trim();
+  const q = norm(limpo);
+  if(!q) return null;
+  const naLista = instrumentosDaLista();
+  const fraseInstr = instrumentosDaPalavra(limpo, naLista);
+  const palavras = limpo.split(/\s+/).filter(Boolean).map(w => ({
+    q: norm(w),
+    instr: instrumentosDaPalavra(w, naLista)
+  })).filter(x => x.q);
+  return {bruto: limpo, q, fraseInstr, palavras};
+}
+function bateBusca(c, busca){
+  if(!busca) return true;
+  const texto = c._buscaNorm || "";
+  if(texto.includes(busca.q)) return true;
+  const instrC = c.instrumentos || [];
+  if(busca.fraseInstr && instrC.some(i => busca.fraseInstr.has(chaveInstr(i)))) return true;
+  if(busca.palavras.length <= 1) return false;
+  return busca.palavras.every(w => texto.includes(w.q) || !!(w.instr && instrC.some(i => w.instr.has(chaveInstr(i)))));
 }
 const NOMES_ABAS = {musico: "Instrumentos e Funções", artista: "Artistas / Bandas / Cantores", empresa: "Empresas"};
 
+function renderizarProximoLote(){
+  const lista = $("lista");
+  const fim = Math.min(visiveisAtual.length, renderizadosAtual + LOTE_CARTOES);
+  if(renderizadosAtual >= fim){
+    $("maisBox").hidden = true;
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  for(let i = renderizadosAtual; i < fim; i++) frag.appendChild(criarCartao(visiveisAtual[i].c));
+  lista.appendChild(frag);
+  renderizadosAtual = fim;
+  const faltam = visiveisAtual.length - renderizadosAtual;
+  $("maisBox").hidden = faltam <= 0;
+  if(faltam > 0) $("btnMais").textContent = "Mostrar mais (" + faltam + (faltam === 1 ? " restante)" : " restantes)");
+}
+
 function render(){
   if(PREVIA){ if(contatoPrevia) desenharPrevia(contatoPrevia); return; }   // v18: na prévia, só o cartão
-  const q = norm($("busca").value.trim());
-  const instrBusca = q ? instrumentosDaBusca($("busca").value.trim()) : null;   // v25: "sanfona", "baterista"...
+  const buscaBruta = $("busca").value.trim();
+  const buscaObj = prepararBusca(buscaBruta);
+  const q = buscaObj ? buscaObj.q : "";
   const lista = $("lista");
   fecharBalao();
   fecharBalaoContato();
   lista.textContent = "";
   videoAtivo = null;
+  visiveisAtual = [];
+  renderizadosAtual = 0;
+
   const areasSelecionadas = AREAS_MUSICO.filter(area => areasMusicoAtivas.has(area));
   const tituloAreas = areasSelecionadas.length === 2 ? "Atuações"
     : areasSelecionadas.length === 1 ? rotuloArea(areasSelecionadas[0]) : "Atuações";
   const nomeLista = categoriaAtiva === "musico"
     ? "Instrumentos e Funções · " + tituloAreas
     : categoriaAtiva === "artista" ? "Artistas / Bandas / Cantores" : "Empresas";
-  $("tituloLista").textContent = VISTA ? VISTA.rotulo : nomeLista;
-  $("filtrosTitulo").textContent = areasSelecionadas.length === 1 ? rotuloArea(areasSelecionadas[0]) : "Atuações";
-  $("filtros-rail").setAttribute("aria-label", "Filtrar por instrumento ou função profissional");
+  $("tituloLista").textContent = contatoCompartilhado ? "Contato compartilhado"
+    : soFavoritos ? "⭐ Favoritos · Equipe"
+    : (VISTA ? VISTA.rotulo : nomeLista);
+  $("filtrosTitulo").textContent = categoriaAtiva === "artista"
+    ? "Tipo de projeto"
+    : (areasSelecionadas.length === 1 ? rotuloArea(areasSelecionadas[0]) : "Atuações");
+  $("filtros-rail").setAttribute("aria-label", categoriaAtiva === "artista"
+    ? "Filtrar por tipo de projeto"
+    : "Filtrar por instrumento ou função profissional");
   $("atuacoes").hidden = categoriaAtiva !== "musico";
-  $("abaMusicos").setAttribute("aria-pressed", String(categoriaAtiva === "musico"));
-  $("abaArtistas").setAttribute("aria-pressed", String(categoriaAtiva === "artista"));
-  $("abaEmpresas").setAttribute("aria-pressed", String(categoriaAtiva === "empresa"));
-  $("busca").placeholder = categoriaAtiva === "empresa" ? "Buscar por empresa, cidade ou o que oferece…" : "Buscar por nome, referência, cidade ou função…";
-  const contatosVisiveis = ordem.filter(c => {
-    if(!passaVista(c) || !naAba(c, categoriaAtiva)) return false;   // v23: travada (?so=acordeonistas): só eles
-    if(categoriaAtiva === "musico" && !areasSelecionadas.some(area => tagsDaArea(c, area).length)) return false;
-    if(categoriaAtiva === "musico" && !passaInstr(c)) return false;
-    return bateBusca(c, q, instrBusca);
-  });
-  // músicos: instrumentos e funções juntos e misturados, um cartão por contato; a escolha "Instrumentos / Funções" só filtra
-  const visiveis = contatosVisiveis.map(c => ({c, area: ""}));
+  $("abaMusicos").setAttribute("aria-pressed", String(!soFavoritos && categoriaAtiva === "musico"));
+  $("abaArtistas").setAttribute("aria-pressed", String(!soFavoritos && categoriaAtiva === "artista"));
+  $("abaEmpresas").setAttribute("aria-pressed", String(!soFavoritos && categoriaAtiva === "empresa"));
+  $("busca").placeholder = categoriaAtiva === "empresa"
+    ? "Buscar por empresa, cidade ou o que oferece…"
+    : "Buscar por nome, cidade, instrumento ou função…";
 
-  let areaAnterior = "";
-  visiveis.forEach(({c, area}) => {
-    if(area && area !== areaAnterior){
-      const grupo = document.createElement("li");
-      grupo.className = "grupo-area";
-      const titulo = document.createElement("h3");
-      titulo.textContent = (area === "instrumentos" ? "🎸 " : "🧰 ") + rotuloArea(area);
-      grupo.appendChild(titulo);
-      lista.appendChild(grupo);
-      areaAnterior = area;
-    }
-    lista.appendChild(criarCartao(c));
-  });
+  if(contatoCompartilhado){
+    $("bannerCompartilhado").hidden = false;
+    $("bannerCompartilhadoTexto").textContent = "🔗 Mostrando o contato compartilhado: " + contatoCompartilhado.nome;
+    $("barraFavs").hidden = true;
+    $("outrasAbas").hidden = true;
+    $("maisBox").hidden = true;
+    $("vazio").hidden = true;
+    $("limpar").hidden = true;
+    lista.appendChild(criarCartao(contatoCompartilhado));
+    $("contador").textContent = "1 contato compartilhado";
+    return;
+  }
+  $("bannerCompartilhado").hidden = true;
 
-  $("vazio").hidden = visiveis.length > 0;
+  let contatosVisiveis;
+  if(soFavoritos){
+    contatosVisiveis = contatosFavoritos().filter(c => passaLocal(c) && bateBusca(c, buscaObj));
+  }else{
+    contatosVisiveis = ordem.filter(c => {
+      if(!passaVista(c) || !naAba(c, categoriaAtiva)) return false;   // v23: travada (?so=acordeonistas): só eles
+      if(categoriaAtiva === "musico" && !areasSelecionadas.some(area => tagsDaArea(c, area).length)) return false;
+      if(!passaDisponivel(c)) return false;
+      if((categoriaAtiva === "musico" || categoriaAtiva === "artista") && !passaInstr(c)) return false;
+      if(!passaLocal(c)) return false;
+      return bateBusca(c, buscaObj);
+    });
+  }
+  atualizarUiFavs();
+
+  visiveisAtual = contatosVisiveis.map(c => ({c, area: ""}));
+  renderizarProximoLote();
+
+  $("vazio").hidden = visiveisAtual.length > 0;
   // v25: a busca olha as outras abas também: achou lá, um botão leva até lá (antes dizia só "Nenhum contato encontrado")
-  const outras = q && !VISTA ? Object.keys(NOMES_ABAS).filter(cat => cat !== categoriaAtiva)
-    .map(cat => ({cat, n: ordem.filter(c => naAba(c, cat) && bateBusca(c, q, instrBusca)).length})).filter(x => x.n) : [];
+  const outras = q && !VISTA && !soFavoritos ? Object.keys(NOMES_ABAS).filter(cat => cat !== categoriaAtiva)
+    .map(cat => ({cat, n: ordem.filter(c => naAba(c, cat) && passaLocal(c) && bateBusca(c, buscaObj)).length})).filter(x => x.n) : [];
   const caixaAbas = $("outrasAbas");
   caixaAbas.textContent = "";
   if(outras.length){
-    caixaAbas.append(visiveis.length ? "Também achei em:" : "Achei em:");
+    caixaAbas.append(visiveisAtual.length ? "Também achei em:" : "Achei em:");
     outras.forEach(({cat, n}) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "ir-aba"; b.textContent = NOMES_ABAS[cat] + " (" + n + ")";
@@ -2394,35 +3079,160 @@ function render(){
   }
   caixaAbas.hidden = !outras.length;
   const textoVazio = $("vazio-texto");   // (não troca o aviso de quando a lista não carregou)
-  if(!visiveis.length && /^(Nenhum contato encontrado|Ninguém nesta aba)\.$/.test(textoVazio.textContent)) textoVazio.textContent = outras.length ? "Ninguém nesta aba." : "Nenhum contato encontrado.";
+  if(!visiveisAtual.length && /^(Nenhum contato encontrado|Ninguém nesta aba|Nenhum favorito encontrado)\.$/.test(textoVazio.textContent)){
+    textoVazio.textContent = soFavoritos ? "Nenhum favorito encontrado." : (outras.length ? "Ninguém nesta aba." : "Nenhum contato encontrado.");
+  }
   const areasFiltradas = categoriaAtiva === "musico" && areasMusicoAtivas.size !== AREAS_MUSICO.length;
-  $("limpar").hidden = !(filtroInstr.size || q || areasFiltradas);
+  const localFiltrado = !!(filtroRegiao || filtroCidade || filtroRaio);
+  $("limpar").hidden = !(filtroInstr.size || q || areasFiltradas || soDisponiveis || localFiltrado || soFavoritos);
   const marcados = [...filtroInstr].map(k => nomesInstr.get(k) || k).sort((a, b) => a.localeCompare(b, "pt-BR", {sensitivity: "base"}));
-  const contatosUnicos = new Set(visiveis.map(item => item.c)).size;
-  const contagem = categoriaAtiva === "musico" && visiveis.length !== contatosUnicos
-    ? contatosUnicos + (contatosUnicos === 1 ? " contato" : " contatos") + " · " + visiveis.length + " cartões"
-    : visiveis.length + (visiveis.length === 1 ? " contato" : " contatos");
-  $("contador").textContent = contagem + (marcados.length ? " · " + marcados.join(", ") : "");
+  const extras = [];
+  if(soDisponiveis && categoriaAtiva === "musico" && !soFavoritos) extras.push("disponíveis");
+  if(filtroCidade) extras.push(cidadeSemPais(filtroCidade));
+  else if(filtroRegiao) extras.push(rotuloRegiao(filtroRegiao));
+  if(Number(filtroRaio) > 0 && pontoRef()) extras.push("≤ " + filtroRaio + " km");
+  const sufixo = [...marcados, ...extras];
+  $("contador").textContent = visiveisAtual.length + (visiveisAtual.length === 1 ? " contato" : " contatos") + (sufixo.length ? " · " + sufixo.join(", ") : "");
+}
+
+function agendarBuscaVazia(){
+  clearTimeout(timerBuscaVazia);
+  const bruto = $("busca").value.trim();
+  if(bruto.length < 3 || VISTA || soFavoritos || contatoCompartilhado || filtroInstr.size || soDisponiveis
+    || filtroRegiao || filtroCidade || filtroRaio || (categoriaAtiva === "musico" && areasMusicoAtivas.size !== AREAS_MUSICO.length)) return;
+  timerBuscaVazia = setTimeout(() => {
+    const atual = $("busca").value.trim();
+    if(atual !== bruto || atual.length < 3) return;
+    const b = prepararBusca(atual);
+    const totalGeral = ordem.filter(c => bateBusca(c, b)).length;
+    if(totalGeral === 0) registrarBuscaVazia(atual);
+  }, 1800);
 }
 
 function mudarCategoria(categoria){
-  categoriaAtiva = categoria; filtroInstr.clear(); montarFiltros(); render(); if(TELA_GRANDE.matches) voltarAoInicio();
+  sairContatoCompartilhado();
+  soFavoritos = false;
+  categoriaAtiva = categoria;
+  filtroInstr.clear();
+  montarFiltros();
+  atualizarUiFavs();
+  render();
+  if(TELA_GRANDE.matches) voltarAoInicio();
 }
 $("abaMusicos").addEventListener("click", () => mudarCategoria("musico"));
 $("abaArtistas").addEventListener("click", () => mudarCategoria("artista"));
 $("abaEmpresas").addEventListener("click", () => mudarCategoria("empresa"));
-$("busca").addEventListener("input", () => { render(); atualizarSugestoes(); if(TELA_GRANDE.matches) voltarAoInicio(); });
+
+let timerBusca = 0;
+$("busca").addEventListener("input", () => {
+  sairContatoCompartilhado();
+  clearTimeout(timerBusca);
+  const executar = () => {
+    render();
+    atualizarSugestoes();
+    if(TELA_GRANDE.matches) voltarAoInicio();
+    agendarBuscaVazia();
+  };
+  if(!$("busca").value.trim()) executar();
+  else timerBusca = setTimeout(executar, 150);
+});
 $("limpar").addEventListener("click", limparTudo);
 $("embaralhar").addEventListener("click", () => { ordem = ordenar(); render(); if(TELA_GRANDE.matches) voltarAoInicio(); });
 $("perto").addEventListener("click", () => {
   if(pos){
     pos = null; ordem = ordenar();
-    atualizarBotao(); render();
-    status("Ordem aleatória.");
+    atualizarBotao(); atualizarPainelLocal(); render();
+    if(pontoRef()) atualizarStatusLocal();
+    else status("Ordem aleatória.");
   }else{
     pedirLocalizacao();
   }
 });
+$("btnLocal").addEventListener("click", () => {
+  const p = $("painelLocal");
+  const abrir = p.hidden;
+  p.hidden = !abrir;
+  $("btnLocal").setAttribute("aria-expanded", String(abrir));
+});
+const aoMudarLocal = (reordenar) => {
+  sairContatoCompartilhado();
+  atualizarPainelLocal();
+  if(reordenar) ordem = ordenar();
+  atualizarStatusLocal();
+  render();
+  if(TELA_GRANDE.matches) voltarAoInicio();
+};
+$("filtroRegiao").addEventListener("change", () => {
+  const tinhaRef = !!(filtroCidade && filtroRaio);
+  filtroRegiao = $("filtroRegiao").value;
+  filtroCidade = "";
+  popularFiltroLocal();
+  aoMudarLocal(tinhaRef);
+});
+$("filtroCidade").addEventListener("change", () => {
+  filtroCidade = $("filtroCidade").value;
+  aoMudarLocal(!!filtroRaio);
+});
+$("filtroRaio").addEventListener("change", () => {
+  filtroRaio = $("filtroRaio").value;
+  aoMudarLocal(true);
+});
+$("limparLocal").addEventListener("click", () => {
+  const tinhaRef = !!(filtroCidade && filtroRaio);
+  filtroRegiao = ""; filtroCidade = ""; filtroRaio = "";
+  $("filtroRegiao").value = ""; $("filtroCidade").value = ""; $("filtroRaio").value = "";
+  popularFiltroLocal();
+  if(tinhaRef) ordem = ordenar();
+  if(pos) atualizarStatusLocal(); else status("");
+  render();
+});
+$("verListaInteira").addEventListener("click", () => {
+  sairContatoCompartilhado(true);
+  montarFiltros();
+  render();
+});
+$("btnFavs").addEventListener("click", () => {
+  sairContatoCompartilhado();
+  soFavoritos = !soFavoritos;
+  atualizarUiFavs();
+  render();
+  voltarAoInicio();
+});
+$("sairFavs").addEventListener("click", () => {
+  soFavoritos = false;
+  atualizarUiFavs();
+  render();
+});
+$("copiarFavs").addEventListener("click", async () => {
+  const txt = textoEquipeFavs();
+  if(!txt) return;
+  const ok = await copiarTexto(txt);
+  const bt = $("copiarFavs");
+  bt.textContent = ok ? "Equipe copiada ✓" : "Não copiou";
+  clearTimeout(bt._t);
+  bt._t = setTimeout(() => { bt.textContent = "📋 Copiar equipe (WhatsApp)"; }, 2000);
+});
+$("limparFavs").addEventListener("click", () => {
+  const bt = $("limparFavs");
+  if(!confirmandoLimparFavs){
+    confirmandoLimparFavs = true;
+    bt.textContent = "Confirmar limpeza?";
+    clearTimeout(bt._t);
+    bt._t = setTimeout(() => { confirmandoLimparFavs = false; bt.textContent = "🗑️ Limpar"; }, 3500);
+    return;
+  }
+  favs.clear();
+  salvarFavs();
+  soFavoritos = false;
+  atualizarUiFavs();
+  render();
+});
+$("btnMais").addEventListener("click", renderizarProximoLote);
+if(!PREVIA && "IntersectionObserver" in window){
+  new IntersectionObserver(es => {
+    if(es.some(e => e.isIntersecting) && renderizadosAtual < visiveisAtual.length) renderizarProximoLote();
+  }, {rootMargin: "320px"}).observe($("maisSentinela"));
+}
 
 /* ---------- v17.1: o espaço do recado só em cartão curto ----------
    Cartão sem recado ganha o espaço de 1 linha de recado, para ficar parecido com os outros. Mas quem já ocupa linhas a
@@ -2438,26 +3248,42 @@ function contarLinhas(caixas){              // caixas na mesma altura (com folga
 }
 function linhasDoTexto(el){ const r = document.createRange(); r.selectNodeContents(el); return contarLinhas([...r.getClientRects()]); }
 const fileirasDe = el => contarLinhas([...el.children].map(x => x.getBoundingClientRect()));
-function ajustarEspacoRecado(card){
+function deveEsconderRecado(card){
   const vazio = card.querySelector(".obs-vazio");
-  if(!vazio || !card.offsetParent) return;      // com recado, ou escondido pelo filtro (a conta fica para quando aparecer)
+  if(!vazio || !card.offsetParent) return null;      // com recado, ou escondido pelo filtro
   const nome = card.querySelector(".name"), tags = card.querySelector(".tags"), hashtags = card.querySelector(".hashtags");
   const aMais = (nome ? linhasDoTexto(nome) - 1 : 0) + (tags && tags.children.length ? fileirasDe(tags) - 1 : 0) + (hashtags ? fileirasDe(hashtags) : 0);
-  vazio.hidden = aMais >= LINHAS_A_MAIS_SEM_ESPACO;
+  return aMais >= LINHAS_A_MAIS_SEM_ESPACO;
 }
 
-/* ---------- v13: no computador os cartões se encaixam em colunas, cada um com a sua altura ---------- */
+/* ---------- v13 / v27: no computador os cartões se encaixam em colunas, em lote por frame (evita reflow repetido) ---------- */
 (function(){
   if(!("ResizeObserver" in window) || !("MutationObserver" in window)) return;   // sem isso fica a grade simples (a linha tem a altura do maior cartão)
   const GRADE = 4, VAO = 10;   // altura de cada linha da grade (a CSS usa os mesmos 4px) e espaço mínimo entre cartões, em px
   const lista = $("lista");
-  const medidor = new ResizeObserver(es => es.forEach(e => {
-    ajustarEspacoRecado(e.target);           // v17.1: se o espaço do recado sair, o observador mede de novo em seguida
-    const h = e.borderBoxSize && e.borderBoxSize[0] ? e.borderBoxSize[0].blockSize : e.target.getBoundingClientRect().height;
-    e.target.style.setProperty("--linhas", String(Math.max(1, Math.ceil((h + VAO) / GRADE))));
-  }));
+  const pendentes = new Set();
+  let raf = 0;
+  function processar(){
+    raf = 0;
+    const nos = [...pendentes].filter(n => n.isConnected);
+    pendentes.clear();
+    if(!nos.length) return;
+    const ajustes = nos.map(n => [n, deveEsconderRecado(n)]);
+    ajustes.forEach(([n, esc]) => {
+      if(esc === null) return;
+      const v = n.querySelector(".obs-vazio");
+      if(v && v.hidden !== esc) v.hidden = esc;
+    });
+    const alturas = nos.map(n => [n, n.getBoundingClientRect().height]);
+    alturas.forEach(([n, h]) => {
+      const linhas = String(Math.max(1, Math.ceil((h + VAO) / GRADE)));
+      if(n.style.getPropertyValue("--linhas") !== linhas) n.style.setProperty("--linhas", linhas);
+    });
+  }
+  const agendar = el => { pendentes.add(el); if(!raf) raf = requestAnimationFrame(processar); };
+  const medidor = new ResizeObserver(es => es.forEach(e => agendar(e.target)));
   new MutationObserver(ms => ms.forEach(m => {
-    m.removedNodes.forEach(n => { if(n.nodeType === 1) medidor.unobserve(n); });
+    m.removedNodes.forEach(n => { if(n.nodeType === 1){ medidor.unobserve(n); pendentes.delete(n); } });
     m.addedNodes.forEach(n => { if(n.nodeType === 1) medidor.observe(n); });
   })).observe(lista, {childList: true});
   lista.classList.add("encaixe");
@@ -2479,21 +3305,34 @@ function prepararContato(c){
   const membroAbc = categoria === "musico" && brutos.includes("ABC");       // v26: Membro ABC (músico que faz parte de um artista, banda ou cantor)
   const selos = [...new Set([...brutos.filter(s => !["ABC","ENM"].includes(s) && (s !== "IFC" || categoria === "musico")),
     ...(membroAbc || categoria === "artista" ? ["ABC"] : []), ...(categoria === "empresa" ? ["ENM"] : [])])];
+  const nome = bruto.replace(/\s+/g, " ").trim();       // como está no contatos.json (sem arrumar maiúsculas: Raphael WQ)
+  const referencia = String(c.referencia || "");
+  const tipoArtista = String(c.tipoArtista || "");
+  const cidades = Array.isArray(c.cidades) ? c.cidades : [];
+  const instrs = AJ.instrumentos(c.instrumentos);
+  const hashtags = AJ.hashtags(c.hashtags);
+  const servicos = AJ.servicos(c.servicos);
+  const bio = AJ.bio(c.bio);
+  const igU = usuarioInstagram(c.instagram);
+  const buscaNorm = norm([
+    nome, referencia, tipoArtista,
+    cidades.map(k => { const p = partesCidade(k); return cidadeSemPais(k) + (p.pais ? " " + nomePais(p.pais) + " " + siglaPais(p.pais) : ""); }).join(" "),
+    instrs.join(" "),
+    instrs.map(i => AJ.nomeCompleto(i)).filter(Boolean).join(" "),
+    selos.join(" "),
+    hashtags.map(h => "#" + h + " " + h).join(" "),
+    servicos.join(" "), bio, c.observacoes,
+    igU ? "@" + igU + " " + igU : ""
+  ].join(" "));
   return {
     ...c,
-    nome: bruto.replace(/\s+/g, " ").trim(),       // como está no contatos.json (sem arrumar maiúsculas: Raphael WQ)
-    referencia: String(c.referencia || ""),
-    categoria, tipoArtista: String(c.tipoArtista || ""),
+    nome, referencia, categoria, tipoArtista,
     ifcDisponibilidade: ["sim","raramente","nao"].includes(c.ifcDisponibilidade) ? c.ifcDisponibilidade : (categoria === "musico" && selos.includes("IFC") ? "sim" : ""),
     abcDisponibilidade: ["sim","raramente","nao"].includes(c.abcDisponibilidade) ? c.abcDisponibilidade : (membroAbc ? "sim" : "nao"),
-    selos,
-    cidades: Array.isArray(c.cidades) ? c.cidades : [],
-    instrumentos: AJ.instrumentos(c.instrumentos),
-    hashtags: AJ.hashtags(c.hashtags),
-    servicos: AJ.servicos(c.servicos),
-    bio: AJ.bio(c.bio),
+    selos, cidades, instrumentos: instrs, hashtags, servicos, bio,
     videos: AJ.videos(c.videos),                       // só YouTube e Instagram; o resto é ignorado
-    coords: (Array.isArray(c.cidades) ? c.cidades : []).map(n => MAPA_CIDADES.get(chaveCidade(n))).filter(Boolean)
+    coords: cidades.map(n => MAPA_CIDADES.get(chaveCidade(n))).filter(Boolean),
+    _buscaNorm: buscaNorm
   };
 }
 
@@ -2548,6 +3387,9 @@ function iniciarPrevia(){
 }
 
 async function iniciar(){
+  if(!PREVIA && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
   try{
     const [contatos, cidades] = await Promise.all([
       carregarJSON("Lista_Contatos_Musicos_contatos.json"),
@@ -2558,14 +3400,29 @@ async function iniciar(){
     MAPA_CIDADES = new Map(Object.entries(cidades).map(([n, v]) => [norm(n.trim()), [v.lat, v.lon]]));
     const mapa = MAPA_CIDADES, chave = chaveCidade;
     CONTATOS = contatos.filter(c => c && c.oculto !== true).map(prepararContato);
+    instrNaListaCache = null;
     const faltam = [...new Set(contatos.flatMap(c => (c.cidades||[]).filter(n => !mapa.has(chave(n)))))];
     if(faltam.length) console.warn("Cidades sem coordenadas em Lista_Contatos_Musicos_cidades.json:", faltam);
-    montarMapaInstagram();   // @menções: quem tem Instagram cadastrado
+    montarMapaInstagram();     // @menções: quem tem Instagram cadastrado
+    montarMapaCompartilhar();  // v27: slug único de cada contato para ?c=... e favoritos
     if(PREVIA){ iniciarPrevia(); return; }   // v18: a prévia não monta a lista; espera o contato da página
-    montarFiltros();     // botões de instrumento, em ordem alfabética
+    carregarFavs();
+    popularFiltroLocal();
+    const paramC = (() => { try{ return new URLSearchParams(location.search).get("c") || ""; }catch(e){ return ""; } })();
+    if(paramC && !VISTA){
+      const achado = acharContatoPorSlug(paramC);
+      if(achado){
+        contatoCompartilhado = achado;
+        categoriaAtiva = achado.categoria;
+      }else{
+        status("Contato compartilhado não encontrado. Mostrando a lista inteira.");
+      }
+    }
+    montarFiltros();     // botões de instrumento / tipo de projeto, em ordem alfabética
     ordem = ordenar();   // sorteio a cada abertura da página
+    atualizarUiFavs();
     render();
-    pedirLocalizacao();  // se liberada, reordena por proximidade
+    if(!contatoCompartilhado) pedirLocalizacao();  // se liberada, reordena por proximidade
   }catch(e){
     if(PREVIA){ iniciarPrevia(); return; }
     $("contador").textContent = "";
@@ -2583,7 +3440,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v26.html
+ Arquivo: Lista_Contatos_Musicos_v27.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -3225,6 +4082,60 @@ v26 — 2026-11-29
   - O mesmo WhatsApp pode ter um cadastro em cada seção (músicos, ABC,
     ENM). Cada um é um cartão na sua aba, e os cliques contam separado
     (vão com a letra do cadastro; precisa das regras v13).
+----------------------------------------------------------------
+v27 — 2026-11-29
+  - Correções e desempenho:
+      * Busca com múltiplas palavras independentes ("violão varginha",
+        "baterista franca", "joão silva") e texto de busca pré-normalizado
+        em cache por contato (inclui também o nome completo das
+        abreviações e o @instagram), com debounce (~150 ms) na digitação.
+      * @menções com Instagram compartilhado (ex.: mesmo @ no músico e
+        na banda): o mapa guarda todos os perfis e o balão mostra abas
+        para alternar entre eles.
+      * Links do rodapé agora são relativos (cadastro-rapido.html,
+        cadastro.html, cadastro.html#editar, excluir-cadastro.html).
+      * Renderização incremental em lotes (40 cartões por vez, com
+        DocumentFragment, botão "Mostrar mais" e carregamento automático
+        ao rolar), lazy-loading nas logos/marcas d'água e medição em lote
+        por frame no ResizeObserver (encaixe em colunas mais fluido).
+  - Novos filtros:
+      * Botão "🏙️ Cidade / Raio": filtra por estado/país, cidade exata
+        ou distância/raio (30, 50, 100, 200, 500 km ou ordenação a partir
+        de uma cidade de referência, sem depender de GPS).
+      * Botão "🟢 Só disponíveis" na aba de músicos: esconde quem marcou
+        que não aceita free-lances (selo vermelho IFC ou Membro ABC).
+      * Aba Artistas / Bandas / Cantores (ABC) ganhou chips de filtro por
+        tipo de projeto (Cantor solo, Dupla, Banda...) no computador e no
+        seletor do celular, com sugestões na busca.
+  - Cartões e utilidades:
+      * Link direto (?c=...) e botão de compartilhar em cada cartão
+        (Web Share no celular ou cópia do link, com banner "Ver a lista
+        inteira" ao abrir um link direto).
+      * Salvar na agenda (.vcf / vCard 3.0) dentro do painel do telefone,
+        respeitando "ocultarWhatsapp".
+      * Favoritos / Montar equipe (⭐ em cada cartão, salvo só no
+        aparelho): reúne os contatos marcados de todas as abas e permite
+        copiar a equipe formatada para colar no WhatsApp (respeitando
+        "ocultarWhatsapp").
+      * Ícones automáticos nos botões de links extras por domínio
+        (Spotify, Deezer, SoundCloud, TikTok, Facebook, X/Twitter e site).
+  - PWA, SEO e analytics:
+      * Meta tags Open Graph, theme-color, favicon SVG inline, manifest.json
+        (Lista_Contatos_Musicos_manifest_v1.json) e Service Worker sw.js
+        (Lista_Contatos_Musicos_sw_v1.js) para instalação no celular e
+        abertura rápida/offline.
+      * Registro anônimo de buscas sem resultado em nenhuma aba na coleção
+        "buscas_vazias" do Firestore (requer regras v14; visualizado no
+        Painel v31), além das ações "compartilhar" e "vcard" nos cliques.
+  - Pendências:
+      * A questão de contatos ocultos (que permanecem no contatos.json
+        público com "oculto": true) e cadastros excluídos (cujo documento
+        em cadastros/{id} permanece no Firestore).
+  - Sugestões (não realizadas por enquanto):
+      * Selo Membro ABC clicável (para abrir o cartão do artista/banda).
+      * Filtros na URL generalizando ?so=acordeonistas (ex.:
+        ?aba=musico&i=bateria ou ?aba=empresa) — por enquanto fica somente
+        ?so=acordeonistas (além do link direto ?c=...).
 
 ================================================================
 -->

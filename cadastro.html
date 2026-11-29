@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:,">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Cadastre ou edite o seu perfil na Lista de Contatos de Músicos, artistas, bandas, cantores e empresas da música.">
+<meta property="og:title" content="Cadastro de Músicos · Lista de Contatos">
+<meta property="og:description" content="Cadastre músicos, técnicos, artistas, bandas, cantores e empresas ligadas à música.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23b4531a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%F0%9F%AA%97%3C/text%3E%3C/svg%3E">
 <title>Cadastro de Músicos</title>
 <style>
   :root{
@@ -425,6 +431,15 @@
   .logo-previa{display:flex; align-items:center; justify-content:center; width:120px; height:72px; flex:none; border:1px solid var(--line); border-radius:10px; background:conic-gradient(#e7e4dc 25%, #fff 0 50%, #e7e4dc 0 75%, #fff 0) 0 0/14px 14px}
   .logo-previa img{display:block; max-width:104px; max-height:56px; object-fit:contain}
   .logo-previa span{font-size:.78rem; color:#8a8478}
+  .logo-temas{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
+  .logo-tema{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8px; border-radius:10px; border:1px solid var(--line)}
+  .logo-tema.claro{background:#ffffff; color:#6d685c}
+  .logo-tema.escuro{background:#1e1b17; color:#a39d8f; border-color:#2e2a23}
+  .logo-tema img{display:block; max-width:96px; max-height:44px; object-fit:contain}
+  .logo-tema small{font-size:.72rem; opacity:.85}
+  .editando .nota-edicao.pendente{border-left-color:var(--accent)}
+  .zoom-controles{display:flex; align-items:center; gap:8px; margin-top:12px}
+  .zoom-controles .zoom{flex:1; margin-top:0}
   #infoLogo.erro{color:var(--erro)}
   /* ---------- apelido ao lado do nome ---------- */
   .nome-apelido{display:grid; grid-template-columns:minmax(0, 1.7fr) minmax(0, 1fr); column-gap:8px; align-items:end}
@@ -500,6 +515,7 @@
     <div>
       <strong id="tituloEdicao" tabindex="-1">✏️ Editando o seu cadastro</strong>
       <p>O que você mudar vai para o organizador conferir e, depois, a lista é atualizada. Para trocar o WhatsApp, é só mudar o número abaixo.</p>
+      <p id="notaPendente" class="nota-edicao pendente" hidden></p>
       <p id="notaRapido" class="nota-edicao" hidden>Este é o seu pedido do cadastro rápido. Complete com o seu nome, o que você toca e o que mais quiser, e envie.</p>
       <p id="notaSemWhats" class="nota-edicao" hidden>Este cadastro foi feito pelo organizador só com o seu Instagram. Confira os dados, coloque o seu WhatsApp (é obrigatório) e envie.</p>
       <p id="notaEdicao" class="nota-edicao" hidden>Não consegui ver agora se você já tem mudanças esperando conferência, então abri o cadastro que está na lista. Se você já tinha enviado mudanças, confira se está tudo certo antes de enviar.</p>
@@ -730,6 +746,7 @@
       <div id="avisoInsta" class="caixa-aviso" role="status" hidden>
         <p id="textoAvisoInsta"></p>
         <button id="abrirPeloInsta" class="btn pequeno" type="button">Sim, é o meu: abrir para editar</button>
+        <div id="botoesAvisoInsta" class="cadastros-do-numero" hidden></div>
       </div>
 
       <label class="campo" for="fYoutube">YouTube</label>
@@ -766,10 +783,13 @@
           <div class="mascara"></div>
         </div>
         <p class="dica centro">Arraste para mover. Para ampliar, use o controle abaixo (ou dois dedos). Deixe o rosto no meio do círculo.</p>
-        <div class="zoom">
-          <span aria-hidden="true">−</span>
-          <input id="zoom" type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom da foto">
-          <span aria-hidden="true">+</span>
+        <div class="zoom-controles">
+          <div class="zoom">
+            <span aria-hidden="true">−</span>
+            <input id="zoom" type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom da foto">
+            <span aria-hidden="true">+</span>
+          </div>
+          <button id="girarFoto" class="btn pequeno" type="button" aria-label="Girar a foto 90 graus">↻ Girar 90°</button>
         </div>
         <div class="previas">
           <canvas id="p96" width="192" height="192" style="width:96px;height:96px" aria-hidden="true"></canvas>
@@ -780,13 +800,17 @@
 
       <div id="blocoLogo" class="bloco-logo">
         <label class="campo" for="arquivoLogo">Logo <span>(opcional)</span></label>
-        <p class="dica" style="margin-top:2px">Se você (ou a sua banda, ou empresa) tem logo, ela aparece pequena no canto do seu cartão. Ela precisa estar <strong>recortada, sem fundo</strong> (PNG com fundo transparente). A página reduz o tamanho sozinha.</p>
+        <p class="dica" style="margin-top:2px">Se você (ou a sua banda, ou empresa) tem logo, ela aparece como <strong>marca d'água</strong> no seu cartão (e se adapta sozinha aos temas claro e escuro). Ela precisa estar <strong>recortada, sem fundo</strong> (PNG com fundo transparente). A página reduz o tamanho sozinha.</p>
         <div class="logo-linha">
           <div class="logo-previa" aria-hidden="true"><img id="logoImg" alt="" hidden><span id="logoVazia">sem logo</span></div>
           <div class="acoes" style="margin:0">
             <label class="btn pequeno" id="rotuloLogo"><input id="arquivoLogo" type="file" accept="image/png,image/webp,image/gif"><span id="textoLogo">Escolher logo</span></label>
             <button id="removerLogo" class="btn pequeno" type="button" hidden>Remover logo</button>
           </div>
+        </div>
+        <div id="logoTemas" class="logo-temas" hidden>
+          <div class="logo-tema claro"><img id="logoClaro" alt=""><small>No tema claro</small></div>
+          <div class="logo-tema escuro"><img id="logoEscuro" alt=""><small>No tema escuro</small></div>
         </div>
         <p id="infoLogo" class="dica" aria-live="polite"></p>
       </div>
@@ -910,7 +934,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v16.0
+    Cadastro de Músicos · Lista de Contatos de Músicos · v17.0
   </footer>
 </div>
 
@@ -1270,10 +1294,10 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v16.0";
+const VERSAO = "v17.0";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
-// Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v7.rules: publique-as ANTES desta página).
+// Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
 // Onde achar: Firebase > engrenagem > Configurações do projeto > Seus aplicativos > firebaseConfig (projectId e apiKey).
 // Enquanto estiverem vazios — ou com ?demo=1 no endereço da página — ela fica em MODO DEMONSTRAÇÃO e não envia nada a lugar nenhum.
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};
@@ -2521,7 +2545,23 @@ palco.addEventListener("keydown", e => {
   fotoMexeu();
   desenhar();
 });
+function girarFoto90(){
+  if(!fonte) return;
+  const c = document.createElement("canvas");
+  c.width = ih; c.height = iw;
+  const g = c.getContext("2d");
+  g.imageSmoothingQuality = "high";
+  g.translate(ih, 0);
+  g.rotate(Math.PI / 2);
+  g.drawImage(fonte, 0, 0, iw, ih);
+  fonte = c; iw = c.width; ih = c.height;
+  z = 1; $("zoom").value = 1;
+  cx = S / 2; cy = S / 2;
+  fotoMexeu();
+  desenhar();
+}
 $("zoom").addEventListener("input", e => definirZoom(parseFloat(e.target.value)));
+$("girarFoto").addEventListener("click", girarFoto90);
 window.addEventListener("resize", () => { ajustarCanvas(); desenhar(); });
 
 const bytesDoDataUrl = url => {
@@ -2756,9 +2796,12 @@ function montarCartao(c, fotoModo){
   if(c.referencia) nome.appendChild(criar("span", "referencia", " [" + c.referencia + "]"));
   if((c.selos || []).includes("IFC")) nome.appendChild(criar("span", "selo " + classeDisponibilidade(c.ifcDisponibilidade || "sim"), "IFC"));
   if((c.selos || []).includes("ABC")){
-    // artista com instrumento ou função para free-lance: ABC verde ou amarelo (assim aparece também na lista de músicos); sem: ABC roxo
-    const freelance = (c.instrumentos || []).length && ["sim", "raramente"].includes(c.abcDisponibilidade);
-    nome.appendChild(criar("span", "selo " + (freelance ? classeDisponibilidade(c.abcDisponibilidade) : "selo-abc"), "ABC"));
+    if(c.categoria === "musico"){
+      nome.appendChild(criar("span", "selo " + classeDisponibilidade(c.abcDisponibilidade || "sim"), "ABC"));
+    }else{
+      const freelance = (c.instrumentos || []).length && ["sim", "raramente"].includes(c.abcDisponibilidade);
+      nome.appendChild(criar("span", "selo " + (freelance ? classeDisponibilidade(c.abcDisponibilidade) : "selo-abc"), "ABC"));
+    }
   }
   if((c.selos || []).includes("ENM")) nome.appendChild(criar("span", "selo selo-enm", "ENM"));
   const local = criar("div", "line" + (c.cidades.length ? "" : " vazio"), c.cidades.length ? "📍 " : "📍 Suas cidades");
@@ -2920,10 +2963,10 @@ function agendarRascunho(){
   temporizadorRascunho = setTimeout(salvarRascunho, 400);
 }
 function estadoVazio(e){
-  return !String(e.nome || "").trim() && !String(e.referencia || "").trim() && (e.categoria || "musico") === "musico" &&
+  return !String(e.nome || "").trim() && !String(e.apelido || "").trim() && !String(e.referencia || "").trim() && (e.categoria || "musico") === "musico" &&
     !(e.instr || []).length && !(e.cidades || []).length && !String(e.whats || "").trim() &&
     !String(e.insta || "").trim() && !String(e.email || "").trim() && !String(e.youtube || "").trim() && !(e.tels || []).length &&
-    !(e.links || []).length && !String(e.obs || "").trim() && !e.ifc && !e.foto && !e.logo &&
+    !(e.links || []).length && !String(e.obs || "").trim() && !e.ifc && !e.membroAbc && !e.foto && !e.logo &&
     !String(e.hash || "").trim() && !String(e.bio || "").trim() && !String(e.servicos || "").trim() &&
     !(e.videos || []).some(u => String(u || "").trim()) && !e.edit;
 }
@@ -2933,11 +2976,13 @@ function estadoAtual(){
     nome: $("fNome").value, apelido: $("fApelido").value, referencia: $("fReferencia").value, categoria: $("fCategoria").value,
     tipoArtista: $("fTipoArtista").value, instr, cidades, ifc: $("fIfc").checked,
     ifcDisponibilidade, abcDisponibilidade, membroAbc: $("fMembroAbc").checked, outroCadastro: $("fOutroCadastro").checked, funcoes: [...funcoesDigitadas],
-    whats: $("fWhats").value, tipoWhats: $("fTipoWhats").value, tipoWhatsOutro: $("fTipoWhatsOutro").value,
+    whats: $("fWhats").value, tipoWhats: $("fTipoWhats").value, tipoWhatsOutro: $("fTipoWhatsOutro").value, tipoWhatsOriginalVazio,
     contatoWhats: $("fContatoWhats").value, ocultarWhats: $("fOcultarWhats").checked, insta: $("fInsta").value, email: $("fEmail").value, youtube: $("fYoutube").value,
     tels: telefones, links, obs: $("fObs").value,
     hash: $("fHashtags").value, bio: $("fBio").value, servicos: $("fServicos").value, videos: videos.map(v => v.url),
     edit: edit ? {fonte: edit.fonte, nome: edit.nome, publicado: edit.publicado, anterior: edit.anterior, docId: edit.docId,
+      instagram: edit.instagram || null, instaOriginal: edit.instaOriginal || null, rapido: edit.rapido === true, aviso: edit.aviso === true,
+      pendente: edit.pendente === true, enviadoEm: edit.enviadoEm || "",
       letra: edit.letra, letraLista: edit.letraLista, letraAnterior: edit.letraAnterior, secao: edit.secao} : null,
     fotoLista, fotoRemovida,
     logo: logoNova || null, logoLista, logoRemovida,
@@ -3011,10 +3056,13 @@ function restaurarRascunho(){
     videos = (Array.isArray(e.videos) ? e.videos : []).slice(0, MAX_VIDEOS).map(u => ({url: cortar(u, MAX_URL_VIDEO)}));
     if(String(e.hash || "").trim() || String(e.bio || "").trim() || String(e.servicos || "").trim() || videos.length) $("maisPerfil").open = true;
     // edição em andamento: volta para a mesma edição (o mesmo cadastro, os mesmos números de origem)
-    edit = null; fotoLista = ""; fotoRemovida = false; tipoWhatsOriginalVazio = false;
+    edit = null; fotoLista = ""; fotoRemovida = false; tipoWhatsOriginalVazio = e.tipoWhatsOriginalVazio === true;
     const ed = e.edit;
     if(ed && typeof ed === "object"){
+      const igOk = v => typeof v === "string" && /^[A-Za-z0-9._]{1,30}$/.test(v) ? v : null;
       edit = {fonte: ed.fonte === "lista" ? "lista" : "cadastro", nome: cortar(ed.nome, MAX_NOME), publicado: dig(ed.publicado), anterior: dig(ed.anterior), docId: dig(ed.docId),
+        instagram: igOk(ed.instagram), instaOriginal: igOk(ed.instaOriginal), rapido: ed.rapido === true, aviso: ed.aviso === true,
+        pendente: ed.pendente === true, enviadoEm: cortar(ed.enviadoEm, 40),
         letra: letraValida(ed.letra), letraLista: letraValida(ed.letraLista), letraAnterior: letraValida(ed.letraAnterior), secao: SECOES[ed.secao] ? ed.secao : "musico"};
       fotoLista = fotoListaValida(e.fotoLista);
       fotoRemovida = e.fotoRemovida === true;
@@ -3149,6 +3197,7 @@ const whatsDe = c => [c && c.whatsapp, ...(c && Array.isArray(c.telefones) ? c.t
 function deValor(v){
   if(!v || typeof v !== "object") return null;
   if("stringValue" in v) return String(v.stringValue);
+  if("timestampValue" in v) return String(v.timestampValue);
   if("integerValue" in v) return Number(v.integerValue);
   if("doubleValue" in v) return Number(v.doubleValue);
   if("booleanValue" in v) return v.booleanValue === true;
@@ -3296,7 +3345,9 @@ function escolherOrigem(res){
     removerLogo: d.dados.removerLogo === true,
     novas: d.dados.novasAtuacoes,
     letraAnterior: letraValida(d.dados.sufixoAnterior),     // v16.0: a letra do cadastro de antes
-    rapido: d.dados.formato === "cadastro-rapido"          // o pedido da página de cadastro rápido (sem nome e sem instrumentos)
+    rapido: d.dados.formato === "cadastro-rapido",          // o pedido da página de cadastro rápido (sem nome e sem instrumentos)
+    pendente: d.dados.status === "pendente",
+    enviadoEm: typeof d.dados.enviadoEm === "string" ? d.dados.enviadoEm : ""
   });
   if(pendente) return doBanco(pendente, publicado, fotoDaLista);
   // o banco não respondeu (ou recusou): vale o da lista, mas a pessoa é avisada de que pode haver mudanças dela que não deu para ver
@@ -3416,8 +3467,16 @@ function formularioVazio(){
     !instr.length && !cidades.length && !String($("fWhats").value).trim() && !String($("fInsta").value).trim() && !String($("fEmail").value).trim() && !String($("fYoutube").value).trim() &&
     !telefones.some(t => String(t.numero || "").trim() || String(t.contato || "").trim()) && !String($("fContatoWhats").value).trim() &&
     !links.some(l => String(l.url || "").trim() || String(l.rotulo || "").trim()) && !String($("fObs").value).trim() &&
-    !$("fIfc").checked && !fonte && !String($("fHashtags").value).trim() && !String($("fBio").value).trim() &&
+    !$("fIfc").checked && !$("fMembroAbc").checked && !fonte && !logoNova && !String($("fHashtags").value).trim() && !String($("fBio").value).trim() &&
     !String($("fServicos").value).trim() && !videos.some(v => String(v.url || "").trim()) && !edit;
+}
+
+function textoDataCurta(iso){
+  if(!iso) return "";
+  const d = new Date(iso);
+  if(Number.isNaN(d.getTime())) return "";
+  const p = n => String(n).padStart(2, "0");
+  return p(d.getDate()) + "/" + p(d.getMonth() + 1) + " às " + p(d.getHours()) + ":" + p(d.getMinutes());
 }
 
 // a faixa "Editando…" e o cartão "Já tem cadastro?" (um aparece quando o outro some)
@@ -3426,6 +3485,12 @@ function mostrarEdicao(){
   $("sBusca").hidden = !!edit || finalizado;
   if(edit) $("tituloEdicao").textContent = "✏️ Editando o cadastro" + (edit.nome ? " de " + edit.nome : "") +
     (edit.letra ? " (" + SECOES[edit.secao || "musico"] + ", cadastro " + textoDoCadastro(edit.docId || edit.publicado, edit.letra) + ")" : "");
+  const pend = !!(edit && edit.pendente);
+  $("notaPendente").hidden = !pend;
+  if(pend){
+    const dt = textoDataCurta(edit.enviadoEm);
+    $("notaPendente").textContent = "⏳ Recebido" + (dt ? " em " + dt : "") + " — aguardando conferência do organizador. Você pode revisar, mudar o que quiser e reenviar.";
+  }
   $("notaEdicao").hidden = !(edit && edit.aviso);
   $("notaSemWhats").hidden = !(edit && edit.instagram && !edit.publicado);
   $("notaRapido").hidden = !(edit && edit.rapido);
@@ -3450,6 +3515,7 @@ function entrarEdicao(o){
       // cadastro feito pelo organizador só com o Instagram (sem WhatsApp): vai no envio como "instagramAnterior"
       instagram: typeof o.instagram === "string" && /^[A-Za-z0-9._]{1,30}$/.test(o.instagram) ? o.instagram : null,
       instaOriginal: instaDoCampo(c.instagram || "").valor || null, rapido: o.rapido === true,
+      pendente: o.pendente === true, enviadoEm: typeof o.enviadoEm === "string" ? o.enviadoEm : "",
       // v16.0: as letras do cadastro (o mesmo número pode ter um em cada seção): a do documento no banco, a do contato da lista
       // e a do cadastro de antes (quando o número foi trocado)
       letra: letraValida(o.letra != null ? o.letra : letraDoId(o.docId)), secao: secaoDe(c),
@@ -3542,7 +3608,9 @@ function fecharPedido(){
   ["cardOcultar", "cardExcluir"].forEach(id => $(id).setAttribute("aria-pressed", "false"));
 }
 function mensagemPedido(tipo, codigo, semRegistro){
-  return [TEXTOS_PEDIDO[tipo].zap, "Nome: " + pedidoAlvo.nome, "WhatsApp do cadastro: " + formatarTel(pedidoAlvo.numero), "Código: " + codigo]
+  const zapLinha = "WhatsApp do cadastro: " + formatarTel(pedidoAlvo.numero) +
+    (pedidoAlvo.letra ? " (cadastro " + textoDoCadastro(pedidoAlvo.numero, pedidoAlvo.letra) + ")" : "");
+  return [TEXTOS_PEDIDO[tipo].zap, "Nome: " + pedidoAlvo.nome, zapLinha, "Código: " + codigo]
     .concat(semRegistro ? ["(A página não conseguiu registrar o pedido; mandei por aqui.)"] : []).join("\n");
 }
 // a caixa do pedido: a explicação e "Gerar o código"; depois de registrado, o código e o botão do WhatsApp
@@ -3716,6 +3784,49 @@ async function prepararLogo(arquivo){
 }
 const logoDataValida = s => (typeof s === "string" && /^data:image\/(webp|png);base64,[A-Za-z0-9+\/=]+$/.test(s) && s.length < 100000) ? s : "";
 // v14.2: a logo da lista que não está na pasta logos (de antes, ainda em fotos/) aparece de lá, e a prévia passa a usar esse endereço
+// v17.0: prévia da logo no tema claro e no tema escuro (com a mesma inversão monocromática da lista v22+)
+function analisarLogoTemas(im){
+  const w = im.naturalWidth, h = im.naturalHeight;
+  if(!w || !h) return {tom: ""};
+  const k = Math.min(1, 320 / Math.max(w, h));
+  const cv = document.createElement("canvas");
+  cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+  const g = cv.getContext("2d", {willReadFrequently: true});
+  g.drawImage(im, 0, 0, cv.width, cv.height);
+  let px;
+  try{ px = g.getImageData(0, 0, cv.width, cv.height); }catch(e){ return {tom: ""}; }
+  const d = px.data;
+  let opacos = 0, escuros = 0, claros = 0;
+  for(let i = 0; i < d.length; i += 4){
+    if(d[i + 3] < 48) continue;
+    opacos++;
+    const r = d[i], gr = d[i + 1], b = d[i + 2];
+    if(Math.max(r, gr, b) - Math.min(r, gr, b) > 48) continue;
+    const l = (0.2126 * r + 0.7152 * gr + 0.0722 * b) / 255;
+    if(l < 0.35) escuros++; else if(l > 0.75) claros++;
+  }
+  if(!opacos) return {tom: ""};
+  const tom = escuros / opacos >= 0.4 && claros / opacos < 0.08 ? "escura"
+    : claros / opacos >= 0.4 && escuros / opacos < 0.08 ? "clara" : "";
+  if(!tom) return {tom: ""};
+  for(let i = 0; i < d.length; i += 4){
+    if(!d[i + 3]) continue;
+    const r = d[i], gr = d[i + 1], b = d[i + 2];
+    if(Math.max(r, gr, b) - Math.min(r, gr, b) > 48) continue;
+    d[i] = 255 - r; d[i + 1] = 255 - gr; d[i + 2] = 255 - b;
+  }
+  g.putImageData(px, 0, 0);
+  try{ return {tom, adaptada: cv.toDataURL("image/png")}; }catch(e){ return {tom: ""}; }
+}
+function atualizarLogoTemas(im){
+  const src = im.getAttribute("src") || "";
+  if(!src || im.hidden){ $("logoTemas").hidden = true; return; }
+  const info = analisarLogoTemas(im);
+  $("logoClaro").src = info.tom === "clara" && info.adaptada ? info.adaptada : src;
+  $("logoEscuro").src = info.tom === "escura" && info.adaptada ? info.adaptada : src;
+  $("logoTemas").hidden = false;
+}
+$("logoImg").addEventListener("load", () => atualizarLogoTemas($("logoImg")));
 $("logoImg").addEventListener("error", () => {
   const r = reservaLogo(logoLista);
   if(!r || $("logoImg").getAttribute("src") !== logoLista) return;
@@ -3725,7 +3836,15 @@ $("logoImg").addEventListener("error", () => {
 function atualizarLogoUI(){
   const src = logoNova || (logoLista && !logoRemovida ? logoLista : "");
   const img = $("logoImg");
-  if(src){ if(img.getAttribute("src") !== src) img.src = src; img.hidden = false; } else { img.hidden = true; img.removeAttribute("src"); }
+  if(src){
+    if(img.getAttribute("src") !== src) img.src = src;
+    img.hidden = false;
+    if(img.complete && img.naturalWidth) atualizarLogoTemas(img);
+  }else{
+    img.hidden = true; img.removeAttribute("src");
+    $("logoTemas").hidden = true;
+    $("logoClaro").removeAttribute("src"); $("logoEscuro").removeAttribute("src");
+  }
   $("logoVazia").hidden = !!src;
   $("logoVazia").textContent = logoRemovida && logoLista ? "vai sair" : "sem logo";
   $("textoLogo").textContent = src ? "Trocar logo" : "Escolher logo";
@@ -3902,6 +4021,7 @@ async function conferirInstagram(){
     ? "Esse Instagram já está em outro cadastro da lista: " + nome + cidade + ". Se esse cadastro também é seu, avise o organizador."
     : "Esse Instagram já tem cadastro na lista: " + nome + cidade + ". É você? Abra o cadastro que já existe para conferir e completar, em vez de fazer outro.";
   $("abrirPeloInsta").hidden = !!edit;
+  $("botoesAvisoInsta").hidden = true; $("botoesAvisoInsta").textContent = "";
   caixa.hidden = false;
 }
 // v10.2: o nome digitado é igual ao de alguém da lista: "É você?" (abre o cadastro que já existe para editar) e, se não for,
@@ -3974,14 +4094,25 @@ async function abrirPeloNome(c, botao){
 $("abrirPeloInsta").addEventListener("click", async () => {
   const r = instaDoCampo($("fInsta").value);
   if(!r.valor) return;
-  if(!confirm("Abrir o cadastro que já existe com o Instagram @" + r.valor + " para você conferir e editar?\n\nO que você preencheu aqui será trocado pelos dados desse cadastro.")) return;
   const b = $("abrirPeloInsta");
-  b.disabled = true; b.textContent = "Abrindo…";
+  b.disabled = true; b.textContent = "Buscando…";
   let res = null;
   try{ res = await origemPeloInstagram(r.valor); }catch(e){ res = null; }
   b.disabled = false; b.textContent = "Sim, é o meu: abrir para editar";
-  if(res && res.estado === "achou"){ $("avisoInsta").hidden = true; entrarEdicao(res.o); }
-  else avisar("dicaInsta", "Não consegui abrir agora. Tente de novo ou busque pelo WhatsApp ou @Instagram no topo da página.", "erro");
+  if(res && res.estado === "achou"){
+    if(!confirm("Abrir o cadastro que já existe com o Instagram @" + r.valor + " para você conferir e editar?\n\nO que você preencheu aqui será trocado pelos dados desse cadastro.")) return;
+    $("avisoInsta").hidden = true;
+    entrarEdicao(res.o);
+  }else if(res && res.estado === "varios" && res.origens && res.origens.length){
+    $("textoAvisoInsta").textContent = "Esse Instagram está em " + res.origens.length + " cadastros. Qual você quer abrir para editar?";
+    b.hidden = true;
+    const box = $("botoesAvisoInsta");
+    box.textContent = "";
+    res.origens.forEach(o => box.appendChild(botaoDaOrigem(o)));
+    box.hidden = false;
+  }else{
+    avisar("dicaInsta", "Não consegui abrir agora. Tente de novo ou busque pelo WhatsApp ou @Instagram no topo da página.", "erro");
+  }
 });
 
 // o que a pessoa preencheu no cadastro rápido (sem enviar) vem para cá: WhatsApp, Instagram e cidade
@@ -4169,34 +4300,57 @@ class ErroEnvio extends Error {
 // Mandar a mesma coisa duas vezes dá o mesmo resultado, então tentar de novo depois de uma falha no meio do caminho nunca deixa cadastro em dobro.
 // Devolve se deu certo; senão lança ErroEnvio com o tipo do problema:
 //   rede / tempo / servidor (5xx e "ocupado") = pode ter chegado ou não;  limite (429) = não chegou;  negado (401/403) e config (400/404...) = o banco recusou.
+// v17.0: grava via :commit com hora do servidor (REQUEST_TIME em enviadoEm, regras v14);
+// se o servidor responder 403 (regras v13 ainda no ar), tenta uma vez pelo PATCH antigo com texto ISO.
 async function enviarCadastro(payload){
   if(DEMO){
     await esperar(DEMO_ESPERA_MS);
     if(DEMO_SIMULAR_FALHA) throw new Error("falha simulada");
     return {demo: true};
   }
-  const doc = Object.assign({}, payload);
-  const url = API_FIRESTORE + "/v1/projects/" + encodeURIComponent(FIREBASE.projectId) + "/databases/(default)/documents/" + COLECAO +
-    "/" + encodeURIComponent(payload.id) + "?key=" + encodeURIComponent(FIREBASE.apiKey);
-  const controle = new AbortController();
-  let estourou = false;
-  const relogio = setTimeout(() => { estourou = true; controle.abort(); }, TEMPO_ENVIO_MS);
+  const base = "projects/" + FIREBASE.projectId + "/databases/(default)/documents";
+  const tentar = async (usarCommit) => {
+    const controle = new AbortController();
+    let estourou = false;
+    const relogio = setTimeout(() => { estourou = true; controle.abort(); }, TEMPO_ENVIO_MS);
+    try{
+      let url, metodo, corpo;
+      if(usarCommit){
+        const doc = Object.assign({}, payload);
+        delete doc.enviadoEm;
+        url = API_FIRESTORE + "/v1/" + base + ":commit?key=" + encodeURIComponent(FIREBASE.apiKey);
+        metodo = "POST";
+        corpo = JSON.stringify({writes: [{
+          update: {name: base + "/" + COLECAO + "/" + payload.id, fields: paraCampos(doc)},
+          updateTransforms: [{fieldPath: "enviadoEm", setToServerValue: "REQUEST_TIME"}]
+        }]});
+      }else{
+        url = API_FIRESTORE + "/v1/" + base + "/" + COLECAO + "/" + encodeURIComponent(payload.id) + "?key=" + encodeURIComponent(FIREBASE.apiKey);
+        metodo = "PATCH";
+        corpo = JSON.stringify({fields: paraCampos(payload)});
+      }
+      const resp = await fetch(url, {
+        method: metodo, headers: {"Content-Type": "application/json"}, body: corpo,
+        signal: controle.signal, credentials: "omit", cache: "no-store"
+      });
+      const http = resp.status;
+      if(http === 200) return {enviado: true};
+      if(http === 429) throw new ErroEnvio("limite", http);
+      if(http >= 500 || http === 409 || http === 408) throw new ErroEnvio("servidor", http);
+      if(http === 401 || http === 403) throw new ErroEnvio("negado", http);
+      throw new ErroEnvio("config", http);
+    }catch(err){
+      if(err instanceof ErroEnvio) throw err;
+      throw new ErroEnvio(estourou ? "tempo" : "rede");
+    }finally{
+      clearTimeout(relogio);
+    }
+  };
   try{
-    const resp = await fetch(url, {
-      method: "PATCH", headers: {"Content-Type": "application/json"}, body: JSON.stringify({fields: paraCampos(doc)}),
-      signal: controle.signal, credentials: "omit", cache: "no-store"
-    });
-    const http = resp.status;
-    if(http === 200) return {enviado: true};
-    if(http === 429) throw new ErroEnvio("limite", http);
-    if(http >= 500 || http === 409 || http === 408) throw new ErroEnvio("servidor", http);
-    if(http === 401 || http === 403) throw new ErroEnvio("negado", http);
-    throw new ErroEnvio("config", http);
+    return await tentar(true);
   }catch(err){
-    if(err instanceof ErroEnvio) throw err;
-    throw new ErroEnvio(estourou ? "tempo" : "rede");
-  }finally{
-    clearTimeout(relogio);
+    if(err instanceof ErroEnvio && err.http === 403) return await tentar(false);
+    throw err;
   }
 }
 
@@ -4364,7 +4518,7 @@ function zerarTudo(){
   $("fReferencia").value = ""; $("fCategoria").value = "musico"; $("fTipoArtista").value = ""; desenharTiposArtista();
   abcDisponibilidade = ""; ifcDisponibilidade = ""; $("fMembroAbc").checked = false;   // v16.0
   $("fOutroCadastro").checked = false; pedirOutroCadastro = false; numeroOcupado = null; $("notaMusico").hidden = true; esconderEscolha();
-  document.querySelectorAll('input[name="abcDisponibilidade"]').forEach(x => x.checked = x.value === "nao");
+  document.querySelectorAll('input[name="abcDisponibilidade"]').forEach(x => x.checked = false);
   document.querySelectorAll('input[name="ifcDisponibilidade"]').forEach(x => x.checked = false);
   atualizarCamposCategoria();
   $("fAutoriza").checked = false;
@@ -4685,7 +4839,7 @@ iniciar();
 <!--
 ================================================================
  CADASTRO DE MÚSICOS — LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Cadastro_Musicos_v16.0.html
+ Arquivo: Cadastro_Musicos_v17.0.html
  Dados:   cada cadastro vira um documento na pasta "cadastros" do
           Firestore (Firebase) do projeto, com o WhatsApp (só dígitos)
           como nome e status "pendente",
@@ -4693,11 +4847,52 @@ iniciar();
           Lista_Contatos_Musicos_contatos.json (sem o campo "foto")
           e a foto à parte, em base64. Só o dono do projeto (com
           senha, pelo painel) lê, aprova ou apaga: as regras estão
-          em Firestore_Regras_Cadastros_v9.rules. Com o bloco
+          em Firestore_Regras_Cadastros_v14.rules. Com o bloco
           FIREBASE vazio (ou ?demo=1 no endereço) a página não envia
           nada: fica em modo demonstração, como na v1.
 ================================================================
 
+v17.0 — 2026-11-29
+  - Correções:
+      * zerarTudo() agora desmarca todos os rádios de abcDisponibilidade
+        (antes deixava "Não aceito" marcado visualmente enquanto o valor
+        em memória ficava vazio).
+      * mensagemPedido() (ocultar/mostrar/excluir) agora inclui a letra
+        do cadastro quando o número tem mais de um perfil (ex.: "cadastro
+        35988089192a").
+      * Rascunho local (estadoAtual / restaurarRascunho): agora preserva
+        também edit.instagram, edit.instaOriginal, edit.rapido,
+        edit.aviso, edit.pendente, edit.enviadoEm e tipoWhatsOriginalVazio;
+        estadoVazio() considera apelido e membroAbc, e formularioVazio()
+        considera fMembroAbc e logoNova.
+      * Botão "Sim, é o meu: abrir para editar" no aviso de Instagram
+        duplicado agora trata corretamente quando há mais de um cadastro
+        com o mesmo @ (mostra os botões para escolher qual abrir).
+      * Prévia reserva (montarCartao): corrigida a cor do selo Membro ABC
+        quando categoria === "musico" (verde/amarelo/vermelho).
+      * deValor() agora decodifica timestampValue do Firestore.
+      * Texto explicativo da logo atualizado para "marca d'água".
+  - Melhorias e novos recursos:
+      * Hora do servidor (REQUEST_TIME) no campo enviadoEm ao gravar o
+        cadastro (via :commit, regras v14), com tentativa automática de
+        compatibilidade via PATCH/ISO caso as regras v13 ainda estejam no
+        ar.
+      * Botão "↻ Girar 90°" no enquadramento da foto (útil para fotos
+        enviadas de lado no celular).
+      * Prévia da logo nos temas claro e escuro logo abaixo do quadro
+        xadrez, aplicando a mesma inversão monocromática da lista.
+      * Status de pendência na faixa de edição ("⏳ Recebido em DD/MM às
+        HH:MM — aguardando conferência do organizador") ao reabrir um
+        cadastro pendente.
+      * Meta tags Open Graph, theme-color e favicon SVG inline.
+  - Pendências:
+      * A questão de contatos ocultos (que permanecem no contatos.json
+        público) e cadastros excluídos (cujo documento em cadastros/{id}
+        permanece no Firestore).
+      * Leitura e sobrescrita sem login em cadastros/{telefone} nas regras
+        do Firestore (mantidas como na v13).
+
+----------------------------------------------------------------
 v16.0 — 2026-11-29
   - Mais de um cadastro com o mesmo WhatsApp, um em cada seção (Músicos,
     ABC e ENM): por exemplo o de músico e o da banda. O primeiro fica com
