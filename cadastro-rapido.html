@@ -117,6 +117,12 @@
   .ver-lista{margin:6px 0 0; font-size:.92rem}
   .ver-lista a{color:var(--accent); font-weight:650; text-decoration:none}
   .ver-lista a:hover{text-decoration:underline}
+  /* ---------- v3.0: o botão "Abrir" ao lado do Instagram, para conferir ---------- */
+  .com-abrir{display:flex; gap:8px; align-items:stretch}
+  .com-abrir > .entrada, .com-abrir > .com-icone{flex:1; min-width:0}
+  .abrir-link{flex:none; white-space:nowrap; padding-left:12px; padding-right:12px}
+  .com-abrir:has(.entrada:placeholder-shown) .abrir-link{display:none}
+  #jaExiste .btn{margin:4px 8px 0 0}   /* v4.0: dois botões */
 </style>
 </head>
 <body>
@@ -178,6 +184,7 @@
       <p id="notaWhatsFora" class="dica pequena" hidden>Número de fora do Brasil? Comece com + e o código do país (ex.: +1 954 555 0123).</p>
       <div id="jaExiste" class="caixa-aviso" role="status" hidden>
         <p id="textoJaExiste"></p>
+        <a id="linkCriarMusico" class="btn principal" href="cadastro.html" hidden>Fazer o meu cadastro de músico</a>
         <a id="linkJaExiste" class="btn principal" href="cadastro.html">Abrir o cadastro completo</a>
       </div>
     </section>
@@ -214,14 +221,14 @@
     <pre id="demoPayload" hidden></pre>
   </section>
 
-  <footer>Cadastro rápido · Lista de Contatos de Músicos · v2.2</footer>
+  <footer>Cadastro rápido · Lista de Contatos de Músicos · v4.0</footer>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v2.2";
+const VERSAO = "v4.0";
 const PAGINA = "Cadastro_Rapido_Musicos_" + VERSAO;
 // o mesmo Firebase da página de cadastro completo (estes dados não são segredo; quem protege o banco são as regras do Firestore,
 // arquivo Firestore_Regras_Cadastros_v8.rules: publique-as ANTES desta página). Vazio, ou ?demo=1 no endereço = modo demonstração.
@@ -564,7 +571,9 @@ async function lerCadastro(w){
     const j = await r.json();
     const f = (j && j.fields) || {};
     const s = k => (f[k] && typeof f[k].stringValue === "string") ? f[k].stringValue : "";
-    return {estado: "achou", formato: s("formato"), status: s("status")};
+    const ct = (f.contato && f.contato.mapValue && f.contato.mapValue.fields) || {};   // v4.0: de que seção é o cadastro
+    const cs = k => (ct[k] && typeof ct[k].stringValue === "string") ? ct[k].stringValue : "";
+    return {estado: "achou", formato: s("formato"), status: s("status"), categoria: cs("categoria"), nome: cs("nome")};
   }catch(e){ return {estado: "erro"}; }
   finally{ clearTimeout(relogio); }
 }
@@ -582,13 +591,21 @@ function linkCompletar(){
   const s = q.toString();
   return PAGINA_COMPLETA + (s ? "#completar?" + s : "");
 }
-["linkCompletoTopo", "linkCompletoFim"].forEach(id => ["pointerdown", "focus", "click"].forEach(ev =>
+["linkCompletoTopo", "linkCompletoFim", "linkCriarMusico"].forEach(id => ["pointerdown", "focus", "click"].forEach(ev =>
   $(id).addEventListener(ev, () => { $(id).href = linkCompletar(); })));
-function mostrarJaExiste(texto, busca){
+function mostrarJaExiste(texto, busca, outraSecao){
   $("textoJaExiste").textContent = texto;
   $("linkJaExiste").href = linkCompleto(busca);
+  // v4.0: o número só tem cadastro em outra seção (ABC ou ENM): o principal é fazer o cadastro de músico no completo
+  $("linkCriarMusico").hidden = !outraSecao;
+  $("linkJaExiste").classList.toggle("principal", !outraSecao);
+  $("linkJaExiste").textContent = outraSecao ? "Ver o cadastro que já existe" : "Abrir o cadastro completo";
   $("jaExiste").hidden = false;
 }
+// v4.0: o mesmo WhatsApp pode ter um cadastro em cada seção (Músicos, ABC e ENM); este cadastro rápido é o de músico
+const SECOES = {musico: "Músicos", artista: "ABC", empresa: "ENM"};
+const secaoDe = c => ["musico","artista","empresa"].includes(c && c.categoria) ? c.categoria
+  : (c && Array.isArray(c.selos) && c.selos.includes("ABC")) ? "artista" : (c && Array.isArray(c.selos) && c.selos.includes("ENM")) ? "empresa" : "musico";
 // confere o WhatsApp: {tipo: "livre" | "rapido" | "lista" | "completo" | "outro", nome?}; "lista", "completo" e "outro" não deixam enviar
 let conferencia = 0;
 async function conferirWhats(){
@@ -598,13 +615,20 @@ async function conferirWhats(){
   if(!foneValido(w)) return null;
   const [lista, doc] = await Promise.all([carregarLista(), lerCadastro(w)]);
   if(n !== conferencia) return null;
-  const naLista = lista.estado === "ok" ? acharPorTelefone(lista.contatos, w) : null;
+  // v4.0: todos os contatos com este número; o de músico vale mais (é o que este cadastro faria)
+  const doNumero = lista.estado === "ok" ? lista.contatos.filter(c => numerosDe(c).includes(w)) : [];
+  const musico = doNumero.find(c => secaoDe(c) === "musico");
+  const naLista = musico || doNumero[0] || null;
   let s = {tipo: "livre"};
-  if(naLista) s = {tipo: "lista", nome: String(naLista.nome || "")};
+  if(musico) s = {tipo: "lista", nome: String(musico.nome || "")};
+  else if(naLista) s = {tipo: "secao", nome: String(naLista.nome || ""), secao: secaoDe(naLista)};
   else if(doc.estado === "achou" && doc.formato === "cadastro-rapido") s = {tipo: "rapido"};
+  else if(doc.estado === "achou" && doc.status === "pendente" && ["artista", "empresa"].includes(doc.categoria)) s = {tipo: "secao", nome: doc.nome, secao: doc.categoria, pendente: true};
   else if(doc.estado === "achou" && doc.status === "pendente") s = {tipo: "completo"};
   else if(doc.estado === "achou") s = {tipo: "outro"};
   if(s.tipo === "lista") mostrarJaExiste("Você já está na lista" + (s.nome ? " como " + s.nome : "") + "! Para atualizar os seus dados, use o cadastro completo.", w);
+  else if(s.tipo === "secao") mostrarJaExiste("Este número já tem o cadastro" + (s.nome ? " de " + s.nome : "") + " (" + SECOES[s.secao] +
+    (s.pendente ? ", esperando a conferência" : "") + "). Cada número pode ter um cadastro em cada seção: para fazer também o seu cadastro de músico com ele, use o cadastro completo.", w, true);
   else if(s.tipo === "completo") mostrarJaExiste("Você já tem um cadastro esperando a conferência do organizador. Para mudar alguma coisa, use o cadastro completo.", w);
   else if(s.tipo === "outro") mostrarJaExiste("Este número já tem um cadastro. Para mudar alguma coisa, use o cadastro completo.", w);
   else if(s.tipo === "rapido") dica("msgWhats", "Você já mandou um pedido com este número: enviar de novo atualiza o pedido.", "");
@@ -620,6 +644,31 @@ $("fWhats").addEventListener("blur", () => {
 });
 // Instagram que já está na lista: pode enviar (o WhatsApp e a cidade completam o cadastro que o organizador fez), ou completar tudo
 let conferenciaInsta = 0;
+/* ---------- v3.0: o botão "Abrir" ao lado do Instagram ----------
+   Abre o endereço numa aba nova, para a pessoa conferir se é aquele mesmo. Com o campo vazio, o botão some; com o
+   endereço do jeito errado, marca o campo em vez de abrir. */
+function botaoAbrir(input, paraUrl, nome){
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "btn abrir-link"; b.textContent = "Abrir ↗";
+  b.setAttribute("aria-label", "Abrir " + nome + " numa aba nova, para conferir");
+  b.addEventListener("click", () => {
+    const url = paraUrl(input.value);
+    if(url){ window.open(url, "_blank", "noopener"); return; }
+    input.setAttribute("aria-invalid", "true"); input.focus();
+    b.textContent = "Confira ⚠️";
+    clearTimeout(b.relogio); b.relogio = setTimeout(() => { b.textContent = "Abrir ↗"; }, 2500);
+  });
+  input.addEventListener("input", () => { clearTimeout(b.relogio); b.textContent = "Abrir ↗"; });   // corrigiu: volta ao normal
+  return b;
+}
+function porBotaoAbrir(input, paraUrl, nome){             // o campo (com o ícone, se tiver) e o botão lado a lado
+  const alvo = input.closest(".com-icone") || input, caixa = document.createElement("div");
+  caixa.className = "com-abrir";
+  alvo.replaceWith(caixa);
+  caixa.append(alvo, botaoAbrir(input, paraUrl, nome));
+}
+function urlDoInsta(v){ const r = instaDoCampo(v); return r.valor ? "https://www.instagram.com/" + r.valor + "/" : ""; }
+porBotaoAbrir($("fInsta"), urlDoInsta, "o Instagram");
 $("fInsta").addEventListener("input", () => { conferenciaInsta++; $("fInsta").removeAttribute("aria-invalid"); dica("msgInsta", ""); });
 $("fInsta").addEventListener("blur", async () => {
   const n = ++conferenciaInsta;
@@ -708,7 +757,7 @@ $("form").addEventListener("submit", async e => {
   b.textContent = "Conferindo…";
   try{
     const s = await conferirWhats();
-    if(s && ["lista", "completo", "outro"].includes(s.tipo)){ $("jaExiste").scrollIntoView({block: "center", behavior: "smooth"}); return; }
+    if(s && ["lista", "completo", "outro", "secao"].includes(s.tipo)){ $("jaExiste").scrollIntoView({block: "center", behavior: "smooth"}); return; }
     const payload = {
       formato: "cadastro-rapido", versao: 1, status: "pendente", id: idDoNumero(w), enviadoEm: new Date().toISOString(),
       contato: ig.valor ? {whatsapp: w, instagram: ig.valor, cidades: [cidade]} : {whatsapp: w, cidades: [cidade]},
@@ -752,7 +801,7 @@ carregarCidades();
 <!--
 ================================================================
  Cadastro rápido · Lista de Contatos de Músicos
- Arquivo: Cadastro_Rapido_Musicos_v2.2.html
+ Arquivo: Cadastro_Rapido_Musicos_v4.0.html
  No site: publique como cadastro-rapido.html, na mesma pasta do
  index.html e do cadastro.html (ela lê o contatos.json e o
  cidades.json de lá e manda para o cadastro.html quem quiser
@@ -761,6 +810,20 @@ carregarCidades();
  (publique ANTES desta página).
 ================================================================
  HISTÓRICO DE VERSÕES (mais recente primeiro)
+----------------------------------------------------------------
+v4.0 — 2026-11-29
+  - O mesmo WhatsApp pode ter um cadastro em cada seção (Músicos, ABC e
+    ENM). Se o número já tem cadastro só como artista, banda ou cantor
+    (ABC) ou como empresa (ENM), a página avisa e oferece "Fazer o meu
+    cadastro de músico" no cadastro completo (que já vem com o WhatsApp,
+    o Instagram e a cidade). O cadastro rápido continua sem gravar por
+    cima de nenhum cadastro.
+----------------------------------------------------------------
+v3.0 — 2026-11-28
+  - Botão "Abrir ↗" ao lado do Instagram: abre o perfil numa aba nova
+    (ou no aplicativo), para a pessoa conferir se é aquele mesmo. Com
+    o campo vazio o botão some; com o @ do jeito errado, o campo fica
+    marcado em vez de abrir.
 ----------------------------------------------------------------
 v2.2 — 2026-11-24
   - O Instagram volta a ser obrigatório (o cadastro rápido não pede o

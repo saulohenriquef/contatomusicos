@@ -490,11 +490,21 @@
   .logo-contato:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:6px}
   @media (prefers-color-scheme: dark){ .logo-contato img{filter:drop-shadow(0 0 .8px rgba(255,255,255,.6))} }
   .foto-zoom.e-logo img{background:#e9e7e2; padding:18px; box-sizing:border-box}
+  /* ---------- v24: a logo como marca d'água: grande e clarinha, no meio do cartão, atrás do texto ---------- */
+  li.card.tem-marca{position:relative; isolation:isolate}
+  .marca-dagua{position:absolute; inset:0; z-index:-1; display:flex; align-items:center; justify-content:center;
+    pointer-events:none; overflow:hidden; border-radius:inherit}
+  .marca-dagua img{display:block; max-width:min(66%, 260px); max-height:min(78%, 130px); object-fit:contain; opacity:.10}
+  @media (prefers-color-scheme: dark){ .marca-dagua img{opacity:.13} }
   /* ---------- v23: a lista travada num instrumento (?so=acordeonistas): sem abas nem filtros ---------- */
   html.vista-travada .abas, html.vista-travada #atuacoes, html.vista-travada #abrirFiltros,
   html.vista-travada #filtros, html.vista-travada #sugestoes{display:none !important}
   .aviso-vista{margin:8px 0 0; font-size:.92rem; color:var(--muted)}
   .aviso-vista a{color:var(--accent); font-weight:650}
+  /* ---------- v25: a busca achou gente em outra aba ---------- */
+  .outras-abas{margin:2px 0 12px; font-size:.92rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+  .ir-aba{font:inherit; font-size:.9rem; font-weight:650; padding:5px 12px; border-radius:999px; border:1px solid var(--line);
+    background:var(--card); color:var(--accent); cursor:pointer}
 </style>
 </head>
 <body>
@@ -542,7 +552,7 @@
   </header>
 
   <div class="tools">
-    <input id="busca" class="search" type="search" placeholder="Buscar por nome, cidade ou instrumento…" autocomplete="off">
+    <input id="busca" class="search" type="search" placeholder="Buscar por nome, cidade ou instrumento…" autocomplete="off" aria-label="Buscar na lista: nome, cidade, instrumento ou função">
     <div id="sugestoes" class="sugestoes" role="group" aria-label="Sugestões de instrumentos e funções" hidden></div>
     <nav class="abas" aria-label="Categorias da lista">
       <button id="abaMusicos" class="aba" type="button" aria-pressed="true">Instrumentos e Funções</button>
@@ -572,6 +582,7 @@
 
   <div class="resultados">
   <h2 id="tituloLista" class="titulo-lista">Instrumentos e Funções · Atuações</h2>
+  <p id="outrasAbas" class="outras-abas" hidden></p>
   <ul id="lista"></ul>
   <div id="vazio" class="empty" hidden>
     <p id="vazio-texto">Nenhum contato encontrado.</p>
@@ -592,7 +603,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="https://saulohenriquef.github.io/contatomusicos/excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v23.1
+    Lista de Contatos de Músicos · v26
   </footer>
 </div>
 
@@ -1084,6 +1095,17 @@ function dadosDoSelo(id, c){
       texto: tom === "verde" ? base + " Sua disponibilidade é limitada e depende da conciliação com a agenda do conjunto." : base,
       destaque: tom === "verde" ? "Aceita free-lances." : tom === "amarelo" ? "Raramente aceita free-lances." : "Não aceita free-lances."};
   }
+  if(id === "ABC" && c.categoria === "musico"){
+    // v26: Membro ABC: o músico faz parte de um artista, banda ou cantor; a cor diz se aceita free-lances (como no IFC)
+    const disponibilidade = c.abcDisponibilidade || "sim";
+    const tom = disponibilidade === "sim" ? "verde" : disponibilidade === "nao" ? "vermelho" : "amarelo";
+    const projeto = projetoDoMembro(c);
+    const base = "Este profissional é membro de um artista, banda ou cantor e tem sua agenda principal vinculada aos compromissos do projeto." +
+      (projeto ? " Faz parte de: " + projeto + "." : "");
+    return {sigla: "ABC", nome: "Membro de Artista, Banda ou Cantor", classe: "selo-" + tom, tom, cor: tom,
+      texto: tom === "verde" ? base + " Sua disponibilidade é limitada e depende da conciliação com a agenda do projeto." : base,
+      destaque: tom === "verde" ? "Aceita free-lances." : tom === "amarelo" ? "Raramente aceita free-lances." : "Não aceita free-lances."};
+  }
   if(id === "ABC"){
     // artista que oferece free-lance (Sim ou Raramente): ABC verde ou amarelo; sem free-lance: ABC roxo
     if(ofereceFreelance(c)){
@@ -1098,6 +1120,14 @@ function dadosDoSelo(id, c){
   if(id === "ENM") return {...SELOS.ENM, classe: "selo-enm", tom: "azul",
     texto: "Empresa ou negócio ligado à música. O que oferece ou vende fica descrito no recado ou no perfil completo."};
   return null;
+}
+
+// v26: o artista, banda ou cantor com o mesmo WhatsApp do músico (o mesmo número pode ter um cadastro em cada seção)
+function projetoDoMembro(c){
+  const w = nacional(c.whatsapp);
+  if(!w) return "";
+  const p = CONTATOS.find(x => x !== c && x.categoria === "artista" && nacional(x.whatsapp) === w);
+  return p ? String(p.nome || "").trim() : "";
 }
 
 let balaoDe = null;   // botão do selo que está com o balão aberto
@@ -1164,6 +1194,7 @@ function iniciais(nome){
    Para pôr foto, coloque no contato "foto": "nome-do-arquivo.jpg" (o arquivo fica na pasta PASTA_FOTOS
    do repositório). Sem foto, ou se o arquivo não for encontrado, aparece o círculo com as iniciais. */
 const PASTA_FOTOS = "fotos/";   // pasta das fotos no repositório, com a barra no fim
+const LOGO_MARCA_DAGUA = true;  // v24: true = a logo grande e clarinha no meio do cartão (marca d'água); false = pequena, embaixo da foto (v21)
 const PASTA_LOGOS = "logos/";   // v23.1: pasta das logos ("logo": "nome-do-arquivo.webp"), com a barra no fim; as de antes podem estar ainda em PASTA_FOTOS
 const COR_POR_NOME = true;      // true = cada pessoa tem uma cor própria nas iniciais; false = todas laranja
 
@@ -1285,9 +1316,26 @@ function prepararLogoTema(img){                            // no "load" da logo 
   if(!info){ info = analisarLogo(img); LOGOS_ADAPTADAS.set(img.dataset.original, info); }
   aplicarTomLogo(img);
 }
-const trocouTema = () => document.querySelectorAll(".logo-contato img[data-original]").forEach(aplicarTomLogo);
+const trocouTema = () => document.querySelectorAll(".logo-contato img[data-original], .marca-dagua img[data-original]").forEach(aplicarTomLogo);   // v24: e a marca d'água
 if(TEMA_ESCURO.addEventListener) TEMA_ESCURO.addEventListener("change", trocouTema); else if(TEMA_ESCURO.addListener) TEMA_ESCURO.addListener(trocouTema);
 
+// v24: a logo como marca d'água, no meio do cartão (atrás do texto; só enfeite, não amplia). A preta fica branca no tema escuro (v22)
+function criarMarcaDagua(li, src){
+  const md = document.createElement("div");
+  md.className = "marca-dagua"; md.setAttribute("aria-hidden", "true");
+  const im = document.createElement("img");
+  im.alt = ""; im.decoding = "async";
+  im.addEventListener("load", () => prepararLogoTema(im));
+  im.addEventListener("error", () => {
+    const r = reservaLogo(im.getAttribute("src") || "");   // a logo de antes, ainda na pasta das fotos
+    if(r){ im.src = r; return; }
+    md.remove(); li.classList.remove("tem-marca");
+  });
+  im.src = src;
+  md.appendChild(im);
+  li.classList.add("tem-marca");
+  return md;
+}
 function abrirLogo(botao, c, src){               // v20: a logo ampliada, num fundo claro (v22: a branca aparece preta)
   const info = LOGOS_ADAPTADAS.get(src);
   abrirFoto(botao, c, info && info.tom === "clara" ? info.adaptada : src);
@@ -1567,7 +1615,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v23.1";
+const VERSAO_LISTA = "v26";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -1595,6 +1643,7 @@ function registrarClique(c, acao, alvo){
     if(foneValido(w)) campos.whatsapp = {stringValue: w};      // v21.1: de outro país também (precisa das regras v12)
     const ig = usuarioInstagram(c.instagram);
     if(ig) campos.instagram = {stringValue: ig};
+    if(/^[a-z]$/.test(String(c.sufixo || ""))) campos.sufixo = {stringValue: c.sufixo};   // v26: qual dos cadastros do número (precisa das regras v13)
     const a = String(alvo || "").trim().slice(0, 120);
     if(a) campos.alvo = {stringValue: a};
     const base = "projects/" + FIREBASE.projectId + "/databases/(default)/documents";
@@ -2045,7 +2094,8 @@ function criarCartao(c, estado = abertos, noBalao = false){
   corpo.append(nome, local, tags);
   if(c.logo){                                     // v21: a logo recortada, embaixo da foto (o "Perfil completo" vem depois dela)
     const src = urlLogo(c.logo);                  // v23.1: da pasta logos
-    if(src){
+    if(src && LOGO_MARCA_DAGUA) li.appendChild(criarMarcaDagua(li, src));   // v24: marca d'água no meio do cartão
+    else if(src){
       const lg = document.createElement("button");
       lg.type = "button"; lg.className = "logo-contato";
       lg.setAttribute("aria-label", "Logo de " + c.nome + ". Toque para ampliar.");
@@ -2260,9 +2310,31 @@ window.addEventListener("resize", () => { if(window.innerWidth !== larguraBalaoC
 /* ---------- estado e renderização ---------- */
 let ordem = [];
 
+/* ---------- v25: a busca ----------
+   Acha pelo texto do cartão (nome, referência, cidade, instrumentos, serviços...) e, quando o que foi escrito é um jeito
+   de dizer um instrumento ou função, por ele também: "baterista" -> Bateria e "tecladista" -> Teclado (pelos apelidos
+   do catálogo), "sanfona" e "sanfoneiro" -> Acordeon. Só vale para instrumento ou função que alguém da lista tem. */
+const SANFONA = ["Acordeon", "Sanfona"];
+const SINONIMOS_BUSCA = {sanfona: SANFONA, sanfonas: SANFONA, sanfoneiro: SANFONA, sanfoneira: SANFONA, sanfoneiros: SANFONA};
+function instrumentosDaBusca(bruto){
+  const q = norm(bruto).trim();
+  if(q.length < 3) return null;
+  const naLista = new Set(ordem.flatMap(c => (c.instrumentos || []).map(chaveInstr)));
+  const chaves = [...(SINONIMOS_BUSCA[q] || []).map(chaveInstr), chaveInstr(AJ.instrumento(bruto))].filter(k => k && naLista.has(k));
+  return chaves.length ? new Set(chaves) : null;
+}
+function bateBusca(c, q, instr){
+  if(!q) return true;
+  const termos = [c.nome,c.referencia,c.tipoArtista,(c.cidades||[]).map(k => { const p = partesCidade(k); return cidadeSemPais(k) + (p.pais ? " " + nomePais(p.pais) + " " + siglaPais(p.pais) : ""); }).join(" "),(c.instrumentos||[]).join(" "),
+    (c.selos||[]).join(" "), (c.hashtags||[]).join(" "), (c.servicos||[]).join(" "), c.bio, c.observacoes].join(" ");
+  return norm(termos).includes(q) || !!(instr && (c.instrumentos || []).some(i => instr.has(chaveInstr(i))));
+}
+const NOMES_ABAS = {musico: "Instrumentos e Funções", artista: "Artistas / Bandas / Cantores", empresa: "Empresas"};
+
 function render(){
   if(PREVIA){ if(contatoPrevia) desenharPrevia(contatoPrevia); return; }   // v18: na prévia, só o cartão
   const q = norm($("busca").value.trim());
+  const instrBusca = q ? instrumentosDaBusca($("busca").value.trim()) : null;   // v25: "sanfona", "baterista"...
   const lista = $("lista");
   fecharBalao();
   fecharBalaoContato();
@@ -2286,9 +2358,7 @@ function render(){
     if(!passaVista(c) || !naAba(c, categoriaAtiva)) return false;   // v23: travada (?so=acordeonistas): só eles
     if(categoriaAtiva === "musico" && !areasSelecionadas.some(area => tagsDaArea(c, area).length)) return false;
     if(categoriaAtiva === "musico" && !passaInstr(c)) return false;
-    const termos = [c.nome,c.referencia,c.tipoArtista,(c.cidades||[]).map(k => { const p = partesCidade(k); return cidadeSemPais(k) + (p.pais ? " " + nomePais(p.pais) + " " + siglaPais(p.pais) : ""); }).join(" "),(c.instrumentos||[]).join(" "),
-      (c.selos||[]).join(" "), (c.hashtags||[]).join(" "), (c.servicos||[]).join(" "), c.bio, c.observacoes].join(" ");
-    return !q || norm(termos).includes(q);
+    return bateBusca(c, q, instrBusca);
   });
   // músicos: instrumentos e funções juntos e misturados, um cartão por contato; a escolha "Instrumentos / Funções" só filtra
   const visiveis = contatosVisiveis.map(c => ({c, area: ""}));
@@ -2308,6 +2378,23 @@ function render(){
   });
 
   $("vazio").hidden = visiveis.length > 0;
+  // v25: a busca olha as outras abas também: achou lá, um botão leva até lá (antes dizia só "Nenhum contato encontrado")
+  const outras = q && !VISTA ? Object.keys(NOMES_ABAS).filter(cat => cat !== categoriaAtiva)
+    .map(cat => ({cat, n: ordem.filter(c => naAba(c, cat) && bateBusca(c, q, instrBusca)).length})).filter(x => x.n) : [];
+  const caixaAbas = $("outrasAbas");
+  caixaAbas.textContent = "";
+  if(outras.length){
+    caixaAbas.append(visiveis.length ? "Também achei em:" : "Achei em:");
+    outras.forEach(({cat, n}) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ir-aba"; b.textContent = NOMES_ABAS[cat] + " (" + n + ")";
+      b.addEventListener("click", () => mudarCategoria(cat));
+      caixaAbas.appendChild(b);
+    });
+  }
+  caixaAbas.hidden = !outras.length;
+  const textoVazio = $("vazio-texto");   // (não troca o aviso de quando a lista não carregou)
+  if(!visiveis.length && /^(Nenhum contato encontrado|Ninguém nesta aba)\.$/.test(textoVazio.textContent)) textoVazio.textContent = outras.length ? "Ninguém nesta aba." : "Nenhum contato encontrado.";
   const areasFiltradas = categoriaAtiva === "musico" && areasMusicoAtivas.size !== AREAS_MUSICO.length;
   $("limpar").hidden = !(filtroInstr.size || q || areasFiltradas);
   const marcados = [...filtroInstr].map(k => nomesInstr.get(k) || k).sort((a, b) => a.localeCompare(b, "pt-BR", {sensitivity: "base"}));
@@ -2388,15 +2475,17 @@ const chaveCidade = n => norm(String(n||"").trim());
 function prepararContato(c){
   const bruto = String(c.nome || "");   // parênteses no nome = apelido (fica no nome)
   const categoria = ["musico","artista","empresa"].includes(c.categoria) ? c.categoria : ((c.selos || []).includes("ABC") ? "artista" : (c.selos || []).includes("ENM") ? "empresa" : "musico");
-  const selos = [...new Set([...(Array.isArray(c.selos) ? c.selos : []).filter(s => !["ABC","ENM"].includes(s) && (s !== "IFC" || categoria === "musico")),
-    ...(categoria === "artista" ? ["ABC"] : []), ...(categoria === "empresa" ? ["ENM"] : [])])];
+  const brutos = Array.isArray(c.selos) ? c.selos : [];
+  const membroAbc = categoria === "musico" && brutos.includes("ABC");       // v26: Membro ABC (músico que faz parte de um artista, banda ou cantor)
+  const selos = [...new Set([...brutos.filter(s => !["ABC","ENM"].includes(s) && (s !== "IFC" || categoria === "musico")),
+    ...(membroAbc || categoria === "artista" ? ["ABC"] : []), ...(categoria === "empresa" ? ["ENM"] : [])])];
   return {
     ...c,
     nome: bruto.replace(/\s+/g, " ").trim(),       // como está no contatos.json (sem arrumar maiúsculas: Raphael WQ)
     referencia: String(c.referencia || ""),
     categoria, tipoArtista: String(c.tipoArtista || ""),
     ifcDisponibilidade: ["sim","raramente","nao"].includes(c.ifcDisponibilidade) ? c.ifcDisponibilidade : (categoria === "musico" && selos.includes("IFC") ? "sim" : ""),
-    abcDisponibilidade: ["sim","raramente","nao"].includes(c.abcDisponibilidade) ? c.abcDisponibilidade : "nao",
+    abcDisponibilidade: ["sim","raramente","nao"].includes(c.abcDisponibilidade) ? c.abcDisponibilidade : (membroAbc ? "sim" : "nao"),
     selos,
     cidades: Array.isArray(c.cidades) ? c.cidades : [],
     instrumentos: AJ.instrumentos(c.instrumentos),
@@ -2494,7 +2583,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v23.1.html
+ Arquivo: Lista_Contatos_Musicos_v26.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -3106,6 +3195,36 @@ v23.1 — 2026-11-27
     logos lá). A logo de antes, que ainda esteja na pasta fotos,
     continua aparecendo: não achando em logos, a lista tenta em fotos.
     Publique esta lista antes de publicar pelo painel v28.
+----------------------------------------------------------------
+v24 — 2026-11-27
+  - Teste: a logo do contato vira marca d'água, grande e clarinha no
+    meio do cartão, atrás do texto (antes ficava pequena, embaixo da
+    foto). Continua trocando com o tema (a preta fica branca no escuro).
+    Como marca d'água, ela não amplia ao tocar. Para voltar à logo
+    embaixo da foto: LOGO_MARCA_DAGUA = false, no começo do script.
+----------------------------------------------------------------
+v25 — 2026-11-28
+  - Busca: quem escreve "sanfona", "sanfoneiro" ou "baterista" agora
+    acha os músicos (antes "sanfona" não achava nenhum acordeonista, e
+    "baterista" só sugeria o filtro, com a lista vazia). Vale para os
+    apelidos do catálogo (tecladista, violonista...) e para quem tem
+    o instrumento na lista.
+  - Busca nas outras abas: se o que foi escrito está em outra aba (ex.:
+    o nome de um cantor buscado na aba de músicos), aparece "Achei em:
+    Artistas / Bandas / Cantores (1)", com o botão para ir até lá.
+    Antes a lista dizia só "Nenhum contato encontrado".
+  - O campo de busca ganhou nome para o leitor de tela.
+----------------------------------------------------------------
+v26 — 2026-11-29
+  - Membro ABC: o músico que faz parte de um artista, banda ou cantor
+    tem o selo ABC na aba de músicos, na cor da disponibilidade para
+    free-lance (verde aceita, amarelo raramente, vermelho não aceita),
+    com o balão no mesmo estilo do IFC. Se o mesmo WhatsApp tem também
+    o cadastro do artista ou da banda, o balão diz de qual projeto ele
+    faz parte.
+  - O mesmo WhatsApp pode ter um cadastro em cada seção (músicos, ABC,
+    ENM). Cada um é um cartão na sua aba, e os cliques contam separado
+    (vão com a letra do cadastro; precisa das regras v13).
 
 ================================================================
 -->

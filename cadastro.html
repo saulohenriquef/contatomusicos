@@ -429,6 +429,20 @@
   /* ---------- apelido ao lado do nome ---------- */
   .nome-apelido{display:grid; grid-template-columns:minmax(0, 1.7fr) minmax(0, 1fr); column-gap:8px; align-items:end}
   .nome-apelido > div{min-width:0}
+  /* ---------- v15.0: o botão "Abrir" ao lado do Instagram, do YouTube e dos links, para conferir ---------- */
+  .com-abrir{display:flex; gap:8px; align-items:stretch}
+  .com-abrir > .entrada, .com-abrir > .com-icone{flex:1; min-width:0}
+  .abrir-link{flex:none; white-space:nowrap; padding-left:12px; padding-right:12px}
+  .com-abrir:has(.entrada:placeholder-shown) .abrir-link{display:none}
+  /* ---------- v16.0: Membro ABC (no estilo do IFC) e mais de um cadastro no mesmo número ---------- */
+  #boxMembroAbc{margin-top:10px}
+  .abc-logo{border-color:#e1d2f1}
+  .abc-logo .ifc-logo-text strong{color:#5b2a86}
+  @media (prefers-color-scheme:dark){.abc-logo{border-color:#4b3a5e}.abc-logo .ifc-logo-text strong{color:#e9d5ff}}
+  .cadastros-do-numero{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 2px}
+  .cadastros-do-numero[hidden]{display:none}
+  .convite-musico{border-left-color:#a855f7}
+  #boxOutroCadastro{margin-top:10px}
 </style>
 </head>
 <body>
@@ -502,12 +516,17 @@
       <button id="buscar" class="btn" type="button">Buscar</button>
     </div>
     <p id="msgBusca" class="dica" aria-live="polite"></p>
+    <div id="escolhaCadastros" class="caixa-aviso" role="status" hidden>
+      <p id="textoEscolha"></p>
+      <div id="botoesEscolha" class="cadastros-do-numero"></div>
+    </div>
     <div id="buscaAcoes" class="busca-acoes" hidden>
       <button id="novoComNumero" class="btn pequeno" type="button">Fazer um cadastro novo com este número</button>
     </div>
   </section>
 
   <form id="formulario" novalidate>
+    <p id="notaMusico" class="nota-rapido" role="status" hidden>🎸 Agora o seu cadastro de músico: o seu nome, os instrumentos e, no selo Membro ABC, se aceita free-lances. O WhatsApp e as cidades já vieram do cadastro do projeto.</p>
     <p id="notaDoRapido" class="nota-rapido" role="status" hidden>✓ Trouxemos o que você preencheu no cadastro rápido. Complete o resto (nome, o que você toca, foto...) e envie.</p>
 
     <section class="passo" aria-labelledby="t1">
@@ -548,12 +567,9 @@
         </div>
       </div>
 
-      <div id="boxFreelanceABC" class="opcoes-status" hidden>
-        <p class="campo">Você também aceita free-lances (tocar ou trabalhar em outros projetos)?</p>
-        <label><input type="radio" name="freelanceABC" value="nao" checked> 🚫 Não</label>
-        <label><input type="radio" name="freelanceABC" value="sim"> ✅ Sim</label>
-        <small>Com “Sim”, você escolhe os instrumentos e funções e aparece também na lista de músicos.</small>
-        <p id="msgFreelanceABC" class="dica" aria-live="polite"></p>
+      <div id="boxConviteMusico" class="caixa-aviso convite-musico" hidden>
+        <p><strong>🎸 Você também toca e aceita free-lances?</strong></p>
+        <p>O seu cadastro de músico é separado deste, com o mesmo WhatsApp. Depois de enviar este, toque em <strong>Criar meu cadastro de músico</strong>: lá você escolhe os instrumentos e marca o selo <strong>Membro ABC</strong>.</p>
       </div>
 
       <div id="boxAtuacoes">
@@ -586,13 +602,6 @@
       </div>
 
       </div>
-      <div id="boxDisponibilidadeABC" class="opcoes-status" hidden>
-        <p class="campo">Qual selo combina com a sua disponibilidade para free-lance?</p>
-        <label><input type="radio" name="abcDisponibilidade" value="sim"> Aceito <span class="selo selo-verde" title="ABC verde: aceita free-lances">ABC</span></label>
-        <label><input type="radio" name="abcDisponibilidade" value="raramente"> Raramente <span class="selo selo-amarelo" title="ABC amarelo: raramente aceita free-lances">ABC</span></label>
-        <label><input type="radio" name="abcDisponibilidade" value="nao"> Não aceito <span class="selo selo-vermelho" title="Não aceita free-lances: a pergunta de cima volta para “Não”">ABC</span></label>
-        <small>O selo ABC aparece nessa cor no seu perfil e na lista de músicos. Vermelho é o mesmo que não aceitar free-lance: a pergunta de cima volta para “Não”.</small>
-      </div>
       <div id="boxIfc">
         <label class="marcar marcar-ifc" for="fIfc">
           <input id="fIfc" type="checkbox">
@@ -615,6 +624,30 @@
           <label><input type="radio" name="ifcDisponibilidade" value="sim"> Sim <span class="selo selo-verde" title="IFC verde: aceita convites de free-lance">IFC</span></label>
           <label><input type="radio" name="ifcDisponibilidade" value="raramente"> Raramente <span class="selo selo-amarelo" title="IFC amarelo: aceita convites raramente">IFC</span></label>
           <label><input type="radio" name="ifcDisponibilidade" value="nao"> Não <span class="selo selo-vermelho" title="IFC vermelho: não aceita convites de free-lance">IFC</span></label>
+        </div>
+      </div>
+      <div id="boxMembroAbc">
+        <label class="marcar marcar-ifc" for="fMembroAbc">
+          <input id="fMembroAbc" type="checkbox">
+          <span class="ifc-copy">Sou membro de um artista, banda ou cantor (ABC)
+            <small>Faço parte de um projeto artístico (a banda, a dupla, o cantor). O selo Membro ABC explica se você aceita free-lances apesar da agenda do projeto.</small>
+          </span>
+          <span class="ifc-logo abc-logo" role="img" aria-label="Logo do selo Membro ABC, Membro de Artista, Banda ou Cantor">
+            <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+              <circle cx="22" cy="22" r="21" fill="#5b2a86"/>
+              <text x="22" y="26" text-anchor="middle" font-family="Georgia,serif" font-size="19" font-weight="700" fill="#fff">★</text>
+              <circle cx="12" cy="35" r="2.5" fill="#27a45b"/>
+              <circle cx="22" cy="35" r="2.5" fill="#e8b72d"/>
+              <circle cx="32" cy="35" r="2.5" fill="#d9534f"/>
+            </svg>
+            <span class="ifc-logo-text"><strong>ABC</strong><small>Membro de Artista,<br>Banda ou Cantor</small></span>
+          </span>
+        </label>
+        <div id="opcoesMembroAbc" class="opcoes-status" hidden>
+          <p class="campo">Sendo membro de um artista, banda ou cantor, você aceita free-lances?</p>
+          <label><input type="radio" name="abcDisponibilidade" value="sim"> Sim <span class="selo selo-verde" title="ABC verde: aceita free-lances">ABC</span></label>
+          <label><input type="radio" name="abcDisponibilidade" value="raramente"> Raramente <span class="selo selo-amarelo" title="ABC amarelo: raramente aceita free-lances">ABC</span></label>
+          <label><input type="radio" name="abcDisponibilidade" value="nao"> Não <span class="selo selo-vermelho" title="ABC vermelho: não aceita free-lances">ABC</span></label>
         </div>
       </div>
     </section>
@@ -655,7 +688,13 @@
       <p id="notaWhatsFora" class="dica" hidden>Número de fora do Brasil? Comece com + e o código do país (ex.: +1 954 555 0123).</p>
       <div id="avisoNumero" class="caixa-aviso" role="status" hidden>
         <p id="textoNumero"></p>
-        <button id="carregarExistente" class="btn pequeno" type="button" hidden>Editar o cadastro que já existe</button>
+        <div id="botoesNumero" class="cadastros-do-numero" hidden></div>
+        <label id="boxOutroCadastro" class="marcar" for="fOutroCadastro" hidden>
+          <input id="fOutroCadastro" type="checkbox">
+          <span>É para outra coisa: quero criar <strong>outro cadastro</strong> com este número
+            <small>Ex.: o da minha banda ou o da minha empresa. Cada número pode ter um cadastro em cada seção (Músicos, ABC e ENM). <span id="textoOutroCadastro"></span></small>
+          </span>
+        </label>
       </div>
       <div class="linha fone-extra">
         <select id="fTipoWhats" class="entrada" aria-label="Tipo do número de cadastro"></select>
@@ -844,6 +883,11 @@
   <section id="sucesso" class="passo sem-numero" aria-labelledby="tsuc" hidden>
     <h2 id="tsuc" class="ok-titulo" tabindex="-1">✅ <span id="tituloSucesso">Cadastro recebido!</span></h2>
     <p id="textoSucesso"></p>
+    <p id="numeroCadastro" class="dica" hidden></p>
+    <div id="boxCriarMusico" class="caixa-aviso convite-musico" hidden>
+      <p><strong>🎸 Também toca e aceita free-lances?</strong> Crie o seu cadastro de músico, com o mesmo WhatsApp: você escolhe os instrumentos e o selo Membro ABC.</p>
+      <button id="criarMusico" class="btn principal" type="button">Criar meu cadastro de músico</button>
+    </div>
     <p id="dicaCorrigir" class="dica">Viu algum erro? Toque em “Corrigir meu cadastro”: tudo volta preenchido e você muda só o que precisar. Mais tarde, use “Já tem cadastro?” no começo desta página, com o seu WhatsApp.</p>
     <p class="dica">Para ocultar ou excluir o seu cadastro: em “Já tem cadastro?”, no começo desta página, abra o seu cadastro e use as opções no fim.</p>
     <div id="caixaDemo" class="caixa-demo" hidden>
@@ -866,7 +910,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v14.2
+    Cadastro de Músicos · Lista de Contatos de Músicos · v16.0
   </footer>
 </div>
 
@@ -1226,7 +1270,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v14.2";
+const VERSAO = "v16.0";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v7.rules: publique-as ANTES desta página).
@@ -1243,6 +1287,7 @@ const CONFIGURADO = /^[a-z][a-z0-9-]{3,28}[a-z0-9]$/.test(FIREBASE.projectId) &&
 const DEMO = !CONFIGURADO || /[?&]demo=1(&|#|$)/.test(location.search);   // true = o cadastro NÃO é enviado (só mostra o que seria enviado)
 let DEMO_ESPERA_MS = 700;                // na demonstração, quanto tempo o "Enviando…" dura (milissegundos)
 let DEMO_SIMULAR_FALHA = false;          // true = a demonstração falha ao enviar (para ver a mensagem de erro)
+let tipoWhatsOriginalVazio = false;    // v15.1: o contato da lista não tinha tipo no WhatsApp (e ele não foi trocado): continua sem
 let MIN_SEGUNDOS = 8;                    // proteção contra robôs: antes disso, desde que a página abriu, o envio é recusado
 const WHATSAPP_OBRIGATORIO = true;       // false = basta ter qualquer forma de contato
 const ORGANIZADOR_WHATSAPP = "35988089192";   // WhatsApp do organizador, só dígitos com DDD; vazio = sem o botão "Falar com o organizador" e sem os pedidos de ocultar/excluir (v12.0)
@@ -1284,10 +1329,9 @@ const ICONE_WPP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2
 
 /* ---------- estado ---------- */
 let instr = [];                  // instrumentos e funções marcados, na ordem em que foram marcados
-let abcDisponibilidade = "nao", ifcDisponibilidade = "";
-let freelanceABC = "nao", instrGuardadosABC = [];   // ABC: aceita free-lance? (só o "Sim" abre instrumentos e funções); o que estava marcado antes de voltar para "Não"
-// ao abrir um contato ou um rascunho antigo: artista com instrumento e selo verde/amarelo = "Sim"
-function freelanceDosDados(){ return $("fCategoria").value === "artista" && instr.length && ["sim", "raramente"].includes(abcDisponibilidade) ? "sim" : "nao"; }
+let abcDisponibilidade = "", ifcDisponibilidade = "";   // v16.0: abcDisponibilidade é a do Membro ABC (músico)
+let numeroOcupado = null;        // v16.0: os outros cadastros do WhatsApp digitado (da última conferência)
+let pedirOutroCadastro = false;  // v16.0: "Criar meu cadastro de músico": a caixinha de outro cadastro já vem marcada
 let cidades = [];                // ["Franca/SP"]
 let telefones = [];              // [{tipo, outro, numero, contato}]
 let links = [];                  // [{rotulo, url}]
@@ -1494,6 +1538,47 @@ function formatarExterior(n){                     // "+19545550123" -> "+1 954 5
 }
 const idDoNumero = n => doExterior(n) ? "00" + String(n).slice(1) : String(n == null ? "" : n);
 const numeroDoId = id => /^00[1-9]\d{6,14}$/.test(String(id)) ? "+" + String(id).slice(2) : String(id == null ? "" : id);
+
+/* ---------- v16.0: mais de um cadastro com o mesmo WhatsApp (um por seção) ----------
+   O primeiro cadastro do número é o número puro; os outros ganham uma letra no fim (35988089192a, 35988089192b...).
+   A letra fica no contato da lista ("sufixo") e no nome do documento no banco. Cada número pode ter um cadastro em cada
+   seção: Músicos, ABC (artistas, bandas e cantores) e ENM (empresas). */
+const SECOES = {musico: "Músicos", artista: "ABC", empresa: "ENM"};
+const letraValida = l => typeof l === "string" && /^[a-z]$/.test(l) ? l : "";
+const letraDoId = id => (String(id || "").match(/[a-z]$/) || [""])[0];
+const idDoCadastro = (numero, letra) => idDoNumero(numero) + letraValida(letra);
+const secaoDe = c => ["musico","artista","empresa"].includes(c && c.categoria) ? c.categoria
+  : (c && Array.isArray(c.selos) && c.selos.includes("ABC")) ? "artista" : (c && Array.isArray(c.selos) && c.selos.includes("ENM")) ? "empresa" : "musico";
+function letraLivre(usadas){                // a primeira livre: o número puro, depois a, b, c...
+  if(!usadas.has("")) return "";
+  for(const l of "abcdefghijklmnopqrstuvwxyz") if(!usadas.has(l)) return l;
+  return null;
+}
+const listaE = l => l.length <= 1 ? (l[0] || "") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
+// "35988089192a" (ou "(35) 98808-9192 a") -> o número e a letra do cadastro; sem letra, letra = null (qualquer uma)
+function numeroELetra(texto){
+  const m = String(texto || "").trim().match(/^(.*\d)\s*([a-zA-Z])$/);
+  return m ? {numero: nacional(m[1]), letra: m[2].toLowerCase()} : {numero: nacional(texto), letra: null};
+}
+// o número do cadastro como a pessoa lê: 35988089192a (de fora: +1 954 555 0123 a)
+const textoDoCadastro = (numero, letra) => (doExterior(numero) ? formatarTel(numero) + (letra ? " " : "") : idDoNumero(numero)) + letraValida(letra);
+// o número (sem a letra) do documento no banco: "35988089192a" -> "35988089192"; "0019545550123" -> "+19545550123"
+const numeroDoDoc = id => id == null ? null : dig(String(id).replace(/[a-z]$/, ""));
+// os números (sem a letra) que são do cadastro em edição: o da lista, o de antes e o do documento no banco
+const numerosDoEdit = () => edit ? [...new Set([edit.publicado, edit.anterior, edit.docId].filter(Boolean))] : [];
+// a letra do cadastro em edição neste número (null: o número não é dele)
+function letraDoEdit(numero){
+  if(!edit || !numero) return null;
+  if(edit.docId === numero) return letraValida(edit.letra);
+  if(edit.publicado === numero) return letraValida(edit.letraLista);
+  if(edit.anterior === numero) return letraValida(edit.letraAnterior);
+  return null;
+}
+// o outro cadastro do mesmo número em outra seção (ex.: o do cantor e o de músico) não é "outra pessoa com o mesmo nome ou Instagram"
+function doMesmoNumeroEmOutraSecao(x){
+  const w = nacional($("fWhats").value);
+  return foneValido(w) && !!x && typeof x.whatsapp === "string" && nacional(x.whatsapp) === w && secaoDe(x) !== ($("fCategoria").value || "musico");
+}
 
 /* bandeira pequena do país (bandeiras/xx.svg, no site); sem o arquivo, fica a sigla (EUA, ARG...) */
 const PASTA_BANDEIRAS = "bandeiras/";
@@ -2149,6 +2234,7 @@ function desenharLinks(foco){
     const url = campoDeLinha("text", "link-" + i + "-url", "Link " + (i + 1) + ": endereço", "https://…", l.url, MAX_URL, v => { l.url = v; });
     url.inputMode = "url"; url.setAttribute("autocapitalize", "off"); url.spellcheck = false;
     campos.append(rot, url);
+    porBotaoAbrir(url, v => urlSegura(semControle(v).trim()), "o link " + (i + 1));   // v15.0: para conferir
     const x = criar("button", "btn x", "✕");
     x.type = "button";
     x.setAttribute("aria-label", "Remover o link " + (i + 1));
@@ -2529,29 +2615,28 @@ function coletar(){
   const referencia = semControle($("fReferencia").value).replace(/\s+/g, " ").trim().slice(0, 60);
   if(categoria === "musico" && !instr.length) falha("chipsInstr", "Escolha pelo menos um instrumento ou serviço.");
   if(categoria === "musico" && $("fIfc").checked && !["sim","raramente","nao"].includes(ifcDisponibilidade)) falha("opcoesIfc", "Marque se aceita free-lances como integrante fixo.");
-  if(categoria === "artista" && freelanceABC === "sim"){
-    if(!instr.length) falha("chipsInstr", "Marque os instrumentos ou funções em que aceita free-lance (ou escolha “Não” na pergunta de free-lance).");
-    else if(!["sim","raramente"].includes(abcDisponibilidade)) falha("boxDisponibilidadeABC", "Marque o selo da sua disponibilidade para free-lance.");
-  }
+  if(categoria === "musico" && $("fMembroAbc").checked && !["sim","raramente","nao"].includes(abcDisponibilidade)) falha("opcoesMembroAbc", "Marque se aceita free-lances como membro de um artista, banda ou cantor.");
   const c = {};
   c.nome = nome;
   definir(c, "referencia", referencia);
   c.categoria = categoria;
   if(categoria === "artista") definir(c, "tipoArtista", $("fTipoArtista").value);
   c.cidades = [...cidades];
-  c.instrumentos = categoria === "empresa" || (categoria === "artista" && freelanceABC !== "sim") ? [] : AJ.instrumentos(instr);   // artista sem free-lance não oferece instrumentos
+  c.instrumentos = categoria === "musico" ? AJ.instrumentos(instr) : [];   // v16.0: só o músico oferece instrumentos (o free-lance do artista é o cadastro de músico, à parte)
   const selos = [];
   if(categoria === "musico" && $("fIfc").checked) selos.push("IFC");
+  if(categoria === "musico" && $("fMembroAbc").checked) selos.push("ABC");   // v16.0: Membro ABC
   if(categoria === "artista") selos.push("ABC");
   if(categoria === "empresa") selos.push("ENM");
   definir(c, "selos", selos.length ? selos : null);
   if(categoria === "musico" && $("fIfc").checked) c.ifcDisponibilidade = ifcDisponibilidade;
-  if(categoria === "artista") c.abcDisponibilidade = c.instrumentos.length ? abcDisponibilidade : "nao";
+  if(categoria === "musico" && $("fMembroAbc").checked) c.abcDisponibilidade = abcDisponibilidade;
+  if(categoria === "artista") c.abcDisponibilidade = "nao";   // (o artista não oferece free-lance aqui; as regras pedem "nao")
   definir(c, "instagram", ig.valor || "");
   definir(c, "youtube", yt.valor || "");
   definir(c, "email", email);
   definir(c, "whatsapp", whatsOk ? whats : "");
-  definir(c, "tipoWhatsapp", whatsOk ? rotuloDoTipo($("fTipoWhats").value, $("fTipoWhatsOutro").value) : "");
+  definir(c, "tipoWhatsapp", whatsOk && !(tipoWhatsOriginalVazio && $("fTipoWhats").value === TIPOS_FONE[0]) ? rotuloDoTipo($("fTipoWhats").value, $("fTipoWhatsOutro").value) : "");
   definir(c, "contatoWhatsapp", whatsOk ? limparContatoFone($("fContatoWhats").value) : "");
   // só artista/banda (ABC): o número de cadastro some da lista (continua no arquivo de dados e serve para editar o cadastro)
   const ocultarWhats = whatsOk && categoria === "artista" && $("fOcultarWhats").checked;
@@ -2847,12 +2932,13 @@ function estadoAtual(){
     v: 2, salvoEm: Date.now(),
     nome: $("fNome").value, apelido: $("fApelido").value, referencia: $("fReferencia").value, categoria: $("fCategoria").value,
     tipoArtista: $("fTipoArtista").value, instr, cidades, ifc: $("fIfc").checked,
-    ifcDisponibilidade, abcDisponibilidade, freelanceABC, funcoes: [...funcoesDigitadas],
+    ifcDisponibilidade, abcDisponibilidade, membroAbc: $("fMembroAbc").checked, outroCadastro: $("fOutroCadastro").checked, funcoes: [...funcoesDigitadas],
     whats: $("fWhats").value, tipoWhats: $("fTipoWhats").value, tipoWhatsOutro: $("fTipoWhatsOutro").value,
     contatoWhats: $("fContatoWhats").value, ocultarWhats: $("fOcultarWhats").checked, insta: $("fInsta").value, email: $("fEmail").value, youtube: $("fYoutube").value,
     tels: telefones, links, obs: $("fObs").value,
     hash: $("fHashtags").value, bio: $("fBio").value, servicos: $("fServicos").value, videos: videos.map(v => v.url),
-    edit: edit ? {fonte: edit.fonte, nome: edit.nome, publicado: edit.publicado, anterior: edit.anterior, docId: edit.docId} : null,
+    edit: edit ? {fonte: edit.fonte, nome: edit.nome, publicado: edit.publicado, anterior: edit.anterior, docId: edit.docId,
+      letra: edit.letra, letraLista: edit.letraLista, letraAnterior: edit.letraAnterior, secao: edit.secao} : null,
     fotoLista, fotoRemovida,
     logo: logoNova || null, logoLista, logoRemovida,
     foto: fonte ? fotoAtual() : null
@@ -2901,8 +2987,9 @@ function restaurarRascunho(){
     $("fTipoArtista").value = cortar(e.tipoArtista, 50);
     desenharTiposArtista();
     ifcDisponibilidade = ["sim","raramente","nao"].includes(e.ifcDisponibilidade) ? e.ifcDisponibilidade : (e.ifc ? "sim" : "");
-    abcDisponibilidade = ["sim","raramente","nao"].includes(e.abcDisponibilidade) ? e.abcDisponibilidade : "nao";
-    freelanceABC = ["sim","nao"].includes(e.freelanceABC) ? e.freelanceABC : freelanceDosDados(); instrGuardadosABC = [];
+    $("fMembroAbc").checked = e.membroAbc === true && $("fCategoria").value === "musico";   // v16.0
+    abcDisponibilidade = $("fMembroAbc").checked && ["sim","raramente","nao"].includes(e.abcDisponibilidade) ? e.abcDisponibilidade : "";
+    $("fOutroCadastro").checked = e.outroCadastro === true;
     document.querySelectorAll('input[name="ifcDisponibilidade"]').forEach(x => x.checked = x.value === ifcDisponibilidade);
     document.querySelectorAll('input[name="abcDisponibilidade"]').forEach(x => x.checked = x.value === abcDisponibilidade);
     atualizarCamposCategoria();
@@ -2924,10 +3011,11 @@ function restaurarRascunho(){
     videos = (Array.isArray(e.videos) ? e.videos : []).slice(0, MAX_VIDEOS).map(u => ({url: cortar(u, MAX_URL_VIDEO)}));
     if(String(e.hash || "").trim() || String(e.bio || "").trim() || String(e.servicos || "").trim() || videos.length) $("maisPerfil").open = true;
     // edição em andamento: volta para a mesma edição (o mesmo cadastro, os mesmos números de origem)
-    edit = null; fotoLista = ""; fotoRemovida = false;
+    edit = null; fotoLista = ""; fotoRemovida = false; tipoWhatsOriginalVazio = false;
     const ed = e.edit;
     if(ed && typeof ed === "object"){
-      edit = {fonte: ed.fonte === "lista" ? "lista" : "cadastro", nome: cortar(ed.nome, MAX_NOME), publicado: dig(ed.publicado), anterior: dig(ed.anterior), docId: dig(ed.docId)};
+      edit = {fonte: ed.fonte === "lista" ? "lista" : "cadastro", nome: cortar(ed.nome, MAX_NOME), publicado: dig(ed.publicado), anterior: dig(ed.anterior), docId: dig(ed.docId),
+        letra: letraValida(ed.letra), letraLista: letraValida(ed.letraLista), letraAnterior: letraValida(ed.letraAnterior), secao: SECOES[ed.secao] ? ed.secao : "musico"};
       fotoLista = fotoListaValida(e.fotoLista);
       fotoRemovida = e.fotoRemovida === true;
     }
@@ -3120,22 +3208,75 @@ function carregarLista(){
 }
 
 // procura este número no banco e na lista pública
-async function buscarCadastro(tel){
-  const [doc, lista] = await Promise.all([lerCadastro(tel), carregarLista()]);
-  const docs = [Object.assign({id: tel}, doc)];
-  let naLista = null, viaAnterior = null;
-  if(lista.estado === "ok"){
-    naLista = AJ.acharPorTelefone(lista.contatos, tel);
-    const w = naLista ? whatsDe(naLista.contato) : null;
-    // se o número digitado é um telefone "extra" do contato, o cadastro novo (esperando conferência) está no WhatsApp principal dele
-    if(w && w !== tel) docs.push(Object.assign({id: w}, await lerCadastro(w)));
-    // cadastro que espera conferência com o número TROCADO: o contato que está na lista ainda tem o número de antes (e a foto dele)
-    if(!naLista){
-      const ant = docs.map(d => d.estado === "achou" && d.dados ? dig(d.dados.telefoneAnterior) : null).find(Boolean);
-      if(ant) viaAnterior = AJ.acharPorTelefone(lista.contatos, ant);
-    }
+// v16.0: o contato da lista com este número de cadastro e esta letra; sem letra, o do número puro (ou quem tem o número
+// como outro telefone, como antes)
+function contatoDaLetra(contatos, numero, letra){
+  const l = letraValida(letra);
+  const c = (contatos || []).find(x => x && x.whatsapp && nacional(x.whatsapp) === numero && letraValida(x.sufixo) === l);
+  if(c) return {contato: c};
+  return l ? null : AJ.acharPorTelefone(contatos, numero);
+}
+// v16.0: os cadastros de um número, um por letra (o da lista e o que espera conferência no banco): [{origem como em
+// escolherOrigem, com a letra}]. soLetra: só o dessa letra. O número digitado que é outro telefone de um contato da lista
+// leva ao WhatsApp dele (o cadastro fica no número de cadastro).
+async function origensDoNumero(tel, soLetra){
+  const lista = await carregarLista();
+  const ok = lista.estado === "ok", contatos = ok ? (lista.contatos || []) : [];
+  let numero = tel;
+  let principais = contatos.filter(c => c && c.whatsapp && nacional(c.whatsapp) === tel);
+  if(!principais.length){
+    const r = AJ.acharPorTelefone(contatos, tel);
+    const w = r ? whatsDe(r.contato) : null;
+    if(w){ numero = w; principais = contatos.filter(c => c && c.whatsapp && nacional(c.whatsapp) === w); if(!principais.length) principais = [r.contato]; }
   }
-  return {tel, docs, listaEstado: lista.estado, naLista, viaAnterior};
+  const letras = soLetra != null ? [letraValida(soLetra)] : [...new Set(["", "a", "b", ...principais.map(c => letraValida(c.sufixo))])];
+  const docs = await Promise.all(letras.map(async l => Object.assign({id: idDoCadastro(numero, l), letra: l}, await lerCadastro(idDoCadastro(numero, l)))));
+  const origens = [];
+  letras.forEach(l => {
+    const contato = principais.find(c => letraValida(c.sufixo) === l) || null;
+    const meus = docs.filter(d => d.letra === l);
+    let viaAnterior = null;
+    if(!contato && ok){                  // cadastro que espera conferência com o número TROCADO: o contato da lista ainda tem o número de antes
+      const d = meus.find(x => x.estado === "achou" && x.dados);
+      const ant = d ? dig(d.dados.telefoneAnterior) : null;
+      if(ant) viaAnterior = contatoDaLetra(contatos, ant, d.dados.sufixoAnterior);
+    }
+    const o = escolherOrigem({tel: numero, docs: meus, listaEstado: lista.estado, naLista: contato ? {contato} : null, viaAnterior});
+    if(o){
+      o.letra = l;                                              // a letra do documento no banco
+      o.letraLista = contato ? l : viaAnterior ? letraValida(viaAnterior.contato.sufixo) : letraValida(o.letraAnterior);   // a do contato da lista
+      origens.push(o);
+    }
+  });
+  const falhas = new Set(docs.filter(d => d.estado === "erro" || d.estado === "negado").map(d => d.letra));   // as letras que não deu para conferir
+  return {origens, numero, listaEstado: lista.estado, incompleta: !ok || falhas.size > 0, falhas};
+}
+function rotuloDaOrigem(o){
+  const c = o.contato || {};
+  const ig = typeof c.instagram === "string" ? instaDoCampo(c.instagram).valor : "";
+  const nome = limparNome(typeof c.nome === "string" ? c.nome : "") || (ig ? "@" + ig : "Cadastro rápido");
+  return nome + " · " + SECOES[secaoDe(c)] + (o.fonte === "cadastro" && !o.publicado ? " (esperando conferência)" : "");
+}
+function botaoDaOrigem(o){
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "btn pequeno";
+  b.textContent = "✏️ Editar: " + rotuloDaOrigem(o);
+  b.addEventListener("click", () => abrirOrigem(o));
+  return b;
+}
+function mostrarEscolha(origens, texto){
+  $("textoEscolha").textContent = texto;
+  const box = $("botoesEscolha");
+  box.textContent = "";
+  origens.forEach(o => box.appendChild(botaoDaOrigem(o)));
+  $("escolhaCadastros").hidden = false;
+}
+function esconderEscolha(){ $("escolhaCadastros").hidden = true; $("botoesEscolha").textContent = ""; }
+function abrirOrigem(o){
+  if(!formularioVazio() && !confirm("Isto troca o que você preencheu agora pelo cadastro que encontrei. Continuar?")) return;
+  $("fBusca").value = "";
+  avisar("msgBusca", ""); esconderEscolha();
+  entrarEdicao(o);
 }
 
 // escolhe de onde carregar: o do banco que espera conferência (o mais novo), senão o da lista, senão um antigo do banco
@@ -3154,6 +3295,7 @@ function escolherOrigem(res){
     logoLista: pub ? logoDaLista : "", logo: typeof d.dados.logoBase64 === "string" ? d.dados.logoBase64 : "", logoFormato: d.dados.logoFormato,
     removerLogo: d.dados.removerLogo === true,
     novas: d.dados.novasAtuacoes,
+    letraAnterior: letraValida(d.dados.sufixoAnterior),     // v16.0: a letra do cadastro de antes
     rapido: d.dados.formato === "cadastro-rapido"          // o pedido da página de cadastro rápido (sem nome e sem instrumentos)
   });
   if(pendente) return doBanco(pendente, publicado, fotoDaLista);
@@ -3177,7 +3319,7 @@ function contatoDeFora(b){
   c.tipoArtista = texto(b.tipoArtista);
   c.ifcDisponibilidade = ["sim","raramente","nao"].includes(b.ifcDisponibilidade) ? b.ifcDisponibilidade
     : (c.categoria === "musico" && lista(b.selos).includes("IFC") ? "sim" : "");
-  c.abcDisponibilidade = ["sim","raramente","nao"].includes(b.abcDisponibilidade) ? b.abcDisponibilidade : "nao";
+  c.abcDisponibilidade = ["sim","raramente","nao"].includes(b.abcDisponibilidade) ? b.abcDisponibilidade : (c.categoria === "musico" && lista(b.selos).includes("ABC") ? "sim" : "nao");
   c.cidades = [];
   lista(b.cidades).forEach(x => {
     if(cidadeValida(texto(x)) && c.cidades.length < MAX_CIDADES && !c.cidades.some(y => norm(y) === norm(x))) c.cidades.push(x);
@@ -3189,6 +3331,7 @@ function contatoDeFora(b){
   });
   const selos = [...new Set(lista(b.selos).filter(x => typeof x === "string" && !["IFC","ABC","ENM"].includes(x)))];
   if(c.categoria === "musico" && lista(b.selos).includes("IFC")) selos.push("IFC");
+  if(c.categoria === "musico" && lista(b.selos).includes("ABC")) selos.push("ABC");   // v16.0: Membro ABC
   if(c.categoria === "artista") selos.push("ABC");
   if(c.categoria === "empresa") selos.push("ENM");
   if(selos.length) c.selos = [...new Set(selos)];
@@ -3239,14 +3382,17 @@ function preencherContato(c){
   $("fCategoria").value = ["musico","artista","empresa"].includes(c.categoria) ? c.categoria : ((c.selos || []).includes("ABC") ? "artista" : (c.selos || []).includes("ENM") ? "empresa" : "musico");
   $("fTipoArtista").value = c.tipoArtista || "";
   desenharTiposArtista();
-  abcDisponibilidade = c.abcDisponibilidade || "nao"; ifcDisponibilidade = c.ifcDisponibilidade || ((c.selos || []).includes("IFC") ? "sim" : "");
-  freelanceABC = freelanceDosDados(); instrGuardadosABC = [];
+  const membroAbc = c.categoria === "musico" && (c.selos || []).includes("ABC");   // v16.0: Membro ABC
+  abcDisponibilidade = membroAbc ? (["sim","raramente","nao"].includes(c.abcDisponibilidade) ? c.abcDisponibilidade : "sim") : "";
+  ifcDisponibilidade = c.ifcDisponibilidade || ((c.selos || []).includes("IFC") ? "sim" : "");
+  $("fMembroAbc").checked = membroAbc;
   document.querySelectorAll('input[name="abcDisponibilidade"]').forEach(x => x.checked = x.value === abcDisponibilidade);
   document.querySelectorAll('input[name="ifcDisponibilidade"]').forEach(x => x.checked = x.value === ifcDisponibilidade);
   $("fIfc").checked = (c.selos || []).includes("IFC");
   atualizarCamposCategoria();
   $("fWhats").value = c.whatsapp ? formatarTel(c.whatsapp) : "";
   porTipoFone(c.whatsapp ? (c.tipoWhatsapp || "") : "", "");
+  tipoWhatsOriginalVazio = !!c.whatsapp && !c.tipoWhatsapp;
   $("fContatoWhats").value = c.contatoWhatsapp || "";
   $("fOcultarWhats").checked = c.ocultarWhatsapp === true;
   $("fInsta").value = c.instagram ? "@" + c.instagram : "";
@@ -3278,7 +3424,8 @@ function formularioVazio(){
 function mostrarEdicao(){
   $("avisoEdicao").hidden = !edit || finalizado;
   $("sBusca").hidden = !!edit || finalizado;
-  if(edit) $("tituloEdicao").textContent = "✏️ Editando o cadastro" + (edit.nome ? " de " + edit.nome : "");
+  if(edit) $("tituloEdicao").textContent = "✏️ Editando o cadastro" + (edit.nome ? " de " + edit.nome : "") +
+    (edit.letra ? " (" + SECOES[edit.secao || "musico"] + ", cadastro " + textoDoCadastro(edit.docId || edit.publicado, edit.letra) + ")" : "");
   $("notaEdicao").hidden = !(edit && edit.aviso);
   $("notaSemWhats").hidden = !(edit && edit.instagram && !edit.publicado);
   $("notaRapido").hidden = !(edit && edit.rapido);
@@ -3299,10 +3446,14 @@ function entrarEdicao(o){
   try{
     const c = contatoDeFora(o.contato);
     preencherContato(c);
-    edit = {fonte: o.fonte === "lista" ? "lista" : "cadastro", nome: c.nome, publicado: dig(o.publicado), anterior: dig(o.anterior), docId: dig(o.docId), aviso: o.incompleto === true,
+    edit = {fonte: o.fonte === "lista" ? "lista" : "cadastro", nome: c.nome, publicado: dig(o.publicado), anterior: dig(o.anterior), docId: numeroDoDoc(o.docId), aviso: o.incompleto === true,
       // cadastro feito pelo organizador só com o Instagram (sem WhatsApp): vai no envio como "instagramAnterior"
       instagram: typeof o.instagram === "string" && /^[A-Za-z0-9._]{1,30}$/.test(o.instagram) ? o.instagram : null,
-      instaOriginal: instaDoCampo(c.instagram || "").valor || null, rapido: o.rapido === true};
+      instaOriginal: instaDoCampo(c.instagram || "").valor || null, rapido: o.rapido === true,
+      // v16.0: as letras do cadastro (o mesmo número pode ter um em cada seção): a do documento no banco, a do contato da lista
+      // e a do cadastro de antes (quando o número foi trocado)
+      letra: letraValida(o.letra != null ? o.letra : letraDoId(o.docId)), secao: secaoDe(c),
+      letraLista: letraValida(o.letraLista != null ? o.letraLista : o.letra != null ? o.letra : letraDoId(o.docId)), letraAnterior: letraValida(o.letraAnterior)};
     fotoLista = fotoListaValida(o.fotoLista);
     fotoRemovida = o.removerFoto === true;
     logoLista = fotoListaValida(o.logoLista);              // v13.0: a logo da lista, a do cadastro que espera conferência e o pedido de tirar
@@ -3369,13 +3520,13 @@ async function prepararPedidos(){
   if(!ORGANIZADOR_WHATSAPP || !edit || finalizado || !edit.publicado){ sec.hidden = true; pedidoAlvo = null; fecharPedido(); return; }
   const lista = await carregarLista();
   if(n !== conferenciaPedido) return;                    // a pessoa já trocou de cadastro
-  const achado = lista.estado === "ok" ? AJ.acharPorTelefone(lista.contatos, edit.publicado) : null;
+  const achado = lista.estado === "ok" ? contatoDaLetra(lista.contatos, edit.publicado, edit.letraLista) : null;   // v16.0: o da mesma letra
   if(!achado){ sec.hidden = true; pedidoAlvo = null; fecharPedido(); return; }
   const c = achado.contato;
   const ig = typeof c.instagram === "string" ? (instaDoCampo(c.instagram).valor || "") : "";
-  const alvo = {numero: edit.publicado, instagram: ig, oculto: c.oculto === true,
+  const alvo = {numero: edit.publicado, letra: letraValida(edit.letraLista), instagram: ig, oculto: c.oculto === true,
     nome: limparNome(typeof c.nome === "string" ? c.nome : "") || edit.nome || (ig ? "@" + ig : formatarTel(edit.publicado))};
-  if(!pedidoAlvo || pedidoAlvo.numero !== alvo.numero) fecharPedido();
+  if(!pedidoAlvo || pedidoAlvo.numero !== alvo.numero || pedidoAlvo.letra !== alvo.letra) fecharPedido();
   pedidoAlvo = alvo;
   $("iconeOcultar").hidden = alvo.oculto; $("iconeMostrar").hidden = !alvo.oculto;
   $("tituloCardOcultar").textContent = alvo.oculto ? "Mostrar meu cadastro de novo" : "Ocultar meu cadastro";
@@ -3442,8 +3593,9 @@ async function registrarPedido(tipo, codigo){
   const doc = {formato: "pedido-cadastro", versao: 1, tipo, codigo, whatsapp: pedidoAlvo.numero, nome: pedidoAlvo.nome.slice(0, 120),
     meta: {pagina: PAGINA, segundos: Math.min(31536000, Math.max(0, Math.round((Date.now() - abriuEm) / 1000)))}};
   if(pedidoAlvo.instagram) doc.instagram = pedidoAlvo.instagram;
+  if(pedidoAlvo.letra) doc.sufixo = pedidoAlvo.letra;          // v16.0: qual dos cadastros do número (regras v13)
   const corpo = {writes: [{
-    update: {name: base + "/" + COLECAO_PEDIDOS + "/" + idDoNumero(pedidoAlvo.numero) + "_" + codigo, fields: paraCampos(doc)},
+    update: {name: base + "/" + COLECAO_PEDIDOS + "/" + idDoCadastro(pedidoAlvo.numero, pedidoAlvo.letra) + "_" + codigo, fields: paraCampos(doc)},
     currentDocument: {exists: false},
     updateTransforms: [{fieldPath: "enviadoEm", setToServerValue: "REQUEST_TIME"}]        // a hora é a do servidor
   }]};
@@ -3618,8 +3770,8 @@ async function buscarEEditar(){
   if(buscando) return;
   const campo = $("fBusca");
   if(campo.value.trim().startsWith("@")) return buscarEEditarInstagram();   // com @ na frente: é o Instagram
-  const tel = nacional(campo.value);
-  $("buscaAcoes").hidden = true;
+  const {numero: tel, letra} = numeroELetra(campo.value);                   // v16.0: pode vir com a letra do cadastro (35988089192a)
+  $("buscaAcoes").hidden = true; esconderEscolha();
   if(!foneValido(tel)){
     campo.setAttribute("aria-invalid", "true");
     avisar("msgBusca", "Digite o WhatsApp com DDD (10 ou 11 números; de outro país, + e o código do país) ou o Instagram com @ na frente (ex.: @seuusuario).", "erro");
@@ -3631,20 +3783,19 @@ async function buscarEEditar(){
   $("buscar").disabled = true;
   $("buscar").textContent = "Buscando…";
   avisar("msgBusca", "Buscando o seu cadastro…");
-  let res = null;
-  try{ res = await buscarCadastro(tel); }catch(e){ res = null; }
+  let r = null;
+  try{ r = await origensDoNumero(tel, letra); }catch(e){ r = null; }
   buscando = false;
   $("buscar").disabled = false;
   $("buscar").textContent = "Buscar";
-  const o = res ? escolherOrigem(res) : null;
-  if(o){
-    if(!formularioVazio() && !confirm("Isto troca o que você preencheu agora pelo cadastro que encontrei. Continuar?")){ avisar("msgBusca", ""); return; }
-    campo.value = "";
+  const origens = r ? r.origens : [];
+  if(origens.length === 1){ abrirOrigem(origens[0]); return; }
+  if(origens.length > 1){                                    // v16.0: o número tem mais de um cadastro (um por seção): a pessoa escolhe
     avisar("msgBusca", "");
-    entrarEdicao(o);
+    mostrarEscolha(origens, "Esse WhatsApp tem " + origens.length + " cadastros. Qual você quer abrir?");
     return;
   }
-  const incompleta = !res || res.listaEstado === "erro" || res.listaEstado === "indisponivel" || res.docs.some(d => d.estado === "erro" || d.estado === "negado");
+  const incompleta = !r || r.incompleta;
   avisar("msgBusca", incompleta
     ? "Não achei o cadastro, mas também não consegui conferir tudo agora (confira a internet e tente de novo). Se você ainda não tem cadastro, é só preencher o formulário abaixo."
     : "Não achei nenhum cadastro com esse número. Confira se digitou certo. Se você ainda não tem cadastro, é só preencher o formulário abaixo.", incompleta ? "aviso" : "");
@@ -3652,10 +3803,10 @@ async function buscarEEditar(){
 }
 $("buscar").addEventListener("click", buscarEEditar);
 $("fBusca").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); buscarEEditar(); } });
-$("fBusca").addEventListener("input", () => { $("fBusca").removeAttribute("aria-invalid"); $("buscaAcoes").hidden = true; avisar("msgBusca", ""); });
+$("fBusca").addEventListener("input", () => { $("fBusca").removeAttribute("aria-invalid"); $("buscaAcoes").hidden = true; avisar("msgBusca", ""); esconderEscolha(); });
 $("fBusca").addEventListener("blur", () => {
-  const d = nacional($("fBusca").value);
-  if(!$("fBusca").value.trim().startsWith("@") && foneValido(d)) $("fBusca").value = formatarTel(d);
+  const {numero: d, letra} = numeroELetra($("fBusca").value);       // v16.0: a letra do cadastro (35988089192a) fica
+  if(!$("fBusca").value.trim().startsWith("@") && foneValido(d)) $("fBusca").value = formatarTel(d) + (letra ? " " + letra : "");
 });
 $("novoComNumero").addEventListener("click", () => {
   const d = nacional($("fBusca").value);
@@ -3676,26 +3827,30 @@ function acharPorInstagram(contatos, u){
 async function origemPeloInstagram(u){
   const lista = await carregarLista();
   if(lista.estado !== "ok") return {estado: lista.estado};
-  const achado = acharPorInstagram(lista.contatos, u);
-  if(!achado) return {estado: "nao"};
-  return origemPeloContato(achado);
+  const alvo = String(u || "").toLowerCase();
+  const achados = lista.contatos.filter(x => x && typeof x.instagram === "string" && String(instaDoCampo(x.instagram).valor || "").toLowerCase() === alvo);
+  if(!achados.length) return {estado: "nao"};
+  if(achados.length === 1) return origemPeloContato(achados[0]);
+  // v16.0: o mesmo Instagram em mais de um cadastro (ex.: o do cantor e o de músico): a pessoa escolhe
+  const origens = [];
+  for(const a of achados.slice(0, 4)){ const r = await origemPeloContato(a); if(r && r.o) origens.push(r.o); }
+  return {estado: "varios", origens};
 }
 // v10.2: abrir para editar um contato achado na lista (pelo Instagram ou pelo nome)
 async function origemPeloContato(achado){
-  const w = whatsDe(achado);
+  const w = whatsDe(achado), letra = letraValida(achado.sufixo);   // v16.0: a letra do cadastro desse contato
   if(w){
-    let res = null;
-    try{ res = await buscarCadastro(w); }catch(e){ res = null; }
-    const o = res ? escolherOrigem(res) : null;
-    if(o) return {estado: "achou", o};
+    let r = null;
+    try{ r = await origensDoNumero(w, letra); }catch(e){ r = null; }
+    if(r && r.origens.length) return {estado: "achou", o: r.origens[0]};
   }
   return {estado: "achou", o: {fonte: "lista", contato: achado, docId: null, anterior: null, publicado: w, fotoLista: urlFoto(achado.foto), logoLista: urlLogo(achado.logo),
-    foto: "", removerFoto: false, instagram: w ? null : String(instaDoCampo(achado.instagram).valor || "")}};
+    foto: "", removerFoto: false, instagram: w ? null : String(instaDoCampo(achado.instagram).valor || ""), letra}};
 }
 async function buscarEEditarInstagram(){
   const campo = $("fBusca");
   const r = instaDoCampo(campo.value.trim());
-  $("buscaAcoes").hidden = true;
+  $("buscaAcoes").hidden = true; esconderEscolha();
   if(!r.valor){
     campo.setAttribute("aria-invalid", "true");
     avisar("msgBusca", r.erro || "Escreva o Instagram com @ na frente, por exemplo @seuusuario.", "erro");
@@ -3719,6 +3874,11 @@ async function buscarEEditarInstagram(){
     entrarEdicao(res.o);
     return;
   }
+  if(res && res.estado === "varios" && res.origens.length){
+    avisar("msgBusca", "");
+    mostrarEscolha(res.origens, "Esse Instagram está em " + res.origens.length + " cadastros. Qual você quer abrir?");
+    return;
+  }
   avisar("msgBusca", res && res.estado === "nao"
     ? "Não achei nenhum cadastro com o Instagram @" + r.valor + ". Confira se digitou certo ou busque pelo WhatsApp. Se você ainda não tem cadastro, é só preencher o formulário abaixo."
     : "Não consegui conferir agora (confira a internet e tente de novo). Se você ainda não tem cadastro, é só preencher o formulário abaixo.", res && res.estado === "nao" ? "" : "aviso");
@@ -3733,7 +3893,8 @@ async function conferirInstagram(){
   if(edit && edit.instaOriginal && edit.instaOriginal.toLowerCase() === r.valor.toLowerCase()){ caixa.hidden = true; return; }   // é o do próprio cadastro em edição
   const lista = await carregarLista();
   if(n !== conferenciaInsta) return;      // a pessoa continuou digitando
-  const achado = lista.estado === "ok" ? acharPorInstagram(lista.contatos, r.valor) : null;
+  const proprio = lista.estado === "ok" ? proprioNaLista(lista.contatos) : null;   // v16.0: nem o próprio, nem o outro cadastro do mesmo número
+  const achado = lista.estado === "ok" ? acharPorInstagram(lista.contatos.filter(x => x !== proprio && !doMesmoNumeroEmOutraSecao(x)), r.valor) : null;
   if(!achado){ caixa.hidden = true; return; }
   const cidade = Array.isArray(achado.cidades) && typeof achado.cidades[0] === "string" ? " (" + achado.cidades[0] + ")" : "";
   const nome = String(achado.nome || "sem nome");
@@ -3748,7 +3909,7 @@ async function conferirInstagram(){
 const MAX_IGUAIS_NOME = 3;
 function proprioNaLista(contatos){                 // em edição, o próprio contato da lista não conta
   if(!edit) return null;
-  if(edit.publicado){ const r = AJ.acharPorTelefone(contatos, edit.publicado); if(r) return r.contato; }
+  if(edit.publicado){ const r = contatoDaLetra(contatos, edit.publicado, edit.letraLista); if(r) return r.contato; }   // v16.0: o da mesma letra
   const ig = edit.instagram || edit.instaOriginal;
   return ig ? acharPorInstagram(contatos, ig) : null;
 }
@@ -3775,7 +3936,7 @@ async function conferirNome(){
   if(n !== conferenciaNome) return;                // a pessoa continuou digitando
   if(lista.estado !== "ok"){ caixa.hidden = true; return; }
   const proprio = proprioNaLista(lista.contatos);
-  const iguais = lista.contatos.filter(c => c !== proprio && typeof c.nome === "string" && mesmoNomeDaLista(c.nome, nome)).slice(0, MAX_IGUAIS_NOME);
+  const iguais = lista.contatos.filter(c => c !== proprio && !doMesmoNumeroEmOutraSecao(c) && typeof c.nome === "string" && mesmoNomeDaLista(c.nome, nome)).slice(0, MAX_IGUAIS_NOME);
   if(!iguais.length){ caixa.hidden = true; return; }
   const nomeLista = iguais[0].nome, botoes = $("botoesNome");
   botoes.textContent = "";
@@ -3847,69 +4008,67 @@ window.addEventListener("hashchange", () => { if(location.hash === "#editar") ir
 // ---- WhatsApp: cada número tem um cadastro só
 // diz se este número já tem cadastro (esperando conferência ou já na lista) e se algum deles é de OUTRA pessoa
 // (em edição, o cadastro que está sendo editado não conta como "outro")
-async function situacaoDoNumero(tel){
-  const res = await buscarCadastro(tel);
-  const meus = new Set(edit ? [edit.publicado, edit.anterior, edit.docId].filter(Boolean) : []);
-  let existe = false, outros = false;
-  res.docs.forEach(d => {
-    if(d.estado !== "achou") return;
-    existe = true;
-    const ant = d.dados ? dig(d.dados.telefoneAnterior) : null;
-    if(!meus.has(d.id) && !(ant && meus.has(ant))) outros = true;
-  });
-  if(res.naLista){
-    existe = true;
-    const w = whatsDe(res.naLista.contato);
-    if(!(w && meus.has(w))) outros = true;
-  }
-  return {existe, outros};
+// v16.0: os cadastros que este número já tem (na lista e esperando conferência), menos o que está sendo editado
+async function outrosDoNumero(tel){
+  const r = await origensDoNumero(tel);
+  const minha = letraDoEdit(r.numero);                 // o próprio cadastro em edição não conta
+  return {...r, outros: r.origens.filter(o => letraValida(o.letra) !== minha)};
 }
 
 let conferenciaN = 0;           // cada conferência ganha um número: só vale a mais nova
-function mostrarAvisoNumero(texto, erro, comBotao){
+function mostrarAvisoNumero(texto, erro){
   $("avisoNumero").hidden = false;
   $("avisoNumero").classList.toggle("erro", !!erro);
   $("textoNumero").textContent = texto;
-  $("carregarExistente").hidden = !comBotao;
 }
 function esconderAvisoNumero(){
   $("avisoNumero").hidden = true;
   $("avisoNumero").classList.remove("erro");
-  $("carregarExistente").hidden = true;
+  $("botoesNumero").hidden = true; $("botoesNumero").textContent = "";
+  $("boxOutroCadastro").hidden = true;
 }
 async function conferirNumero(){
   const minha = ++conferenciaN;
   const d = nacional($("fWhats").value);
   esconderAvisoNumero();
+  numeroOcupado = null;
   if(!foneValido(d)) return;
-  const meus = edit ? [edit.publicado, edit.anterior, edit.docId].filter(Boolean) : [];
-  if(edit && meus.includes(d)) return;                             // é o número do cadastro que está sendo editado
   const original = edit ? (edit.publicado || edit.docId) : null;
-  if(original) mostrarAvisoNumero("Você está trocando o WhatsApp deste cadastro de " + formatarTel(original) + " para " + formatarTel(d) + ". O cadastro passa a usar o número novo.", false, false);
-  let s;
-  try{ s = await situacaoDoNumero(d); }catch(e){ return; }
+  const trocando = !!edit && !!original && !numerosDoEdit().includes(d);
+  const textoTroca = trocando ? "Você está trocando o WhatsApp deste cadastro de " + formatarTel(original) + " para " + formatarTel(d) + ". O cadastro passa a usar o número novo." : "";
+  if(trocando) mostrarAvisoNumero(textoTroca, false);
+  let r;
+  try{ r = await outrosDoNumero(d); }catch(e){ return; }
   if(minha !== conferenciaN) return;                               // a pessoa já mudou o número de novo
+  numeroOcupado = {numero: d, outros: r.outros};
+  if(!r.outros.length) return;
+  // v16.0: um cadastro por seção (Músicos, ABC, ENM) com o mesmo número
+  const secoes = [...new Set(r.outros.map(o => SECOES[secaoDe(o.contato)]))];
+  const livres = Object.keys(SECOES).filter(s => !r.outros.some(o => secaoDe(o.contato) === s));
+  const box = $("botoesNumero");
+  box.textContent = "";
+  r.outros.forEach(o => box.appendChild(botaoDaOrigem(o)));
+  box.hidden = false;
   if(edit){
-    if(s.outros){
-      mostrarAvisoNumero("Esse WhatsApp já é de outro cadastro. Confira se digitou certo: cada número só pode ter um cadastro.", true, false);
-    }
-  }else if(s.existe){
-    mostrarAvisoNumero("Esse WhatsApp já tem um cadastro. Se é o seu, edite o que já existe em vez de começar outro. Se enviar este, ele substitui o anterior.", false, true);
+    const pode = livres.includes($("fCategoria").value || "musico");
+    mostrarAvisoNumero(!pode
+      ? (textoTroca ? textoTroca + " " : "") + "Esse WhatsApp já tem cadastro em " + listaE(secoes) + ". Não dá para ter dois cadastros na mesma seção com o mesmo número: escolha outra seção ou edite o que já existe."
+      : trocando ? textoTroca + " O número novo também tem cadastro em " + listaE(secoes) + ": este fica como outro cadastro dele."
+      : "Esse WhatsApp também tem cadastro em " + listaE(secoes) + ".", !pode);
+    return;
   }
+  if(!livres.length){
+    mostrarAvisoNumero("Esse WhatsApp já tem cadastro nas três seções (Músicos, ABC e ENM). Se é você, edite o que já existe:", true);
+    return;
+  }
+  const cat = $("fCategoria").value || "musico";
+  const ocupada = !livres.includes(cat);                    // a seção escolhida já tem cadastro neste número: avisa já
+  mostrarAvisoNumero("Esse WhatsApp já tem cadastro em " + listaE(secoes) + ". Se é você, edite o que já existe" +
+    (ocupada ? " (cada número pode ter só um cadastro em cada seção, e em " + SECOES[cat] + " ele já tem)" : "") + ":", ocupada);
+  $("textoOutroCadastro").textContent = "Com este número, dá para criar em: " + listaE(livres.map(s => SECOES[s])) + ".";
+  if(pedirOutroCadastro) $("fOutroCadastro").checked = true;
+  $("boxOutroCadastro").hidden = false;
 }
-$("carregarExistente").addEventListener("click", async () => {
-  const tel = nacional($("fWhats").value);
-  if(!foneValido(tel)) return;
-  const b = $("carregarExistente");
-  b.disabled = true;
-  let res = null;
-  try{ res = await buscarCadastro(tel); }catch(e){ res = null; }
-  b.disabled = false;
-  const o = res ? escolherOrigem(res) : null;
-  if(!o){ mostrarAvisoNumero("Não consegui abrir o cadastro agora. Confira a internet e tente de novo.", true, true); return; }
-  if(!formularioVazio() && !confirm("Isto troca o que você preencheu agora pelo cadastro que já existe. Continuar?")) return;
-  entrarEdicao(o);
-});
 
 /* ---------- enviar ---------- */
 function novoId(){
@@ -4070,10 +4229,6 @@ const naOrdemDaPagina = lista => lista.map(e => ({e, el: $(e.campo)})).sort((a, 
 }).map(x => x.e);
 
 // em edição, trocar o WhatsApp pelo número de OUTRO cadastro não vale: o banco trocaria o cadastro daquela pessoa pelo desta
-async function numeroDeOutro(tel){
-  if([edit.publicado, edit.anterior, edit.docId].includes(tel)) return false;
-  return (await situacaoDoNumero(tel)).outros;
-}
 
 async function enviar(){
   if(enviando) return;
@@ -4110,12 +4265,31 @@ async function enviar(){
   enviando = true;
   atualizarBotaoEnviar();
   try{
-    if(edit && c.whatsapp && await numeroDeOutro(c.whatsapp)){
-      const e = [{campo: "fWhats", texto: "Esse WhatsApp já é de outro cadastro. Confira se digitou certo: cada número só pode ter um cadastro."}];
-      marcarErros(e);
-      mostrarErros(e);
-      irPara("fWhats");
-      return;
+    // v16.0: o mesmo número pode ter um cadastro em cada seção; o primeiro é o número puro e os outros ganham uma letra
+    if(c.whatsapp){
+      const r = await outrosDoNumero(c.whatsapp);
+      const naSecao = r.outros.find(o => secaoDe(o.contato) === c.categoria);
+      const proprio = r.numero === c.whatsapp;            // (o número digitado pode ser o outro telefone de um contato da lista)
+      const usadas = new Set(proprio ? r.outros.map(o => letraValida(o.letra)) : []);
+      const minha = letraDoEdit(c.whatsapp);              // a letra deste cadastro neste número (null: número novo para ele)
+      const letra = minha != null && !usadas.has(minha) ? minha : letraLivre(usadas);
+      let erro = "";
+      if(naSecao) erro = "Esse WhatsApp já tem cadastro em " + SECOES[c.categoria] + " (" + rotuloDaOrigem(naSecao).split(" · ")[0] + "). Cada número pode ter só um cadastro em cada seção: edite o que já existe" + (edit ? " ou escolha outra seção." : ".");
+      else if(r.outros.length && !edit && !$("fOutroCadastro").checked) erro = "Esse WhatsApp já tem cadastro. Se é você, edite o que já existe; se este é para outra coisa (a sua banda, a sua empresa), marque a caixinha “É para outra coisa”.";
+      else if(letra === null) erro = "Esse WhatsApp já tem cadastros demais.";
+      // número novo para este cadastro sem dar para conferir tudo: não arrisca gravar por cima de outro cadastro do número
+      else if(!DEMO && letra !== minha && (r.listaEstado === "erro" || (proprio && r.falhas.has(letra)))) erro = "Não consegui conferir agora os cadastros desse WhatsApp. Confira a internet e toque em Enviar de novo.";
+      if(erro){
+        const e = [{campo: "fWhats", texto: erro}];
+        marcarErros(e);
+        mostrarErros(e);
+        irPara("fWhats");
+        conferirNumero();
+        return;
+      }
+      payload.id = idDoCadastro(c.whatsapp, letra);
+      const letraAnt = payload.telefoneAnterior ? letraDoEdit(payload.telefoneAnterior) : "";
+      if(letraAnt) payload.sufixoAnterior = letraAnt;      // a letra do cadastro de antes: o painel acha o contato certo do número
     }
     await enviarCadastro(payload);
     concluir(payload);
@@ -4142,9 +4316,15 @@ function concluir(payload){
     (foiEdicao ? "As suas mudanças foram recebidas. Depois de conferidas, a lista é atualizada; você não precisa fazer mais nada."
                : "Seu cadastro foi recebido. Depois de conferido, ele entra na lista; você não precisa fazer mais nada.");
   // guarda o que foi enviado (e de onde veio) antes de limpar o formulário
-  ultimoEnviado = payload ? {payload, publicado: edit ? edit.publicado : null, fotoLista, logoLista, rapido: !!(edit && edit.rapido)} : null;   // v13.2: e a logo
+  ultimoEnviado = payload ? {payload, publicado: edit ? edit.publicado : null, letraLista: edit ? edit.letraLista : "", fotoLista, logoLista, rapido: !!(edit && edit.rapido)} : null;   // v13.2: e a logo
   $("corrigirCadastro").hidden = !payload;
   $("dicaCorrigir").hidden = !payload;
+  // v16.0: o número do cadastro com a letra (o WhatsApp tem mais de um) e, depois do ABC, o convite para o cadastro de músico
+  const letraEnviada = payload ? letraDoId(payload.id) : "";
+  $("numeroCadastro").hidden = !letraEnviada;
+  if(letraEnviada) $("numeroCadastro").textContent = "Número deste cadastro: " + textoDoCadastro(payload.contato.whatsapp, letraEnviada) +
+    ". O seu WhatsApp tem mais de um cadastro: para abrir este depois, use o número com a letra (ou escolha na lista que aparece).";
+  $("boxCriarMusico").hidden = !(payload && payload.contato && payload.contato.categoria === "artista" && payload.contato.whatsapp);
   const mostrarDemo = DEMO && !!payload;
   $("caixaDemo").hidden = !mostrarDemo;
   if(mostrarDemo){
@@ -4173,7 +4353,7 @@ function concluir(payload){
 function zerarTudo(){
   clearTimeout(temporizadorRascunho);
   instr = []; cidades = []; telefones = []; links = []; videos = [];
-  edit = null; fotoLista = ""; fotoRemovida = false;
+  edit = null; fotoLista = ""; fotoRemovida = false; tipoWhatsOriginalVazio = false;
   logoNova = ""; logoLista = ""; logoRemovida = false; atualizarLogoUI();
   previaFoneAberto = false; previaPerfilAberto = false;
   funcoesDigitadas = new Set(); tipoOutroAberto = false;
@@ -4182,7 +4362,8 @@ function zerarTudo(){
   $("confirmaLocal").hidden = true; cidadeDaLocal = "";
   $("fIfc").checked = false;
   $("fReferencia").value = ""; $("fCategoria").value = "musico"; $("fTipoArtista").value = ""; desenharTiposArtista();
-  abcDisponibilidade = "nao"; ifcDisponibilidade = ""; freelanceABC = "nao"; instrGuardadosABC = []; avisar("msgFreelanceABC", "");
+  abcDisponibilidade = ""; ifcDisponibilidade = ""; $("fMembroAbc").checked = false;   // v16.0
+  $("fOutroCadastro").checked = false; pedirOutroCadastro = false; numeroOcupado = null; $("notaMusico").hidden = true; esconderEscolha();
   document.querySelectorAll('input[name="abcDisponibilidade"]').forEach(x => x.checked = x.value === "nao");
   document.querySelectorAll('input[name="ifcDisponibilidade"]').forEach(x => x.checked = false);
   atualizarCamposCategoria();
@@ -4249,39 +4430,31 @@ $("fApelido").addEventListener("blur", () => {               // v14.0: sem parê
 $("fReferencia").addEventListener("input", mudou);
 function atualizarCamposCategoria(){
   const categoria = $("fCategoria").value || "musico";
-  const empresa = categoria === "empresa", artista = categoria === "artista";
-  const ifcPermitido = categoria === "musico";
-  if(!ifcPermitido){
-    $("fIfc").checked = false;
-    ifcDisponibilidade = "";
+  const musico = categoria === "musico", artista = categoria === "artista";
+  if(!musico){
+    $("fIfc").checked = false; ifcDisponibilidade = "";
     document.querySelectorAll('input[name="ifcDisponibilidade"]').forEach(x => x.checked = false);
-  }
-  $("blocoTipoArtista").hidden = !artista;
-  $("boxFreelanceABC").hidden = !artista;
-  $("boxOcultarWhats").hidden = !artista;   // "Ocultar número de cadastro" é só para artista/banda (ABC)
-  document.querySelectorAll('input[name="freelanceABC"]').forEach(x => x.checked = x.value === freelanceABC);
-  $("boxAtuacoes").hidden = empresa || (artista && freelanceABC !== "sim");   // artista: a lista só abre com "Sim" no free-lance
-  $("boxIfc").hidden = !ifcPermitido;
-  $("obrigatorioInstr").hidden = empresa || (artista && freelanceABC !== "sim");
-  // artista: instrumentos e funções só para quem quer oferecer free-lance neles
-  $("dicaInstr").textContent = artista
-    ? "Marque os instrumentos e funções em que você aceita free-lance. Você aparece também na lista de músicos, nesses instrumentos e funções, com o selo ABC na cor que escolher abaixo."
-    : "Marque os instrumentos e funções em que você quer prestar serviços. A ordem escolhida define como aparecerão no perfil.";
-  $("boxDisponibilidadeABC").hidden = !(artista && freelanceABC === "sim");
-  $("opcoesIfc").hidden = !ifcPermitido || !$("fIfc").checked;
-  if(artista && freelanceABC === "sim" && abcDisponibilidade === "nao"){
-    abcDisponibilidade = "";
+    $("fMembroAbc").checked = false; abcDisponibilidade = "";
     document.querySelectorAll('input[name="abcDisponibilidade"]').forEach(x => x.checked = false);
   }
+  $("blocoTipoArtista").hidden = !artista;
+  $("boxConviteMusico").hidden = !artista;  // v16.0: no lugar da pergunta do free-lance (o músico é outro cadastro, com o mesmo número)
+  $("boxOcultarWhats").hidden = !artista;   // "Ocultar número de cadastro" é só para artista/banda (ABC)
+  $("boxAtuacoes").hidden = !musico;        // v16.0: instrumentos e funções só no cadastro de músico
+  $("obrigatorioInstr").hidden = !musico;
+  $("boxIfc").hidden = !musico;
+  $("boxMembroAbc").hidden = !musico;
+  $("opcoesIfc").hidden = !musico || !$("fIfc").checked;
+  $("opcoesMembroAbc").hidden = !musico || !$("fMembroAbc").checked;
 }
 const apelidoDe = n => { const m = String(n || "").match(/^(.*?)\s*(\([^()]*\))$/); return m ? [m[1], " " + m[2]] : [String(n || ""), ""]; };
 function classeDisponibilidade(valor){ return valor === "sim" ? "selo-verde" : valor === "nao" ? "selo-vermelho" : "selo-amarelo"; }
 $("fCategoria").addEventListener("change", () => {
-  if($("fCategoria").value === "artista" && instr.length) freelanceABC = "sim";   // já tinha marcado instrumentos: continuam, como free-lance
   if($("fCategoria").value === "empresa"){
     instr = []; desenharInstrumentos(); $("fOutroInstr").value = ""; $("fOutraFuncao").value = ""; avisar("msgInstr", "");
   }
   atualizarCamposCategoria(); mudou();
+  if(numeroOcupado) conferirNumero();       // v16.0: a seção escolhida pode já estar ocupada neste número
 });
 $("fTipoArtista").addEventListener("change", mudou);
 $("fIfc").addEventListener("change", () => {
@@ -4289,34 +4462,12 @@ $("fIfc").addEventListener("change", () => {
   atualizarCamposCategoria(); mudou();
 });
 document.querySelectorAll('input[name="ifcDisponibilidade"]').forEach(x => x.addEventListener("change", () => { ifcDisponibilidade = x.value; mudou(); }));
-function escolherFreelanceABC(valor, mensagem){
-  if(valor === "nao"){
-    if(instr.length){ instrGuardadosABC = [...instr]; instr = []; desenharInstrumentos(); }   // guarda: se voltar para "Sim", eles voltam
-    $("fOutroInstr").value = ""; $("fOutraFuncao").value = ""; avisar("msgInstr", "");
-    abcDisponibilidade = "nao";
-    document.querySelectorAll('input[name="abcDisponibilidade"]').forEach(r => r.checked = false);
-  }else{
-    if(!instr.length && instrGuardadosABC.length){ instr = instrGuardadosABC.slice(0, MAX_INSTR); desenharInstrumentos(); }
-    instrGuardadosABC = [];
-    if(abcDisponibilidade === "nao") abcDisponibilidade = "";
-  }
-  freelanceABC = valor;
-  avisar("msgFreelanceABC", mensagem || "");
+$("fMembroAbc").addEventListener("change", () => {          // v16.0: Membro ABC
+  abcDisponibilidade = document.querySelector('input[name="abcDisponibilidade"]:checked')?.value || "";
   atualizarCamposCategoria(); mudou();
-}
-document.querySelectorAll('input[name="freelanceABC"]').forEach(x => x.addEventListener("change", () => {
-  escolherFreelanceABC(x.value, x.value === "nao" && instr.length
-    ? "Sem free-lance, você fica só como artista (selo ABC roxo). Os instrumentos e funções que estavam marcados foram desmarcados." : "");
-}));
-document.querySelectorAll('input[name="abcDisponibilidade"]').forEach(x => x.addEventListener("change", () => {
-  if(x.value === "nao"){   // selo vermelho = não aceitar free-lance: a pergunta de cima volta para "Não"
-    escolherFreelanceABC("nao", "Selo vermelho é o mesmo que não aceitar free-lance: marquei “Não” aqui em cima. Você fica só como artista (selo ABC roxo)" +
-      (instr.length ? " e os instrumentos e funções que estavam marcados foram desmarcados." : "."));
-    $("boxFreelanceABC").scrollIntoView({block: "center", behavior: "smooth"});
-    return;
-  }
-  abcDisponibilidade = x.value; atualizarCamposCategoria(); mudou();
-}));
+});
+document.querySelectorAll('input[name="abcDisponibilidade"]').forEach(x => x.addEventListener("change", () => { abcDisponibilidade = x.value; mudou(); }));
+$("fOutroCadastro").addEventListener("change", () => { limparErro("fWhats"); mudou(); });
 $("fNome").addEventListener("blur", () => {                  // ao sair do campo, o nome fica arrumado: Saulo Henrique de Tarso
   if(separarApelidoDigitado()){ const a = $("fApelido").value; $("fApelido").value = a ? AJ.formatarNome(a) : ""; dicaNome(); mudou(); }   // v14.0: "(China)" vai para o Apelido
   const bonito = AJ.formatarNome(limparNome($("fNome").value));
@@ -4325,8 +4476,9 @@ $("fNome").addEventListener("blur", () => {                  // ao sair do campo
   // a dica "Vai aparecer assim…" NÃO some aqui: se sumisse, os balões de instrumento logo abaixo subiriam no meio do toque e o primeiro toque num balão se perderia
   mudou();
 });
-$("fWhats").addEventListener("input", () => { dicaWhats(false); esconderAvisoNumero(); conferenciaN++; mudou(); });
+$("fWhats").addEventListener("input", () => { dicaWhats(false); esconderAvisoNumero(); conferenciaN++; numeroOcupado = null; $("fOutroCadastro").checked = false; pedirOutroCadastro = false; mudou(); });
 $("fTipoWhats").addEventListener("change", () => {
+  tipoWhatsOriginalVazio = false;
   const outro = $("fTipoWhatsOutro");
   outro.hidden = $("fTipoWhats").value !== TIPO_OUTRO;
   if(!outro.hidden) outro.focus();
@@ -4385,6 +4537,37 @@ $("addTel").addEventListener("click", () => {
   desenharTelefones("tel-" + (telefones.length - 1) + "-numero");
   mudou();
 });
+/* ---------- v15.0: o botão "Abrir" ao lado do Instagram, do YouTube e de cada link ----------
+   Abre o endereço numa aba nova, para a pessoa conferir se é aquele mesmo. Com o campo vazio, o botão some; com o
+   endereço do jeito errado, marca o campo em vez de abrir. */
+function botaoAbrir(input, paraUrl, nome){
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "btn abrir-link"; b.textContent = "Abrir ↗";
+  b.setAttribute("aria-label", "Abrir " + nome + " numa aba nova, para conferir");
+  b.addEventListener("click", () => {
+    const url = paraUrl(input.value);
+    if(url){ window.open(url, "_blank", "noopener"); return; }
+    input.setAttribute("aria-invalid", "true"); input.focus();
+    b.textContent = "Confira ⚠️";
+    clearTimeout(b.relogio); b.relogio = setTimeout(() => { b.textContent = "Abrir ↗"; }, 2500);
+  });
+  input.addEventListener("input", () => { clearTimeout(b.relogio); b.textContent = "Abrir ↗"; });   // corrigiu: volta ao normal
+  return b;
+}
+function porBotaoAbrir(input, paraUrl, nome){             // o campo (com o ícone, se tiver) e o botão lado a lado
+  const alvo = input.closest(".com-icone") || input, caixa = document.createElement("div");
+  caixa.className = "com-abrir";
+  alvo.replaceWith(caixa);
+  caixa.append(alvo, botaoAbrir(input, paraUrl, nome));
+}
+function urlDoInsta(v){ const r = instaDoCampo(v); return r.valor ? "https://www.instagram.com/" + r.valor + "/" : ""; }
+function urlDoYoutube(v){
+  const r = youtubeDoCampo(v);
+  return !r.valor ? "" : r.valor.startsWith("@") ? "https://www.youtube.com/@" + encodeURIComponent(r.valor.slice(1)) : r.valor;
+}
+porBotaoAbrir($("fInsta"), urlDoInsta, "o Instagram");
+porBotaoAbrir($("fYoutube"), urlDoYoutube, "o YouTube");
+
 $("addLink").addEventListener("click", () => {
   if(links.length >= MAX_LINKS) return;
   links.push({rotulo: "", url: ""});
@@ -4404,12 +4587,34 @@ $("corrigirCadastro").addEventListener("click", () => {      // volta para o cad
   if(!u) return;
   const p = u.payload;
   entrarEdicao({fonte: "cadastro", contato: p.contato, docId: p.id, anterior: p.telefoneAnterior || null, publicado: u.publicado,
+    letra: letraDoId(p.id), letraLista: u.letraLista || "", letraAnterior: p.sufixoAnterior || "",   // v16.0
     fotoLista: u.fotoLista, foto: p.fotoJpegBase64 || "", removerFoto: p.removerFoto === true,
     // v13.2: a logo, o @ do contato feito só com o Instagram e as funções novas também voltam para corrigir
     logoLista: u.logoLista, logo: p.logoBase64 || "", logoFormato: p.logoFormato, removerLogo: p.removerLogo === true,
     instagram: p.instagramAnterior || null, novas: p.novasAtuacoes || null, rapido: u.rapido === true});
   window.scrollTo({top: 0, behavior: "auto"});
   $("tituloEdicao").focus({preventScroll: true});
+});
+$("criarMusico").addEventListener("click", () => {          // v16.0: o cadastro de músico de quem acabou de cadastrar o artista, a banda ou o cantor
+  const u = ultimoEnviado, base = u && u.payload ? u.payload.contato : null;
+  ultimoEnviado = null;
+  finalizado = false;
+  $("sucesso").hidden = true;
+  $("formulario").hidden = false;
+  zerarTudo();
+  ajustarCanvas();
+  if(base){
+    $("fCategoria").value = "musico";
+    $("fMembroAbc").checked = true; abcDisponibilidade = "";
+    document.querySelectorAll('input[name="abcDisponibilidade"]').forEach(x => x.checked = false);
+    atualizarCamposCategoria();
+    cidades = (Array.isArray(base.cidades) ? base.cidades : []).slice(0, MAX_CIDADES); desenharCidades();
+    if(base.whatsapp){ $("fWhats").value = formatarTel(base.whatsapp); dicaWhats(false); pedirOutroCadastro = true; conferirNumero(); }
+    $("notaMusico").hidden = false;
+  }
+  mudou();
+  window.scrollTo({top: 0, behavior: reduzMovimento() ? "auto" : "smooth"});
+  $("fNome").focus({preventScroll: true});
 });
 $("outroCadastro").addEventListener("click", () => {
   ultimoEnviado = null;
@@ -4480,7 +4685,7 @@ iniciar();
 <!--
 ================================================================
  CADASTRO DE MÚSICOS — LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Cadastro_Musicos_v14.2.html
+ Arquivo: Cadastro_Musicos_v16.0.html
  Dados:   cada cadastro vira um documento na pasta "cadastros" do
           Firestore (Firebase) do projeto, com o WhatsApp (só dígitos)
           como nome e status "pendente",
@@ -4493,6 +4698,47 @@ iniciar();
           nada: fica em modo demonstração, como na v1.
 ================================================================
 
+v16.0 — 2026-11-29
+  - Mais de um cadastro com o mesmo WhatsApp, um em cada seção (Músicos,
+    ABC e ENM): por exemplo o de músico e o da banda. O primeiro fica com
+    o número puro e os outros ganham uma letra no fim (35988089192a, b...).
+  - Quem digita um número que já tem cadastro vê os cadastros dele, com o
+    botão Editar. Para criar outro com o mesmo número, precisa marcar "É
+    para outra coisa" — e só numa seção que o número ainda não tem.
+  - Buscar pelo WhatsApp que tem mais de um cadastro mostra a escolha.
+    Também dá para buscar pelo número com a letra (35988089192a).
+  - ABC: saiu a pergunta "também aceita free-lances?" com os instrumentos.
+    O free-lance agora é o cadastro de músico, à parte: depois de enviar o
+    ABC, o botão "Criar meu cadastro de músico" já abre o formulário com o
+    mesmo WhatsApp, as cidades e o selo Membro ABC marcado.
+  - Músicos: além do IFC, o selo Membro ABC (faço parte de um artista,
+    banda ou cantor), com a cor da disponibilidade para free-lance (sim,
+    raramente, não), no mesmo estilo do IFC.
+  - Ocultar ou excluir: o pedido vai para o cadastro certo do número (com
+    a letra). Precisa das regras v13.
+  - O mesmo Instagram em mais de um cadastro: a busca também mostra a
+    escolha. Os avisos de "nome igual" e de "Instagram que já está na
+    lista" não contam o outro cadastro do mesmo número (o cantor e o
+    cadastro de músico dele podem ter o mesmo nome e o mesmo Instagram).
+  - Sem conseguir conferir os cadastros do número (internet), a página
+    não grava um cadastro novo, para não passar por cima de outro do
+    mesmo número: pede para enviar de novo.
+
+----------------------------------------------------------------
+v15.1 — 2026-11-28
+  - Editar um contato que na lista não tem o tipo do número de WhatsApp
+    não acrescenta mais "Pessoal" sozinho (o painel mostrava como se a
+    pessoa tivesse mudado). Se ela escolher um tipo, vai o que escolheu.
+
+----------------------------------------------------------------
+v15.0 — 2026-11-28
+  - Botão "Abrir ↗" ao lado do Instagram, do YouTube e de cada link:
+    abre o endereço numa aba nova (o Instagram abre no aplicativo, se
+    tiver), para a pessoa conferir se é aquele mesmo. Com o campo
+    vazio o botão some; com o endereço do jeito errado, o campo fica
+    marcado em vez de abrir.
+
+----------------------------------------------------------------
 v14.2 — 2026-11-27
   - A logo que está na lista vem da pasta logos (o painel v28 guarda
     as logos lá). A de antes, que ainda esteja na pasta fotos,

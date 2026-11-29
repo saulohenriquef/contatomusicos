@@ -61,6 +61,9 @@
   .codigo-pedido{display:inline-block; margin-left:6px; padding:4px 12px; border:1px dashed var(--accent); border-radius:10px; background:var(--card);
     font:700 1.45rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing:.18em; user-select:all}
   .dica.forte{color:var(--text); font-weight:600}
+  /* ---------- v2.0: o número com mais de um cadastro (um em cada seção) ---------- */
+  .botoes-escolha{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px}
+  .botoes-escolha .btn{text-align:left}
 </style>
 </head>
 <body>
@@ -73,12 +76,16 @@
 
   <section class="passo" aria-labelledby="tBusca">
     <h2 id="tBusca">Ache o seu cadastro</h2>
-    <p class="dica">Digite o WhatsApp do seu cadastro, com DDD (de outro país: + e o código do país), ou o seu Instagram com @.</p>
+    <p class="dica">Digite o WhatsApp do seu cadastro, com DDD (de outro país: + e o código do país), ou o seu Instagram com @. Se o número tem mais de um cadastro (por exemplo o seu e o da sua banda), você escolhe qual.</p>
     <div class="linha">
-      <input id="fBusca" class="entrada" type="text" inputmode="tel" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="(35) 98808-9192 ou @seuusuario">
+      <input id="fBusca" class="entrada" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="(35) 98808-9192 ou @seuusuario" aria-label="WhatsApp do cadastro ou Instagram com @">
       <button id="buscar" class="btn principal" type="button">Buscar</button>
     </div>
     <p id="msgBusca" class="dica" aria-live="polite"></p>
+    <div id="escolhaBox" class="achado" role="status" hidden>
+      <p id="textoEscolha" class="dica forte" style="margin:0"></p>
+      <div id="botoesEscolha" class="botoes-escolha"></div>
+    </div>
     <div id="achadoBox" class="achado" hidden><strong id="achadoNome"></strong><div id="achadoInfo" class="dica"></div></div>
   </section>
 
@@ -116,13 +123,13 @@
 
   <footer>
     <div>Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Ocultar ou excluir cadastro · Lista de Contatos de Músicos · v1.0
+    Ocultar ou excluir cadastro · Lista de Contatos de Músicos · v2.0
   </footer>
 </div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const VERSAO = "v1.0";
+const VERSAO = "v2.0";
 const PAGINA = "Excluir_Cadastro_Musicos_" + VERSAO;
 const ORGANIZADOR_WHATSAPP = "35988089192";   // WhatsApp do organizador, só dígitos com DDD; vazio = sem o botão "Falar com o organizador" e sem os pedidos de ocultar/excluir (v12.0)
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};
@@ -182,6 +189,18 @@ const digitos = n => { const d = String(n == null ? "" : n).replace(/\D/g, ""); 
 const telefonesDe = c => [c.whatsapp, ...(Array.isArray(c.telefones) ? c.telefones : []).map(t => typeof t === "string" ? t : (t && t.numero))].map(digitos).filter(Boolean);
 const whatsDe = c => [c && c.whatsapp, ...(c && Array.isArray(c.telefones) ? c.telefones : []).map(t => typeof t === "string" ? t : (t && t.numero))]
   .map(x => nacional(x)).find(foneValido) || null;
+// v2.0: o mesmo WhatsApp pode ter um cadastro em cada seção (Músicos, ABC e ENM); os outros cadastros do número ganham
+// uma letra no fim (35988089192a, 35988089192b...), guardada no contato da lista como "sufixo"
+const SECOES = {musico: "Músicos", artista: "ABC", empresa: "ENM"};
+const letraValida = l => typeof l === "string" && /^[a-z]$/.test(l) ? l : "";
+const secaoDe = c => ["musico","artista","empresa"].includes(c && c.categoria) ? c.categoria
+  : (c && Array.isArray(c.selos) && c.selos.includes("ABC")) ? "artista" : (c && Array.isArray(c.selos) && c.selos.includes("ENM")) ? "empresa" : "musico";
+const textoDoCadastro = (numero, letra) => idDoNumero(numero) + letraValida(letra);
+// "35988089192a" (ou "(35) 98808-9192 a") -> o número e a letra; sem letra, letra = null (qualquer uma)
+function numeroELetra(texto){
+  const m = String(texto || "").trim().match(/^(.*\d)\s*([a-zA-Z])$/);
+  return m ? {numero: nacional(m[1]), letra: m[2].toLowerCase()} : {numero: nacional(texto), letra: null};
+}
 const AJ = {acharPorTelefone(contatos, numero){
   const d = digitos(numero);
   const i = d ? contatos.findIndex(c => telefonesDe(c).includes(d)) : -1;
@@ -253,9 +272,9 @@ async function prepararPedidos(){
   if(!achado){ sec.hidden = true; pedidoAlvo = null; fecharPedido(); return; }
   const c = achado.contato;
   const ig = typeof c.instagram === "string" ? (instaDoCampo(c.instagram).valor || "") : "";
-  const alvo = {numero: achadoBusca.numero, instagram: ig, oculto: c.oculto === true,
+  const alvo = {numero: achadoBusca.numero, letra: letraValida(achadoBusca.letra), instagram: ig, oculto: c.oculto === true,
     nome: limparNome(typeof c.nome === "string" ? c.nome : "") || (ig ? "@" + ig : formatarTel(achadoBusca.numero))};
-  if(!pedidoAlvo || pedidoAlvo.numero !== alvo.numero) fecharPedido();
+  if(!pedidoAlvo || pedidoAlvo.numero !== alvo.numero || pedidoAlvo.letra !== alvo.letra) fecharPedido();
   pedidoAlvo = alvo;
   $("iconeOcultar").hidden = alvo.oculto; $("iconeMostrar").hidden = !alvo.oculto;
   $("tituloCardOcultar").textContent = alvo.oculto ? "Mostrar meu cadastro de novo" : "Ocultar meu cadastro";
@@ -271,7 +290,8 @@ function fecharPedido(){
   ["cardOcultar", "cardExcluir"].forEach(id => $(id).setAttribute("aria-pressed", "false"));
 }
 function mensagemPedido(tipo, codigo, semRegistro){
-  return [TEXTOS_PEDIDO[tipo].zap, "Nome: " + pedidoAlvo.nome, "WhatsApp do cadastro: " + formatarTel(pedidoAlvo.numero), "Código: " + codigo]
+  return [TEXTOS_PEDIDO[tipo].zap, "Nome: " + pedidoAlvo.nome, "WhatsApp do cadastro: " + formatarTel(pedidoAlvo.numero) +
+      (pedidoAlvo.letra ? " (cadastro " + textoDoCadastro(pedidoAlvo.numero, pedidoAlvo.letra) + ")" : ""), "Código: " + codigo]
     .concat(semRegistro ? ["(A página não conseguiu registrar o pedido; mandei por aqui.)"] : []).join("\n");
 }
 // a caixa do pedido: a explicação e "Gerar o código"; depois de registrado, o código e o botão do WhatsApp
@@ -322,8 +342,9 @@ async function registrarPedido(tipo, codigo){
   const doc = {formato: "pedido-cadastro", versao: 1, tipo, codigo, whatsapp: pedidoAlvo.numero, nome: pedidoAlvo.nome.slice(0, 120),
     meta: {pagina: PAGINA, segundos: Math.min(31536000, Math.max(0, Math.round((Date.now() - abriuEm) / 1000)))}};
   if(pedidoAlvo.instagram) doc.instagram = pedidoAlvo.instagram;
+  if(pedidoAlvo.letra) doc.sufixo = pedidoAlvo.letra;          // v2.0: qual dos cadastros do número (regras v13)
   const corpo = {writes: [{
-    update: {name: base + "/" + COLECAO_PEDIDOS + "/" + idDoNumero(pedidoAlvo.numero) + "_" + codigo, fields: paraCampos(doc)},
+    update: {name: base + "/" + COLECAO_PEDIDOS + "/" + textoDoCadastro(pedidoAlvo.numero, pedidoAlvo.letra) + "_" + codigo, fields: paraCampos(doc)},
     currentDocument: {exists: false},
     updateTransforms: [{fieldPath: "enviadoEm", setToServerValue: "REQUEST_TIME"}]        // a hora é a do servidor
   }]};
@@ -382,29 +403,60 @@ $("cancelarPedido").addEventListener("click", () => { fecharPedido(); $("cardOcu
 function avisar(texto, erro){ const p = $("msgBusca"); p.className = "dica" + (erro ? " erro" : ""); p.textContent = texto || ""; }
 async function buscar(){
   const v = $("fBusca").value.trim();
-  achadoBusca = null; $("achadoBox").hidden = true; prepararPedidos();
+  achadoBusca = null; $("achadoBox").hidden = true; esconderEscolha(); prepararPedidos();
   if(!v){ avisar("Digite o WhatsApp do cadastro ou o Instagram com @.", true); return; }
+  const porInsta = v.startsWith("@") || /instagram\.com/i.test(v);
+  const {numero: tel, letra} = porInsta ? {numero: "", letra: null} : numeroELetra(v);   // v2.0: pode vir com a letra (35988089192a)
+  if(!porInsta && !foneValido(tel)){ avisar("Digite o WhatsApp com DDD (10 ou 11 números; de outro país, + e o código do país) ou o Instagram com @.", true); return; }
   $("buscar").disabled = true; avisar("Buscando…");
   const lista = await carregarLista();
   $("buscar").disabled = false;
   if(lista.estado !== "ok"){ avisar("Não consegui abrir a lista agora. Confira a internet e tente de novo.", true); return; }
-  let c = null;
-  if(v.startsWith("@") || /instagram\.com/i.test(v)){
+  let achados = [];
+  if(porInsta){
     const u = instaDoCampo(v).valor.toLowerCase();
-    c = u ? lista.contatos.find(x => typeof x.instagram === "string" && instaDoCampo(x.instagram).valor.toLowerCase() === u) || null : null;
+    achados = u ? lista.contatos.filter(x => typeof x.instagram === "string" && instaDoCampo(x.instagram).valor.toLowerCase() === u) : [];
   }else{
-    const tel = nacional(v);
-    if(!foneValido(tel)){ avisar("Digite o WhatsApp com DDD (10 ou 11 números; de outro país, + e o código do país) ou o Instagram com @.", true); return; }
-    const r = AJ.acharPorTelefone(lista.contatos, tel);
-    c = r ? r.contato : null;
+    // v2.0: os cadastros com este WhatsApp (um em cada seção); se nenhum tem, quem tem o número como outro telefone
+    achados = lista.contatos.filter(x => x && x.whatsapp && nacional(x.whatsapp) === tel);
+    if(!achados.length){ const r = AJ.acharPorTelefone(lista.contatos, tel); if(r) achados = [r.contato]; }
+    if(letra != null) achados = achados.filter(x => letraValida(x.sufixo) === letra);
   }
-  const numero = c ? whatsDe(c) : null;
-  if(!c){ avisar("Não achei nenhum cadastro na lista com isso. Confira se digitou certo."); return; }
+  if(!achados.length){ avisar("Não achei nenhum cadastro na lista com isso. Confira se digitou certo."); return; }
+  avisar("");
+  if(achados.length > 1){
+    mostrarEscolha(achados, (porInsta ? "Esse Instagram" : "Esse WhatsApp") + " tem " + achados.length + " cadastros na lista. Qual deles?");
+    return;
+  }
+  await escolherCadastro(achados[0]);
+}
+function rotuloDoContato(c){
+  const nome = limparNome(c.nome) || (typeof c.instagram === "string" && instaDoCampo(c.instagram).valor ? "@" + instaDoCampo(c.instagram).valor : "Sem nome");
+  return nome + " · " + SECOES[secaoDe(c)];
+}
+function mostrarEscolha(contatos, texto){
+  $("textoEscolha").textContent = texto;
+  const box = $("botoesEscolha");
+  box.textContent = "";
+  contatos.forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn";
+    b.textContent = rotuloDoContato(c);
+    b.addEventListener("click", () => { esconderEscolha(); escolherCadastro(c); });
+    box.appendChild(b);
+  });
+  $("escolhaBox").hidden = false;
+  box.firstChild.focus({preventScroll: true});
+}
+function esconderEscolha(){ $("escolhaBox").hidden = true; $("botoesEscolha").textContent = ""; }
+async function escolherCadastro(c){
+  const numero = whatsDe(c);
   if(!numero){ avisar("Achei o cadastro, mas ele não tem WhatsApp: fale com o organizador para resolver.", true); return; }
-  achadoBusca = {numero, contato: c};
+  achadoBusca = {numero, letra: letraValida(c.sufixo), contato: c};
   avisar("");
   $("achadoNome").textContent = limparNome(c.nome) || "@" + instaDoCampo(c.instagram).valor;
-  $("achadoInfo").textContent = [Array.isArray(c.cidades) && typeof c.cidades[0] === "string" ? c.cidades[0] : "", "WhatsApp do cadastro: " + formatarTel(numero),
+  $("achadoInfo").textContent = [Array.isArray(c.cidades) && typeof c.cidades[0] === "string" ? c.cidades[0] : "", SECOES[secaoDe(c)],
+    "WhatsApp do cadastro: " + formatarTel(numero) + (achadoBusca.letra ? " (cadastro " + textoDoCadastro(numero, achadoBusca.letra) + ")" : ""),
     c.oculto === true ? "hoje oculto da lista" : ""].filter(Boolean).join(" · ");
   $("achadoBox").hidden = false;
   await prepararPedidos();
@@ -412,14 +464,29 @@ async function buscar(){
 }
 $("buscar").addEventListener("click", buscar);
 $("fBusca").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); buscar(); } });
+$("fBusca").addEventListener("input", esconderEscolha);
 </script>
 </body>
 </html>
 <!--
 ================================================================
- Arquivo: Excluir_Cadastro_Musicos_v1.0.html
+ Arquivo: Excluir_Cadastro_Musicos_v2.0.html
  No GitHub: excluir-cadastro.html (ao lado do index.html e do cadastro.html)
 ================================================================
+v2.0 — 2026-11-29
+  - O mesmo WhatsApp pode ter um cadastro em cada seção (Músicos, ABC e
+    ENM). Se o número (ou o Instagram) tem mais de um cadastro na lista,
+    a página mostra os cadastros e a pessoa escolhe qual quer ocultar ou
+    excluir. Também dá para buscar pelo número com a letra
+    (35988089192a).
+  - O pedido vai com a letra do cadastro ("sufixo"), e a mensagem do
+    WhatsApp diz qual é o cadastro. Precisa das regras v13.
+----------------------------------------------------------------
+v1.1 — 2026-11-28
+  - A busca abria o teclado de números no celular, e aí não dava para
+    escrever o @ do Instagram. Agora abre o teclado normal.
+  - O campo de busca ganhou nome para o leitor de tela.
+----------------------------------------------------------------
 v1.0 — 2026-11-25
   - Primeira versão. Página própria para quem não quer ter o nome na
     lista: acha o cadastro pelo WhatsApp ou pelo Instagram (na lista
