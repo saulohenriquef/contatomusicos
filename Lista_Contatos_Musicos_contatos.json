@@ -665,5 +665,24 @@
     "abcDisponibilidade": "nao",
     "instagram": "bandatequila",
     "whatsapp": "35997729080"
+  },
+  {
+    "nome": "Anderson Lima",
+    "categoria": "musico",
+    "cidades": ["São Sebastião do Paraíso/MG"],
+    "instrumentos": ["Percussão"],
+    "instagram": "anderson_ssp",
+    "whatsapp": "35997800190"
+  },
+  {
+    "nome": "Ronny Mattos",
+    "categoria": "artista",
+    "foto": "ronny-mattos.jpg",
+    "cidades": ["Carmo do Rio Claro/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "rony_mattos",
+    "whatsapp": "35999087116"
   }
 ]
