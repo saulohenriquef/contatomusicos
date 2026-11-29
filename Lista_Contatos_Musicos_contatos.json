@@ -698,5 +698,16 @@
     "abcDisponibilidade": "nao",
     "instagram": "marcio_mendonca_cantor",
     "whatsapp": ""
+  },
+  {
+    "nome": "Willian Mulia",
+    "categoria": "musico",
+    "foto": "willian-mulia.jpg",
+    "cidades": ["Passos/MG", "São Paulo/SP"],
+    "instrumentos": ["Teclado"],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "willianmulia",
+    "whatsapp": ""
   }
 ]
