@@ -11,8 +11,9 @@
 <meta property="og:title" content="Contatos dos Músicos">
 <meta property="og:description" content="Encontre músicos, técnicos, artistas, bandas e empresas da música por cidade e atuação.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23b4531a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%F0%9F%AA%97%3C/text%3E%3C/svg%3E">
-<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Contatos dos Músicos</title>
 <style>
   :root{
@@ -771,7 +772,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v27.1
+    Lista de Contatos de Músicos · v27.2
   </footer>
 </div>
 
@@ -1825,7 +1826,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v27.1";
+const VERSAO_LISTA = "v27.2";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -3412,7 +3413,7 @@ function iniciarPrevia(){
 
 async function iniciar(){
   if(!PREVIA && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js", {scope: "./"}).catch(() => {});
   }
   try{
     const [contatos, cidades] = await Promise.all([
@@ -3464,7 +3465,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v27.1.html
+ Arquivo: Lista_Contatos_Musicos_v27.2.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -4168,6 +4169,20 @@ v27.1 — 2026-11-29
         dos botões de contato e links, com metade do tamanho (23×23 px) e
         espaçamento seguro para nunca sobrepor nomes compridos, selos ou o
         botão de fechar no balão de @menção.
+
+v27.2 — 2026-11-29
+  - PWA de verdade (instalação como app nativo sem a marca do Chrome no ícone):
+      * Substituído o ícone SVG inline por ícones PNG reais na pasta icons/
+        (favicon-32.png, apple-touch-icon.png, icon-192.png, icon-512.png,
+        icon-maskable-192.png e icon-maskable-512.png), exigidos pelo Chrome
+        para oferecer "Instalar app" automaticamente e gerar WebAPK sem o
+        selo do navegador.
+      * Manifesto atualizado para manifest.webmanifest
+        (Lista_Contatos_Musicos_manifest_v2.webmanifest) com id, start_url "./",
+        categories e ícones any/maskable separados.
+      * Service Worker atualizado (Lista_Contatos_Musicos_sw_v2.js -> sw.js)
+        com prazo de 3 s na rede para HTML/JSON, pré-cache dos ícones e
+        limpeza de cache isolada pelo prefixo "contatomusicos-".
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
