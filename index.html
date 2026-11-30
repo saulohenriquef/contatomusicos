@@ -33,11 +33,13 @@
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
   }
-  .wrap{max-width:720px; margin:0 auto; padding:20px 16px 40px}
+  .wrap{max-width:720px; margin:0 auto; padding:12px 16px 40px}
   header{padding:12px 0 16px}
+  header.rodape-titulo{max-width:560px; margin:0 auto 18px; padding:0; text-align:center}
+  header.rodape-titulo h1{color:var(--text); font-size:1.38rem}
   h1{margin:0 0 4px; font-size:1.55rem; letter-spacing:-.01em}
   .sub{margin:0; color:var(--muted); font-size:.95rem}
-  .tools{position:sticky; top:0; z-index:5; background:var(--bg); padding:10px 0 12px}
+  .tools{position:sticky; top:0; z-index:5; background:var(--bg); padding:6px 0 12px}
   .search{
     width:100%; padding:13px 14px; font-size:1rem; color:var(--text);
     background:var(--card); border:1px solid var(--line); border-radius:12px; outline:none;
@@ -510,7 +512,7 @@
   /* ---------- v23: a lista travada num instrumento (?so=acordeonistas): sem abas nem filtros ---------- */
   html.vista-travada .abas, html.vista-travada #atuacoes, html.vista-travada #abrirFiltros,
   html.vista-travada #filtros, html.vista-travada #sugestoes{display:none !important}
-  .aviso-vista{margin:8px 0 0; font-size:.92rem; color:var(--muted)}
+  .aviso-vista{margin:0 0 8px; font-size:.92rem; color:var(--muted)}
   .aviso-vista a{color:var(--accent); font-weight:650}
   /* ---------- v25: a busca achou gente em outra aba ---------- */
   .outras-abas{margin:2px 0 12px; font-size:.92rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px; align-items:center}
@@ -669,11 +671,7 @@
 </svg>
 <div class="wrap">
   <div class="lateral">
-  <header>
-    <h1>🪗 Contatos dos Músicos</h1>
-    <p class="sub">Chame pelo WhatsApp ou toque no botão vermelho para ver o telefone.</p>
-    <p id="avisoVista" class="aviso-vista" hidden></p>
-  </header>
+  <p id="avisoVista" class="aviso-vista" hidden></p>
 
   <div class="tools">
     <input id="busca" class="search" type="search" placeholder="Buscar por nome, cidade ou instrumento…" autocomplete="off" aria-label="Buscar na lista: nome, cidade, instrumento ou função">
@@ -760,6 +758,10 @@
   </div>
 
   <footer>
+    <header class="rodape-titulo">
+      <h1>🪗 Contatos dos Músicos</h1>
+      <p class="sub">Chame pelo WhatsApp ou toque no botão vermelho para ver o telefone.</p>
+    </header>
     <div class="cadastre">
       <strong>Está ligado à música e ainda não está na lista?</strong>
       <span>Músicos, artistas, bandas, cantores e empresas podem se cadastrar. O cadastro é conferido antes de entrar.</span>
@@ -772,7 +774,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v27.2
+    Lista de Contatos de Músicos · v27.3
   </footer>
 </div>
 
@@ -1826,7 +1828,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v27.2";
+const VERSAO_LISTA = "v27.3";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -3465,7 +3467,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v27.2.html
+ Arquivo: Lista_Contatos_Musicos_v27.3.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -4183,6 +4185,14 @@ v27.2 — 2026-11-29
       * Service Worker atualizado (Lista_Contatos_Musicos_sw_v2.js -> sw.js)
         com prazo de 3 s na rede para HTML/JSON, pré-cache dos ícones e
         limpeza de cache isolada pelo prefixo "contatomusicos-".
+
+v27.3 — 2026-11-29
+  - Mais espaço útil na abertura da lista:
+      * O título "🪗 Contatos dos Músicos" e o subtítulo "Chame pelo
+        WhatsApp ou toque no botão vermelho para ver o telefone." saíram
+        do topo e passaram para o rodapé, centralizados logo acima da
+        seção de cadastros — a busca, as abas e os cartões já aparecem
+        logo ao abrir a página.
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
