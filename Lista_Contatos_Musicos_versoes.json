@@ -1,7 +1,7 @@
 {
   "formato": "versoes-plataforma",
   "versao": 1,
-  "atualizadoEm": "2026-12-01T15:15:10-03:00",
+  "atualizadoEm": "2026-12-01T15:28:57-03:00",
   "atualizadoPor": "Painel_Contatos_v31.4",
   "painel": {
     "base": "Painel_Contatos",
@@ -14,8 +14,8 @@
     "Lista_Contatos_Musicos": {
       "caminho": "index.html",
       "nome": "Lista",
-      "versao": "v27.4",
-      "arquivo": "Lista_Contatos_Musicos_v27.4.html",
+      "versao": "v27.5",
+      "arquivo": "Lista_Contatos_Musicos_v27.5.html",
       "atualizadoEm": "2026-12-01"
     },
     "Cadastro_Musicos": {

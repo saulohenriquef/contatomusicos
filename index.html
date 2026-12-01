@@ -95,7 +95,7 @@
   @keyframes aparecer{from{opacity:0} to{opacity:1}}
   @media (prefers-reduced-motion: reduce){ .foto-zoom{animation:none} }
   .name{font-weight:650; font-size:1.05rem; line-height:1.25; overflow-wrap:anywhere}
-  .name .referencia{font-weight:400; opacity:.82}
+  .name .referencia{font-weight:400; color:var(--muted)}
   .name .apelido{font-weight:400; font-size:1.08em}   /* Moacyr (China): o apelido sem negrito e um pouco maior */
   .line{color:var(--muted); font-size:.88rem; margin-top:3px}
   .tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
@@ -770,7 +770,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v27.4
+    Lista de Contatos de Músicos · v27.5
   </footer>
 </div>
 
@@ -1824,7 +1824,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v27.4";
+const VERSAO_LISTA = "v27.5";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -2615,7 +2615,8 @@ function criarCartao(c, estado = abertos, noBalao = false){
   if(apelido){ const ap = document.createElement("span"); ap.className = "apelido"; ap.textContent = apelido; nome.appendChild(ap); }
   if(c.referencia){
     const referencia = document.createElement("span");
-    referencia.className = "referencia"; referencia.textContent = " [" + c.referencia + "]";
+    referencia.className = "referencia";
+    preencherComMencoes(referencia, " [" + c.referencia + "]", c);
     nome.appendChild(referencia);
   }
   (c.selos||[]).forEach(id => {
@@ -2832,7 +2833,7 @@ function criarCartao(c, estado = abertos, noBalao = false){
 }
 
 /* ---------- @menções, como no Instagram ----------
-   Na bio, no recado e nos serviços, "@usuario" de um Instagram cadastrado na lista fica destacado; ao tocar,
+   Na referência, na bio, no recado e nos serviços, "@usuario" de um Instagram cadastrado na lista fica destacado; ao tocar,
    abre um balão com o cartão dessa pessoa. "@" que não é de ninguém da lista fica como texto normal.
    v27: quando mais de um cadastro (ex.: músico e banda) compartilha o mesmo @, o balão mostra abas para alternar. */
 let mapaInstagram = new Map();   // usuário do Instagram (minúsculo) -> lista de contatos
@@ -2840,6 +2841,7 @@ function usuarioInstagram(v){
   const s = String(v || "").trim().replace(/^https?:\/\//i, "").replace(/^(www\.)?instagram\.com\//i, "").replace(/^@/, "").split(/[\/?#\s]/)[0];
   return /^[A-Za-z0-9._]{1,30}$/.test(s) ? s.replace(/\.+$/, "").toLowerCase() : "";
 }
+const RE_MENCAO = /(^|[^A-Za-z0-9._@])@([A-Za-z0-9._]{1,30})/g;   // "email@site.com" não conta: antes do @ não pode ter letra
 function montarMapaInstagram(){
   mapaInstagram = new Map();
   CONTATOS.forEach(c => {
@@ -2848,8 +2850,20 @@ function montarMapaInstagram(){
     const arr = mapaInstagram.get(u);
     if(arr) arr.push(c); else mapaInstagram.set(u, [c]);
   });
+  // v27.5: quem cita @usuario na referência também aparece ao buscar pelo nome do contato citado (ex.: "Banda Tequila")
+  CONTATOS.forEach(c => {
+    if(!c.referencia || !c.referencia.includes("@")) return;
+    const extras = [];
+    let m;
+    RE_MENCAO.lastIndex = 0;
+    while((m = RE_MENCAO.exec(c.referencia))){
+      const u = m[2].replace(/\.+$/, "").toLowerCase();
+      const cands = u && mapaInstagram.get(u);
+      if(cands) cands.forEach(x => { if(x !== c && x.nome) extras.push(x.nome); });
+    }
+    if(extras.length) c._buscaNorm = (c._buscaNorm || "") + " " + norm(extras.join(" "));
+  });
 }
-const RE_MENCAO = /(^|[^A-Za-z0-9._@])@([A-Za-z0-9._]{1,30})/g;   // "email@site.com" não conta: antes do @ não pode ter letra
 const ROTULO_CAT_CURTO = {musico: "Músico", artista: "Artista", empresa: "Empresa"};
 function preencherComMencoes(el, texto, origem = null){
   const s = String(texto || "");
@@ -3463,7 +3477,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v27.4.html
+ Arquivo: Lista_Contatos_Musicos_v27.5.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -4195,6 +4209,14 @@ v27.4 — 2026-12-01
       * Remove todos os contatos que tenham selo IFC (integrante fixo de
         conjunto) ou selo ABC (membro de artista/banda/cantor ou artista
         com free-lance), exibindo somente os músicos livres.
+
+v27.5 — 2026-12-01
+  - @menções no campo de referência (ao lado do nome):
+      * Referências com "@usuario" (ex.: "[@bandatequila]") agora ficam
+        destacadas e clicáveis, abrindo o balão com o cartão do contato
+        citado (como já funcionava na bio, no recado e nos serviços).
+      * A busca também passa a encontrar o músico ao pesquisar pelo nome
+        do artista/banda citado com @ na referência (ex.: "Banda Tequila").
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
