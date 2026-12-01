@@ -758,10 +758,6 @@
   </div>
 
   <footer>
-    <header class="rodape-titulo">
-      <h1>🪗 Contatos dos Músicos</h1>
-      <p class="sub">Chame pelo WhatsApp ou toque no botão vermelho para ver o telefone.</p>
-    </header>
     <div class="cadastre">
       <strong>Está ligado à música e ainda não está na lista?</strong>
       <span>Músicos, artistas, bandas, cantores e empresas podem se cadastrar. O cadastro é conferido antes de entrar.</span>
@@ -774,7 +770,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v27.3
+    Lista de Contatos de Músicos · v27.4
   </footer>
 </div>
 
@@ -1392,7 +1388,7 @@ function iniciais(nome){
    Para pôr foto, coloque no contato "foto": "nome-do-arquivo.jpg" (o arquivo fica na pasta PASTA_FOTOS
    do repositório). Sem foto, ou se o arquivo não for encontrado, aparece o círculo com as iniciais. */
 const PASTA_FOTOS = "fotos/";   // pasta das fotos no repositório, com a barra no fim
-const LOGO_MARCA_DAGUA = false;  // v24: true = a logo grande e clarinha no meio do cartão (marca d'água); false = pequena, embaixo da foto (v21)
+const LOGO_MARCA_DAGUA = true;  // v24: true = a logo grande e clarinha no meio do cartão (marca d'água); false = pequena, embaixo da foto (v21)
 const PASTA_LOGOS = "logos/";   // v23.1: pasta das logos ("logo": "nome-do-arquivo.webp"), com a barra no fim; as de antes podem estar ainda em PASTA_FOTOS
 const COR_POR_NOME = true;      // true = cada pessoa tem uma cor própria nas iniciais; false = todas laranja
 
@@ -1828,7 +1824,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v27.3";
+const VERSAO_LISTA = "v27.4";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -2239,7 +2235,7 @@ const filtroInstr = new Set();
 let nomesInstr = new Map();
 let infoFiltros = new Map();   // chave -> {nome, qtd} dos botões de filtro da aba (as sugestões da busca usam)
 let categoriaAtiva = "musico";
-let soDisponiveis = false;     // v27: esconde quem marcou que não aceita free-lances (selo vermelho)
+let soNaoFixos = false;        // v27.4: mostra só músicos livres (remove quem tem selo IFC ou ABC)
 const AREAS_MUSICO = ["instrumentos", "servicos"];
 const areasMusicoAtivas = new Set(AREAS_MUSICO);
 const ehServicoLista = nome => AJ.ehFuncao(nome);   // instrumento ou função: vem do catálogo (Lista_Contatos_Musicos_atuacoes.json; sem ele, a tabela do AJ)
@@ -2248,8 +2244,8 @@ const tagsDaArea = (c, area) => (c.instrumentos || []).filter(i => ehServicoList
 const ofereceFreelance = c => c.categoria === "artista" && (c.instrumentos || []).length > 0 && ["sim", "raramente"].includes(c.abcDisponibilidade);
 const naAba = (c, categoria) => c.categoria === categoria || (categoria === "musico" && ofereceFreelance(c));
 const contatosDaArea = () => CONTATOS.filter(c => naAba(c, categoriaAtiva));
-const estaDisponivel = c => !(c.selos.includes("IFC") && c.ifcDisponibilidade === "nao") && !(c.categoria === "musico" && c.selos.includes("ABC") && c.abcDisponibilidade === "nao");
-const passaDisponivel = c => !soDisponiveis || categoriaAtiva !== "musico" || estaDisponivel(c);
+const ehNaoFixo = c => !c.selos.includes("IFC") && !c.selos.includes("ABC") && c.categoria !== "artista";
+const passaNaoFixo = c => !soNaoFixos || categoriaAtiva !== "musico" || ehNaoFixo(c);
 const passaInstr = c => !filtroInstr.size || (categoriaAtiva === "artista"
   ? filtroInstr.has(chaveInstr(c.tipoArtista))
   : (c.instrumentos || []).some(i => filtroInstr.has(chaveInstr(i))));
@@ -2294,7 +2290,7 @@ function atualizarChips(){
     b.setAttribute("aria-pressed", String(areasMusicoAtivas.has(b.dataset.area)));
   });
   const btnLivre = $("areas-rail").querySelector(".chip-livre");
-  if(btnLivre) btnLivre.setAttribute("aria-pressed", String(soDisponiveis));
+  if(btnLivre) btnLivre.setAttribute("aria-pressed", String(soNaoFixos));
 }
 
 function atualizarFades(rail = $("filtros-rail"), caixa = $("filtros")){   // sombra nas pontas da fileira quando ela rola para o lado (celular)
@@ -2324,7 +2320,7 @@ function limparInstr(){ filtroInstr.clear(); aoMudarFiltro(); }
 function limparTudo(){
   sairContatoCompartilhado();
   soFavoritos = false;
-  soDisponiveis = false;
+  soNaoFixos = false;
   $("busca").value = "";
   filtroInstr.clear();
   AREAS_MUSICO.forEach(area => areasMusicoAtivas.add(area));
@@ -2417,15 +2413,15 @@ function montarFiltros(){
     });
     areaRail.appendChild(b);
   });
-  // v27: filtro rápido "Só disponíveis" na aba de músicos (esconde quem marcou selo vermelho: não aceita free-lances)
-  const qtdDisp = contatos.filter(estaDisponivel).length;
-  const bLivre = criarChip("🟢 Só disponíveis", qtdDisp, 138, "", 1);
+  // v27.4: filtro rápido "Não Fixos" na aba de músicos (remove quem tem selo IFC ou ABC, deixando só os livres)
+  const qtdLivres = contatos.filter(ehNaoFixo).length;
+  const bLivre = criarChip("🟢 Não Fixos", qtdLivres, 138, "", 1);
   bLivre.classList.add("chip-livre");
-  bLivre.title = "Esconde quem marcou que não aceita free-lances (selo vermelho)";
+  bLivre.title = "Mostra apenas músicos livres (remove quem tem selo IFC ou ABC)";
   bLivre.addEventListener("click", () => {
     sairContatoCompartilhado();
     if(soFavoritos){ soFavoritos = false; atualizarUiFavs(); }
-    soDisponiveis = !soDisponiveis;
+    soNaoFixos = !soNaoFixos;
     atualizarChips(); render(); voltarAoInicio();
   });
   areaRail.appendChild(bLivre);
@@ -3078,7 +3074,7 @@ function render(){
     contatosVisiveis = ordem.filter(c => {
       if(!passaVista(c) || !naAba(c, categoriaAtiva)) return false;   // v23: travada (?so=acordeonistas): só eles
       if(categoriaAtiva === "musico" && !areasSelecionadas.some(area => tagsDaArea(c, area).length)) return false;
-      if(!passaDisponivel(c)) return false;
+      if(!passaNaoFixo(c)) return false;
       if((categoriaAtiva === "musico" || categoriaAtiva === "artista") && !passaInstr(c)) return false;
       if(!passaLocal(c)) return false;
       return bateBusca(c, buscaObj);
@@ -3111,10 +3107,10 @@ function render(){
   }
   const areasFiltradas = categoriaAtiva === "musico" && areasMusicoAtivas.size !== AREAS_MUSICO.length;
   const localFiltrado = !!(filtroRegiao || filtroCidade || filtroRaio);
-  $("limpar").hidden = !(filtroInstr.size || q || areasFiltradas || soDisponiveis || localFiltrado || soFavoritos);
+  $("limpar").hidden = !(filtroInstr.size || q || areasFiltradas || soNaoFixos || localFiltrado || soFavoritos);
   const marcados = [...filtroInstr].map(k => nomesInstr.get(k) || k).sort((a, b) => a.localeCompare(b, "pt-BR", {sensitivity: "base"}));
   const extras = [];
-  if(soDisponiveis && categoriaAtiva === "musico" && !soFavoritos) extras.push("disponíveis");
+  if(soNaoFixos && categoriaAtiva === "musico" && !soFavoritos) extras.push("não fixos");
   if(filtroCidade) extras.push(cidadeSemPais(filtroCidade));
   else if(filtroRegiao) extras.push(rotuloRegiao(filtroRegiao));
   if(Number(filtroRaio) > 0 && pontoRef()) extras.push("≤ " + filtroRaio + " km");
@@ -3125,7 +3121,7 @@ function render(){
 function agendarBuscaVazia(){
   clearTimeout(timerBuscaVazia);
   const bruto = $("busca").value.trim();
-  if(bruto.length < 3 || VISTA || soFavoritos || contatoCompartilhado || filtroInstr.size || soDisponiveis
+  if(bruto.length < 3 || VISTA || soFavoritos || contatoCompartilhado || filtroInstr.size || soNaoFixos
     || filtroRegiao || filtroCidade || filtroRaio || (categoriaAtiva === "musico" && areasMusicoAtivas.size !== AREAS_MUSICO.length)) return;
   timerBuscaVazia = setTimeout(() => {
     const atual = $("busca").value.trim();
@@ -3467,7 +3463,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v27.3.html
+ Arquivo: Lista_Contatos_Musicos_v27.4.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -4193,6 +4189,12 @@ v27.3 — 2026-11-29
         do topo e passaram para o rodapé, centralizados logo acima da
         seção de cadastros — a busca, as abas e os cartões já aparecem
         logo ao abrir a página.
+
+v27.4 — 2026-12-01
+  - Filtro "🟢 Não Fixos" na aba de músicos (no lugar de "🟢 Só disponíveis"):
+      * Remove todos os contatos que tenham selo IFC (integrante fixo de
+        conjunto) ou selo ABC (membro de artista/banda/cantor ou artista
+        com free-lance), exibindo somente os músicos livres.
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
