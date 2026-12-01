@@ -712,5 +712,14 @@
     "abcDisponibilidade": "nao",
     "instagram": "willianmulia",
     "whatsapp": ""
+  },
+  {
+    "nome": "Daniel Abreu",
+    "categoria": "musico",
+    "foto": "daniel-abreu.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": ["Fotógrafo", "Videomaker"],
+    "instagram": "daniel.morato.abreu",
+    "whatsapp": ""
   }
 ]

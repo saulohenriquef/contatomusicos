@@ -552,6 +552,18 @@
         "pirotécnico",
         "pirotecnico"
       ]
+    },
+    {
+      "nome": "Fotógrafo",
+      "emoji": "🧰",
+      "matiz": 347,
+      "tom": 0
+    },
+    {
+      "nome": "Videomaker",
+      "emoji": "🧰",
+      "matiz": 73,
+      "tom": 0
     }
   ],
   "tiposArtista": [
