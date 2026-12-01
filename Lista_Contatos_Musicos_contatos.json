@@ -102,10 +102,13 @@
   },
   {
     "nome": "Fulano (teste)",
+    "categoria": "musico",
     "foto": "fulano.jpg",
     "cidades": ["Ribeirão Preto/SP"],
-    "instrumentos": "",
+    "instrumentos": ["Bandolim"],
     "selos": ["IFC"],
+    "ifcDisponibilidade": "sim",
+    "oculto": true,
     "instagram": "",
     "whatsapp": ""
   },
