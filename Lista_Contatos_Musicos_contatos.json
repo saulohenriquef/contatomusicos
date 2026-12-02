@@ -722,5 +722,27 @@
     "instrumentos": ["Fotógrafo", "Videomaker"],
     "instagram": "daniel.morato.abreu",
     "whatsapp": ""
+  },
+  {
+    "nome": "Emerson Gasp",
+    "categoria": "artista",
+    "foto": "emerson-gasp.jpg",
+    "cidades": ["Ribeirão Preto/SP"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "emersongasp",
+    "whatsapp": ""
+  },
+  {
+    "nome": "Banda Saudade da Zona",
+    "categoria": "artista",
+    "foto": "banda-saudade-da-zona.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "saudadedazona",
+    "whatsapp": ""
   }
 ]
