@@ -744,5 +744,20 @@
     "abcDisponibilidade": "nao",
     "instagram": "saudadedazona",
     "whatsapp": ""
+  },
+  {
+    "nome": "Banda Biss (Varginha Mg)",
+    "referencia": "Banda Biss",
+    "categoria": "artista",
+    "tipoArtista": "Banda",
+    "cidades": [],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "",
+    "email": "Banda.biss@hotmail.com",
+    "whatsapp": "35999510308",
+    "tipoWhatsapp": "Pessoal",
+    "contatoWhatsapp": "Danivaldo"
   }
 ]
