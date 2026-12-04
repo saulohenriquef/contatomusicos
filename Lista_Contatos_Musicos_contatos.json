@@ -172,10 +172,12 @@
   },
   {
     "nome": "Lim",
+    "categoria": "musico",
     "foto": "lim.jpg",
     "cidades": ["Passos/MG"],
-    "instrumentos": ["Baixo", "Bateria", "Teclado", "Violão", "Vocal", "Guitarra", "Backing vocal"],
+    "instrumentos": ["Baixo", "Bateria", "Teclado", "VS Player", "Vocal", "Violão", "Guitarra", "Backing vocal"],
     "selos": ["IFC"],
+    "ifcDisponibilidade": "sim",
     "instagram": "negrolim.oficial",
     "whatsapp": "35988694753",
     "observacoes": "Faço free lances normalmente."
