@@ -1,9 +1,10 @@
 [
   {
     "nome": "Saulo Henrique Fernandes",
+    "categoria": "musico",
     "foto": "saulo-henrique-fernandes.jpg",
     "cidades": ["Passos/MG"],
-    "instrumentos": ["Acordeon", "Teclado"],
+    "instrumentos": ["Acordeon", "Teclado", "VS Player"],
     "instagram": "saulohenriquef",
     "youtube": "https://www.youtube.com/@saulohenriquef",
     "whatsapp": "35988089192"
@@ -258,10 +259,12 @@
   },
   {
     "nome": "Jonielson Thiago",
+    "categoria": "musico",
     "foto": "jonielson-thiago.jpg",
     "cidades": ["Passos/MG"],
-    "instrumentos": ["Teclado"],
+    "instrumentos": ["Teclado", "VS Player"],
     "selos": ["IFC"],
+    "ifcDisponibilidade": "sim",
     "instagram": "jonielson.thiago",
     "whatsapp": "35999445102"
   },

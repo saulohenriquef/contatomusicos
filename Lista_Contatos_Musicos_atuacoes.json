@@ -404,6 +404,16 @@
         "harmonica",
         "gaita boca"
       ]
+    },
+    {
+      "nome": "VS Player",
+      "nomeCompleto": "Serviços de VS",
+      "emoji": "💻",
+      "matiz": 99,
+      "tom": 0,
+      "apelidos": [
+        "VS"
+      ]
     }
   ],
   "funcoes": [
