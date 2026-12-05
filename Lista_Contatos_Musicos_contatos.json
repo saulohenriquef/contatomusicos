@@ -764,5 +764,16 @@
     "whatsapp": "35999510308",
     "tipoWhatsapp": "Pessoal",
     "contatoWhatsapp": "Danivaldo"
+  },
+  {
+    "nome": "Beto Henrique",
+    "categoria": "musico",
+    "foto": "beto-henrique-beto.jpg",
+    "cidades": ["Alfenas/MG"],
+    "instrumentos": ["Teclado", "Piano", "Diretor musical"],
+    "instagram": "beto_hnrq",
+    "email": "palbertohenrique2@gmail.com",
+    "whatsapp": "35998803896",
+    "tipoWhatsapp": "Pessoal"
   }
 ]
