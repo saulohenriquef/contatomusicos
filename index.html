@@ -864,7 +864,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v28
+    Lista de Contatos de Músicos · v28.1
   </footer>
 </div>
 
@@ -1043,7 +1043,7 @@ const AJ = (() => {
   function montarMapa(){
     MAPA.clear();
     CATALOGO.forEach(l => {
-      const reg = {n: l[0], e: l[1], h: l[2], t: l[3], b: l[4], g: grupoDe(l), c: completoDe(l)};
+      const reg = {n: l[0], e: l[1], h: l[2], t: l[3], b: l[4], g: grupoDe(l), c: completoDe(l), el: !!l[8]};
       [l[0], ...(Array.isArray(l[5]) ? l[5] : []), reg.c].forEach(a => { const k = chave(a); if(k && !MAPA.has(k)) MAPA.set(k, reg); });
     });
   }
@@ -1071,9 +1071,9 @@ const AJ = (() => {
   // emoji, matiz (cor) e tom do instrumento; nome fora da tabela: 🎵 e uma cor calculada do nome
   function infoInstrumento(nome){
     const reg = achar(chave(nome));
-    if(reg) return {nome: reg.n, emoji: reg.e, matiz: reg.h, tom: reg.t, conhecido: true, completo: reg.c && reg.c !== reg.n ? reg.c : ""};
+    if(reg) return {nome: reg.n, emoji: reg.e, matiz: reg.h, tom: reg.t, conhecido: true, completo: reg.c && reg.c !== reg.n ? reg.c : "", emojiNaLista: !!reg.el};
     const h = hashNome(nome);
-    return {nome: instrumento(nome), emoji: "🎵", matiz: h % 360, tom: Math.floor(h / 360) % 2, conhecido: false, completo: ""};
+    return {nome: instrumento(nome), emoji: "🎵", matiz: h % 360, tom: Math.floor(h / 360) % 2, conhecido: false, completo: "", emojiNaLista: false};
   }
   // os balões que o cadastro oferece, em ordem alfabética ("i" = só instrumentos, "f" = só funções, sem nada = todos)
   const oferecidos = grupo => CATALOGO.filter(x => x[4] && (!grupo || grupoDe(x) === grupo)).map(x => x[0]).sort((a, b) => a.localeCompare(b, PT, {sensitivity: "base"}));
@@ -1087,8 +1087,8 @@ const AJ = (() => {
   const tipoConhecido = nome => !!chave(nome) && TIPOS.some(x => chave(x.nome) === chave(nome));
   function infoTipo(nome){
     const x = TIPOS.find(t => chave(t.nome) === chave(nome));
-    if(x) return {nome: x.nome, emoji: x.emoji, matiz: x.matiz, tom: 0, conhecido: true};
-    return {nome: limpo(nome), emoji: "✨", matiz: hashNome(nome) % 360, tom: 0, conhecido: false};
+    if(x) return {nome: x.nome, emoji: x.emoji, matiz: x.matiz, tom: 0, conhecido: true, emojiNaLista: !!x.emojiNaLista};
+    return {nome: limpo(nome), emoji: "✨", matiz: hashNome(nome) % 360, tom: 0, conhecido: false, emojiNaLista: false};
   }
 
   /* ---------- catálogo do site: Lista_Contatos_Musicos_atuacoes.json ----------
@@ -1097,7 +1097,7 @@ const AJ = (() => {
   const ARQ_ATUACOES = "Lista_Contatos_Musicos_atuacoes.json";
   const AJUDA_ATUACOES = "Instrumentos, funções e tipos de artista (ABC) usados pela página de cadastro, pelo painel e pela lista. " +
     "Para incluir um, copie um item da lista certa e troque o nome. emoji = desenho do balão; matiz = cor (0 a 360); " +
-    "tom = 0 vivo, 1 pastel, 2 suave; cadastro: false = não aparece como balão na página de cadastro; apelidos = outros jeitos de escrever que viram este nome; " +
+    "tom = 0 vivo, 1 pastel, 2 suave; cadastro: false = não aparece como balão na página de cadastro; emojiNaLista: true = exibe o emoji também na etiqueta do cartão na lista; apelidos = outros jeitos de escrever que viram este nome; " +
     "nomeCompleto = nome por extenso de uma abreviação (ex.: T. Som = Técnico de Som), que aparece ao passar o mouse ou tocar.";
   const txtJ = (v, max) => typeof v === "string" ? limpo(v).slice(0, max) : "";
   const matizJ = (v, nome) => Number.isFinite(v) ? ((Math.round(v) % 360) + 360) % 360 : hashNome(nome) % 360;
@@ -1106,7 +1106,7 @@ const AJ = (() => {
     const n = txtJ(x.nome, 40);
     if(!n) return null;
     const ap = Array.isArray(x.apelidos) ? x.apelidos.map(a => txtJ(a, 40)).filter(Boolean).slice(0, 40) : [];
-    return [n, txtJ(x.emoji, 8) || (g === "f" ? "🧰" : "🎵"), matizJ(x.matiz, n), [0, 1, 2].includes(x.tom) ? x.tom : 0, x.cadastro === false ? 0 : 1, ap, g, txtJ(x.nomeCompleto, 60)];
+    return [n, txtJ(x.emoji, 8) || (g === "f" ? "🧰" : "🎵"), matizJ(x.matiz, n), [0, 1, 2].includes(x.tom) ? x.tom : 0, x.cadastro === false ? 0 : 1, ap, g, txtJ(x.nomeCompleto, 60), x.emojiNaLista === true ? 1 : 0];
   }
   function usarCatalogo(j){
     if(!j || typeof j !== "object" || j.formato !== "atuacoes-musica") return false;
@@ -1117,7 +1117,7 @@ const AJ = (() => {
     CATALOGO.splice(0, CATALOGO.length, ...linhas);
     montarMapa();
     const tipos = (Array.isArray(j.tiposArtista) ? j.tiposArtista : []).slice(0, 100)
-      .map(x => x && txtJ(x.nome, 50) ? {nome: txtJ(x.nome, 50), emoji: txtJ(x.emoji, 8) || "✨", matiz: matizJ(x.matiz, x.nome)} : null).filter(Boolean);
+      .map(x => x && txtJ(x.nome, 50) ? {nome: txtJ(x.nome, 50), emoji: txtJ(x.emoji, 8) || "✨", matiz: matizJ(x.matiz, x.nome), emojiNaLista: x.emojiNaLista === true} : null).filter(Boolean);
     if(tipos.length) TIPOS.splice(0, TIPOS.length, ...tipos);
     return true;
   }
@@ -1149,13 +1149,14 @@ const AJ = (() => {
       if(cpl && cpl !== l[0]) o.nomeCompleto = cpl;
       Object.assign(o, {emoji: l[1], matiz: l[2], tom: l[3]});
       if(!l[4]) o.cadastro = false;
+      if(l[8]) o.emojiNaLista = true;
       if(Array.isArray(l[5]) && l[5].length) o.apelidos = l[5].slice();
       return o;
     };
     return {formato: "atuacoes-musica", versao: 1, ajuda: AJUDA_ATUACOES,
       instrumentos: CATALOGO.filter(l => grupoDe(l) === "i").map(item),
       funcoes: CATALOGO.filter(l => grupoDe(l) === "f").map(item),
-      tiposArtista: TIPOS.map(x => ({nome: x.nome, emoji: x.emoji, matiz: x.matiz}))};
+      tiposArtista: TIPOS.map(x => { const o = {nome: x.nome, emoji: x.emoji, matiz: x.matiz}; if(x.emojiNaLista) o.emojiNaLista = true; return o; })};
   }
 
   /* ---------- hashtags: #rock #sertanejo #pontualidade ---------- */
@@ -1935,7 +1936,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v28";
+const VERSAO_LISTA = "v28.1";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -2919,7 +2920,7 @@ function criarCartao(c, estado = abertos, noBalao = false){
     const t = document.createElement(completo ? "button" : "span");
     t.className = "tag" + (info.tom ? " tom" + info.tom : "") + (completo ? " tag-abrev" : "");
     t.style.setProperty("--h", info.matiz);
-    t.textContent = inst;
+    t.textContent = (info.emojiNaLista && info.emoji) ? (info.emoji + " " + inst) : inst;
     if(completo){
       t.type = "button"; t.title = completo;
       t.setAttribute("aria-label", inst + ": " + completo);
@@ -3853,7 +3854,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v28.html
+ Arquivo: Lista_Contatos_Musicos_v28.1.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -4646,6 +4647,15 @@ v28 — 2026-12-07
         apagar os próprios favoritos — e com botões para "🔗 Copiar link",
         "📋 Copiar equipe (WhatsApp)", "⭐ Salvar nos meus favoritos" ou
         "Ver a lista inteira".
+
+v28.1 — 2026-12-07
+  - Emoji opcional por instrumento/função/tipo nos cartões da lista:
+      * Lê o novo campo opcional "emojiNaLista": true do catálogo
+        (Lista_Contatos_Musicos_atuacoes.json), desligado por padrão
+        para todos os itens.
+      * Quando ativado no Painel (v31.8) para um item específico (ex.:
+        VS Player), o emoji passa a aparecer também na etiqueta do cartão
+        do contato na lista pública.
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
