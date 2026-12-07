@@ -585,6 +585,33 @@
   .btn-util:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
   .balao-contato li.card .card-util{margin-top:0; margin-right:16px}
   @media (prefers-reduced-motion: reduce){ .btn-util{transition:none} .btn-util:active{transform:none} }
+  /* ---------- v27.6: perfil destacado na lista inteira (marca-texto, ?d=...) ---------- */
+  .card.destacado{
+    background:linear-gradient(180deg, #fff59d 0%, #fffbe0 100%);
+    border:2px solid #eab308;
+    box-shadow:0 4px 18px rgba(234,179,8,.28);
+    animation:destaqueEntrar .55s ease-out;
+  }
+  @media (prefers-color-scheme: dark){
+    .card.destacado{
+      background:linear-gradient(180deg, rgba(250,204,21,.22) 0%, rgba(250,204,21,.10) 100%);
+      border:2px solid #facc15;
+      box-shadow:0 4px 20px rgba(250,204,21,.18);
+    }
+  }
+  .destaque-tag{
+    display:inline-flex; align-items:center; gap:5px; margin-bottom:5px; padding:2px 9px;
+    border-radius:999px; font-size:.74rem; font-weight:700; letter-spacing:.01em;
+    background:#fde047; color:#422006; border:1px solid #eab308;
+  }
+  @media (prefers-color-scheme: dark){
+    .destaque-tag{background:#facc15; color:#1c1402; border-color:#fde047}
+  }
+  @keyframes destaqueEntrar{
+    0%{transform:scale(1.015); box-shadow:0 0 0 6px rgba(250,204,21,.45)}
+    100%{transform:scale(1); box-shadow:0 4px 18px rgba(234,179,8,.28)}
+  }
+  @media (prefers-reduced-motion: reduce){ .card.destacado{animation:none} }
 </style>
 </head>
 <body>
@@ -770,7 +797,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v27.5
+    Lista de Contatos de Músicos · v27.6
   </footer>
 </div>
 
@@ -1824,7 +1851,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v27.5";
+const VERSAO_LISTA = "v27.6";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -1941,9 +1968,10 @@ function baixarVCard(c){
   registrarClique(c, "vcard");
 }
 
-/* ---------- v27: link direto (?c=...) e compartilhar ---------- */
+/* ---------- v27 / v27.6: link direto (?d=... com marca-texto na lista; ?c=... compatível) e compartilhar ---------- */
 let mapaSlug = new Map();
 let contatoCompartilhado = null;
+let contatoDestacado = null;
 const slugSimples = s => norm(String(s || "")).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 44);
 function montarMapaCompartilhar(){
   mapaSlug = new Map();
@@ -1972,7 +2000,7 @@ function acharContatoPorSlug(param){
 }
 function urlDoContato(c){
   const u = new URL(location.href);
-  u.search = "?c=" + encodeURIComponent(c._slug || slugSimples(c.nome));
+  u.search = "?d=" + encodeURIComponent(c._slug || slugSimples(c.nome));
   u.hash = "";
   return u.href;
 }
@@ -2007,6 +2035,17 @@ function sairContatoCompartilhado(atualizarUrl = true){
     try{
       const u = new URL(location.href);
       u.searchParams.delete("c");
+      history.replaceState(null, "", u.pathname + (u.search || "") + (u.hash || ""));
+    }catch(e){}
+  }
+}
+function sairContatoDestacado(atualizarUrl = true){
+  if(!contatoDestacado) return;
+  contatoDestacado = null;
+  if(atualizarUrl){
+    try{
+      const u = new URL(location.href);
+      u.searchParams.delete("d");
       history.replaceState(null, "", u.pathname + (u.search || "") + (u.hash || ""));
     }catch(e){}
   }
@@ -2319,6 +2358,7 @@ function alternarInstr(k){ filtroInstr.has(k) ? filtroInstr.delete(k) : filtroIn
 function limparInstr(){ filtroInstr.clear(); aoMudarFiltro(); }
 function limparTudo(){
   sairContatoCompartilhado();
+  sairContatoDestacado();
   soFavoritos = false;
   soNaoFixos = false;
   $("busca").value = "";
@@ -2596,7 +2636,8 @@ function montarPerfil(c, alvo){
 function criarCartao(c, estado = abertos, noBalao = false){
   const mostraTipo = (noBalao || soFavoritos || !!contatoCompartilhado) ? c.categoria === "artista" : categoriaAtiva === "artista";   // tipo de artista vira etiqueta
   const li = document.createElement("li");
-  li.className = "card";
+  const destacado = !noBalao && !!contatoDestacado && c === contatoDestacado;
+  li.className = "card" + (destacado ? " destacado" : "");
   const idCard = ++proximoId;
 
   const av = criarAvatar(c);
@@ -2605,6 +2646,12 @@ function criarCartao(c, estado = abertos, noBalao = false){
   colunaFoto.append(av);
 
   const corpo = document.createElement("div");
+  if(destacado){
+    const tagDest = document.createElement("div");
+    tagDest.className = "destaque-tag";
+    tagDest.textContent = "✨ Perfil destacado";
+    corpo.appendChild(tagDest);
+  }
 
   const nome = document.createElement("div");
   nome.className = "name";
@@ -3096,6 +3143,13 @@ function render(){
   }
   atualizarUiFavs();
 
+  if(contatoDestacado){
+    const idxDest = contatosVisiveis.indexOf(contatoDestacado);
+    if(idxDest > 0){
+      contatosVisiveis.splice(idxDest, 1);
+      contatosVisiveis.unshift(contatoDestacado);
+    }
+  }
   visiveisAtual = contatosVisiveis.map(c => ({c, area: ""}));
   renderizarProximoLote();
 
@@ -3445,8 +3499,18 @@ async function iniciar(){
     if(PREVIA){ iniciarPrevia(); return; }   // v18: a prévia não monta a lista; espera o contato da página
     carregarFavs();
     popularFiltroLocal();
-    const paramC = (() => { try{ return new URLSearchParams(location.search).get("c") || ""; }catch(e){ return ""; } })();
-    if(paramC && !VISTA){
+    const paramsUrl = (() => { try{ return new URLSearchParams(location.search); }catch(e){ return new URLSearchParams(); } })();
+    const paramD = paramsUrl.get("d") || "";
+    const paramC = paramsUrl.get("c") || "";
+    if(paramD && !VISTA){
+      const achado = acharContatoPorSlug(paramD);
+      if(achado){
+        contatoDestacado = achado;
+        categoriaAtiva = achado.categoria;
+      }else{
+        status("Perfil destacado não encontrado. Mostrando a lista inteira.");
+      }
+    }else if(paramC && !VISTA){
       const achado = acharContatoPorSlug(paramC);
       if(achado){
         contatoCompartilhado = achado;
@@ -3477,7 +3541,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v27.5.html
+ Arquivo: Lista_Contatos_Musicos_v27.6.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -4217,6 +4281,14 @@ v27.5 — 2026-12-01
         citado (como já funcionava na bio, no recado e nos serviços).
       * A busca também passa a encontrar o músico ao pesquisar pelo nome
         do artista/banda citado com @ na referência (ex.: "Banda Tequila").
+
+v27.6 — 2026-12-07
+  - Link da lista com perfil destacado em marca-texto (?d=<slug>):
+      * Ao abrir a lista com ?d=<slug> (e também no botão Compartilhar
+        dos cartões), a lista inteira abre normalmente na aba do contato,
+        com o perfil da pessoa fixado no topo e destacado em amarelo
+        (efeito marca-texto + etiqueta "✨ Perfil destacado").
+      * Links antigos com ?c=<slug> continuam funcionando normalmente.
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
