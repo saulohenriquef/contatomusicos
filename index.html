@@ -646,6 +646,22 @@
     color:var(--text); font:inherit; font-size:.82rem; font-weight:650; cursor:pointer;
   }
   .btn-share-acao.principal{background:var(--accent); border-color:var(--accent); color:#fff}
+  /* ---------- v27.9: botão "Editar meu cadastro" no próprio cartão (?dc=... / ?destacadocadastrado=...) ---------- */
+  .destaque-editar{
+    grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+    padding-top:10px; margin-top:2px; border-top:1px dashed rgba(180,120,0,.38); font-size:.82rem; color:#5c3d04;
+  }
+  .btn-editar-destaque{
+    display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:999px;
+    background:#b4531a; color:#fff; text-decoration:none; font-size:.82rem; font-weight:700;
+    border:1px solid #92400e; white-space:nowrap;
+  }
+  .btn-editar-destaque:hover{filter:brightness(1.06)}
+  .btn-editar-destaque:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  @media (prefers-color-scheme: dark){
+    .destaque-editar{border-top-color:rgba(250,204,21,.34); color:#f6e29c}
+    .btn-editar-destaque{background:#facc15; color:#1c1402; border-color:#fde047}
+  }
 </style>
 </head>
 <body>
@@ -831,7 +847,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v27.8
+    Lista de Contatos de Músicos · v27.9
   </footer>
 </div>
 
@@ -1902,7 +1918,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v27.8";
+const VERSAO_LISTA = "v27.9";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -2019,10 +2035,11 @@ function baixarVCard(c){
   registrarClique(c, "vcard");
 }
 
-/* ---------- v27 / v27.6: link direto (?d=... com marca-texto na lista; ?c=... compatível) e compartilhar ---------- */
+/* ---------- v27 / v27.6 / v27.9: links diretos (?c= perfil, ?d= destacado, ?dc= destacadocadastrado com editar) ---------- */
 let mapaSlug = new Map();
 let contatoCompartilhado = null;
 let contatoDestacado = null;
+let destaqueComEditar = false;   // true somente quando aberto via ?dc=... (ou ?destacadocadastrado=...): mostra "✏️ Editar meu cadastro" no próprio cartão
 const slugSimples = s => norm(String(s || "")).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 44);
 function montarMapaCompartilhar(){
   mapaSlug = new Map();
@@ -2155,13 +2172,24 @@ function sairContatoCompartilhado(atualizarUrl = true){
 function sairContatoDestacado(atualizarUrl = true){
   if(!contatoDestacado) return;
   contatoDestacado = null;
+  destaqueComEditar = false;
   if(atualizarUrl){
     try{
       const u = new URL(location.href);
       u.searchParams.delete("d");
+      u.searchParams.delete("dc");
+      u.searchParams.delete("destacadocadastrado");
       history.replaceState(null, "", u.pathname + (u.search || "") + (u.hash || ""));
     }catch(e){}
   }
+}
+function urlEditarContato(c){
+  const w = String(c && c.whatsapp || "").trim();
+  const suf = String(c && c.sufixo || "").trim().toLowerCase();
+  if(w) return "cadastro.html#buscar=" + encodeURIComponent(w + (/^[a-z]$/.test(suf) ? suf : ""));
+  const ig = usuarioInstagram(c && c.instagram);
+  if(ig) return "cadastro.html#buscar=" + encodeURIComponent("@" + ig);
+  return "cadastro.html#editar";
 }
 
 /* ---------- v27: favoritos / montar equipe (localStorage) ---------- */
@@ -2983,6 +3011,19 @@ function criarCartao(c, estado = abertos, noBalao = false){
 
   li.append(colunaFoto, corpo);
   if(perfil) li.append(perfil);
+  if(destacado && destaqueComEditar){
+    const barEd = document.createElement("div");
+    barEd.className = "destaque-editar";
+    const sp = document.createElement("span");
+    sp.textContent = "Quer atualizar ou corrigir algum dado do seu perfil?";
+    const aEd = document.createElement("a");
+    aEd.className = "btn-editar-destaque";
+    aEd.href = urlEditarContato(c);
+    aEd.rel = "noopener";
+    aEd.textContent = "✏️ Editar meu cadastro";
+    barEd.append(sp, aEd);
+    li.append(barEd);
+  }
   return li;
 }
 
@@ -3607,12 +3648,23 @@ async function iniciar(){
     carregarFavs();
     popularFiltroLocal();
     const paramsUrl = (() => { try{ return new URLSearchParams(location.search); }catch(e){ return new URLSearchParams(); } })();
+    const paramDC = paramsUrl.get("dc") || paramsUrl.get("destacadocadastrado") || "";
     const paramD = paramsUrl.get("d") || "";
     const paramC = paramsUrl.get("c") || "";
-    if(paramD && !VISTA){
+    if(paramDC && !VISTA){
+      const achado = acharContatoPorSlug(paramDC);
+      if(achado){
+        contatoDestacado = achado;
+        destaqueComEditar = true;
+        categoriaAtiva = achado.categoria;
+      }else{
+        status("Perfil destacado não encontrado. Mostrando a lista inteira.");
+      }
+    }else if(paramD && !VISTA){
       const achado = acharContatoPorSlug(paramD);
       if(achado){
         contatoDestacado = achado;
+        destaqueComEditar = false;
         categoriaAtiva = achado.categoria;
       }else{
         status("Perfil destacado não encontrado. Mostrando a lista inteira.");
@@ -3648,7 +3700,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v27.8.html
+ Arquivo: Lista_Contatos_Musicos_v27.9.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -4416,6 +4468,17 @@ v27.8 — 2026-12-07
     o selo dourado "✨ Perfil destacado" dentro de um cartão-checkbox
     que acende em marca-texto amarelo quando marcado (mantendo o padrão
     desmarcado para compartilhar somente o perfil ?c=...).
+
+v27.9 — 2026-12-07
+  - Novo link de boas-vindas "destacadocadastrado" (?dc=<slug> ou
+    ?destacadocadastrado=<slug>):
+      * Abre a lista inteira com o cartão da pessoa em marca-texto
+        amarelo no topo E exibe dentro do próprio cartão o botão
+        "✏️ Editar meu cadastro", que leva direto para
+        cadastro.html#buscar=... já carregando os dados dela para edição.
+      * O botão de editar só aparece para quem abre esse link exclusivo
+        das boas-vindas/atualizações (links ?c= e ?d= de compartilhar não
+        mostram esse botão).
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
