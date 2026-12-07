@@ -585,7 +585,7 @@
   .btn-util:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
   .balao-contato li.card .card-util{margin-top:0; margin-right:16px}
   @media (prefers-reduced-motion: reduce){ .btn-util{transition:none} .btn-util:active{transform:none} }
-  /* ---------- v27.6: perfil destacado na lista inteira (marca-texto, ?d=...) ---------- */
+  /* ---------- v27.6 / v27.7: perfil destacado na lista inteira (só marca-texto, ?d=...) e balão de compartilhar ---------- */
   .card.destacado{
     background:linear-gradient(180deg, #fff59d 0%, #fffbe0 100%);
     border:2px solid #eab308;
@@ -599,19 +599,29 @@
       box-shadow:0 4px 20px rgba(250,204,21,.18);
     }
   }
-  .destaque-tag{
-    display:inline-flex; align-items:center; gap:5px; margin-bottom:5px; padding:2px 9px;
-    border-radius:999px; font-size:.74rem; font-weight:700; letter-spacing:.01em;
-    background:#fde047; color:#422006; border:1px solid #eab308;
-  }
-  @media (prefers-color-scheme: dark){
-    .destaque-tag{background:#facc15; color:#1c1402; border-color:#fde047}
-  }
   @keyframes destaqueEntrar{
     0%{transform:scale(1.015); box-shadow:0 0 0 6px rgba(250,204,21,.45)}
     100%{transform:scale(1); box-shadow:0 4px 18px rgba(234,179,8,.28)}
   }
   @media (prefers-reduced-motion: reduce){ .card.destacado{animation:none} }
+  .balao-share{padding:11px 13px}
+  .balao-share-topo{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px}
+  .balao-share-topo strong{font-size:.9rem; overflow-wrap:anywhere}
+  .balao-share-fechar{
+    flex:none; width:26px; height:26px; border-radius:999px; border:1px solid var(--line);
+    background:transparent; color:var(--muted); font-size:1rem; line-height:1; cursor:pointer;
+  }
+  .share-opcao{display:flex; align-items:flex-start; gap:8px; font-size:.86rem; line-height:1.35; cursor:pointer; color:var(--text)}
+  .share-opcao input{margin-top:2px; flex:none; accent-color:var(--accent)}
+  .share-opcao small{display:block; color:var(--muted); font-size:.78rem; margin-top:2px}
+  .share-dica{margin:8px 0 0; font-size:.78rem; color:var(--muted); line-height:1.35}
+  .share-acoes{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+  .btn-share-acao{
+    flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    padding:7px 10px; border-radius:9px; border:1px solid var(--line); background:transparent;
+    color:var(--text); font:inherit; font-size:.82rem; font-weight:650; cursor:pointer;
+  }
+  .btn-share-acao.principal{background:var(--accent); border-color:var(--accent); color:#fff}
 </style>
 </head>
 <body>
@@ -797,7 +807,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v27.6
+    Lista de Contatos de Músicos · v27.7
   </footer>
 </div>
 
@@ -812,6 +822,23 @@
   <button type="button" id="balaoContatoFechar" class="balao-contato-fechar" aria-label="Fechar">×</button>
   <div id="balaoContatoAbas" class="balao-contato-abas" hidden></div>
   <div class="balao-contato-corpo"><ul id="balaoContatoCartao"></ul></div>
+  <span class="balao-seta"></span>
+</div>
+
+<div id="balaoCompartilhar" class="balao balao-share" role="dialog" aria-label="Compartilhar contato" hidden>
+  <div class="balao-share-topo">
+    <strong id="shareTitulo"></strong>
+    <button type="button" id="shareFechar" class="balao-share-fechar" aria-label="Fechar">×</button>
+  </div>
+  <label class="share-opcao">
+    <input type="checkbox" id="shareDestacado">
+    <span>Perfil destacado <small>Envia a lista inteira com este perfil em marca-texto</small></span>
+  </label>
+  <p id="shareDica" class="share-dica"></p>
+  <div class="share-acoes">
+    <button type="button" id="shareEnviar" class="btn-share-acao principal">🔗 Compartilhar</button>
+    <button type="button" id="shareCopiar" class="btn-share-acao">📋 Copiar link</button>
+  </div>
   <span class="balao-seta"></span>
 </div>
 
@@ -1851,7 +1878,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v27.6";
+const VERSAO_LISTA = "v27.7";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -1998,35 +2025,96 @@ function acharContatoPorSlug(param){
   const listaIg = mapaInstagram.get(k);
   return listaIg && listaIg.length ? listaIg[0] : null;
 }
-function urlDoContato(c){
+function urlDoContato(c, destacado = false){
   const u = new URL(location.href);
-  u.search = "?d=" + encodeURIComponent(c._slug || slugSimples(c.nome));
+  u.search = (destacado ? "?d=" : "?c=") + encodeURIComponent(c._slug || slugSimples(c.nome));
   u.hash = "";
   return u.href;
 }
-async function compartilharContato(c, btn){
+let shareAlvo = null;    // {c, btn} aberto no balão de compartilhar
+function fecharBalaoCompartilhar(){
+  const bal = $("balaoCompartilhar");
+  if(!bal || bal.hidden) return;
+  bal.hidden = true;
+  if(shareAlvo && shareAlvo.btn) shareAlvo.btn.setAttribute("aria-expanded", "false");
+  shareAlvo = null;
+}
+function atualizarDicaShare(){
+  if(!shareAlvo) return;
+  const dest = $("shareDestacado").checked;
+  $("shareDica").textContent = dest
+    ? "Abre a lista inteira com " + shareAlvo.c.nome + " em marca-texto no topo."
+    : "Abre somente o perfil de " + shareAlvo.c.nome + ".";
+}
+async function executarCompartilhar(c, btn, destacado, soCopiar){
+  fecharBalaoCompartilhar();
   registrarClique(c, "compartilhar");
-  const url = urlDoContato(c);
+  const url = urlDoContato(c, destacado);
   const titulo = c.nome + " · Contatos dos Músicos";
   const texto = [c.nome, (c.instrumentos || []).slice(0, 3).join(", "), (c.cidades || []).map(cidadeSemPais).join(" / ")].filter(Boolean).join(" — ");
-  try{
-    if(navigator.share){
-      await navigator.share({title: titulo, text: texto, url});
-      return;
+  if(!soCopiar){
+    try{
+      if(navigator.share){
+        await navigator.share({title: titulo, text: texto, url});
+        return;
+      }
+    }catch(e){
+      if(e && e.name === "AbortError") return;
     }
-  }catch(e){
-    if(e && e.name === "AbortError") return;
   }
   const ok = await copiarTexto(url);
   if(ok && btn){
     btn.classList.add("copiado");
     const ant = btn.title;
     btn.title = "Link copiado ✓";
-    status("🔗 Link de " + c.nome + " copiado.");
+    status(destacado ? "🔗 Link da lista com " + c.nome + " destacado copiado." : "🔗 Link de " + c.nome + " copiado.");
     clearTimeout(btn._t);
     btn._t = setTimeout(() => { btn.classList.remove("copiado"); btn.title = ant; }, 1800);
   }
 }
+function compartilharContato(c, btn){
+  if(shareAlvo && shareAlvo.btn === btn){ fecharBalaoCompartilhar(); return; }
+  fecharBalao();
+  fecharBalaoCompartilhar();
+  const bal = $("balaoCompartilhar");
+  shareAlvo = {c, btn};
+  $("shareTitulo").textContent = "Compartilhar " + c.nome;
+  $("shareDestacado").checked = false;   // padrão sempre desmarcado: compartilha só o perfil (?c=...), como antes
+  const temShare = !!navigator.share;
+  $("shareEnviar").hidden = !temShare;
+  $("shareCopiar").classList.toggle("principal", !temShare);
+  atualizarDicaShare();
+
+  const largura = Math.min(290, window.innerWidth - 16);
+  bal.style.width = largura + "px";
+  bal.style.visibility = "hidden";
+  bal.hidden = false;
+
+  const r = btn.getBoundingClientRect();
+  const alto = bal.offsetHeight;
+  const centro = r.left + r.width / 2;
+  const esq = Math.max(8, Math.min(centro - largura / 2, window.innerWidth - largura - 8));
+  const cabeAbaixo = r.bottom + alto + 14 <= window.innerHeight;
+  const cabeAcima = r.top - alto - 14 >= 0;
+  const abaixo = cabeAbaixo || !cabeAcima;
+
+  bal.classList.toggle("acima", !abaixo);
+  bal.style.left = (esq + window.scrollX) + "px";
+  bal.style.top = ((abaixo ? r.bottom + 10 : r.top - alto - 10) + window.scrollY) + "px";
+  bal.style.setProperty("--seta", Math.max(16, Math.min(centro - esq, largura - 16)) + "px");
+  bal.style.visibility = "visible";
+  btn.setAttribute("aria-expanded", "true");
+}
+$("shareDestacado").addEventListener("change", atualizarDicaShare);
+$("shareFechar").addEventListener("click", fecharBalaoCompartilhar);
+$("shareEnviar").addEventListener("click", () => { if(shareAlvo) executarCompartilhar(shareAlvo.c, shareAlvo.btn, $("shareDestacado").checked, false); });
+$("shareCopiar").addEventListener("click", () => { if(shareAlvo) executarCompartilhar(shareAlvo.c, shareAlvo.btn, $("shareDestacado").checked, true); });
+document.addEventListener("click", e => {
+  if(!e.target.closest("#balaoCompartilhar") && !e.target.closest(".btn-share")) fecharBalaoCompartilhar();
+});
+document.addEventListener("keydown", e => { if(e.key === "Escape") fecharBalaoCompartilhar(); });
+let larguraShare = window.innerWidth;
+window.addEventListener("resize", () => { if(window.innerWidth !== larguraShare){ larguraShare = window.innerWidth; fecharBalaoCompartilhar(); } });
 function sairContatoCompartilhado(atualizarUrl = true){
   if(!contatoCompartilhado) return;
   contatoCompartilhado = null;
@@ -2646,12 +2734,6 @@ function criarCartao(c, estado = abertos, noBalao = false){
   colunaFoto.append(av);
 
   const corpo = document.createElement("div");
-  if(destacado){
-    const tagDest = document.createElement("div");
-    tagDest.className = "destaque-tag";
-    tagDest.textContent = "✨ Perfil destacado";
-    corpo.appendChild(tagDest);
-  }
 
   const nome = document.createElement("div");
   nome.className = "name";
@@ -3541,7 +3623,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v27.6.html
+ Arquivo: Lista_Contatos_Musicos_v27.7.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -4289,6 +4371,20 @@ v27.6 — 2026-12-07
         com o perfil da pessoa fixado no topo e destacado em amarelo
         (efeito marca-texto + etiqueta "✨ Perfil destacado").
       * Links antigos com ?c=<slug> continuam funcionando normalmente.
+
+v27.7 — 2026-12-07
+  - Perfil destacado mais limpo (?d=<slug>):
+      * Removida a etiqueta "✨ Perfil destacado" do cartão — fica apenas
+        o destaque em marca-texto amarelo no topo da lista.
+  - Compartilhar contato restaurado ao padrão anterior (?c=<slug>) com
+    opção de Perfil destacado:
+      * Ao tocar no ícone de compartilhar, abre um pequeno balão com a
+        caixinha "Perfil destacado" (sempre desmarcada por padrão).
+      * Desmarcada (padrão): compartilha somente o perfil (?c=...), como
+        antes. Marcada: compartilha a lista inteira com o perfil em
+        marca-texto (?d=...).
+      * As boas-vindas e avisos do Painel (v31.6) continuam sempre usando
+        o link destacado (?d=...).
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
