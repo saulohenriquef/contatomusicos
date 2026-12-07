@@ -540,6 +540,12 @@
   }
   .banner-topo[hidden]{display:none}
   .banner-topo .banner-acoes{display:flex; flex-wrap:wrap; gap:6px}
+  .favs-titulo{
+    flex:1 1 210px; min-width:160px; max-width:340px; padding:6px 10px; border-radius:9px;
+    border:1px solid var(--line); background:var(--card); color:var(--text); font:inherit; font-size:.82rem;
+  }
+  .favs-titulo:focus{outline:none; border-color:var(--accent)}
+  .shuffle.destaque-btn{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:650}
   .btn-fav[aria-pressed="true"]{color:#d97706; border-color:#d97706; background:rgba(217,119,6,.1)}
   .btn-share.copiado{color:var(--wpp); border-color:var(--wpp)}
   .vcard-btn{
@@ -563,7 +569,7 @@
     .painel-local{order:3}
     .painel-local-linha{grid-template-columns:1fr}
   }
-  html.modo-previa #bannerCompartilhado, html.modo-previa #barraFavs, html.modo-previa #maisBox{display:none !important}
+  html.modo-previa #bannerCompartilhado, html.modo-previa #barraFavs, html.modo-previa #barraEquipe, html.modo-previa #maisBox{display:none !important}
   @media (prefers-color-scheme: dark){
     .btn-fav[aria-pressed="true"]{color:#fbbf24; border-color:#fbbf24; background:rgba(251,191,36,.12)}
   }
@@ -816,10 +822,21 @@
   </div>
   <div id="barraFavs" class="banner-topo" hidden>
     <span id="barraFavsTexto"></span>
+    <input id="tituloFavs" class="favs-titulo" type="text" maxlength="60" autocomplete="off" placeholder="Nome da lista (opcional, ex.: Show de sábado)" aria-label="Nome opcional da lista para compartilhar">
     <span class="banner-acoes">
+      <button id="compartilharFavs" class="shuffle destaque-btn" type="button">🔗 Compartilhar link</button>
       <button id="copiarFavs" class="shuffle" type="button">📋 Copiar equipe (WhatsApp)</button>
       <button id="limparFavs" class="shuffle" type="button">🗑️ Limpar</button>
       <button id="sairFavs" class="shuffle" type="button">Voltar à lista</button>
+    </span>
+  </div>
+  <div id="barraEquipe" class="banner-topo" hidden>
+    <span id="barraEquipeTexto"></span>
+    <span class="banner-acoes">
+      <button id="compartilharEquipe" class="shuffle destaque-btn" type="button">🔗 Copiar link</button>
+      <button id="copiarEquipe" class="shuffle" type="button">📋 Copiar equipe (WhatsApp)</button>
+      <button id="salvarEquipeFavs" class="shuffle" type="button">⭐ Salvar nos meus favoritos</button>
+      <button id="sairEquipe" class="shuffle" type="button">Ver a lista inteira</button>
     </span>
   </div>
   <p id="outrasAbas" class="outras-abas" hidden></p>
@@ -847,7 +864,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v27.9
+    Lista de Contatos de Músicos · v28
   </footer>
 </div>
 
@@ -1918,7 +1935,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v27.9";
+const VERSAO_LISTA = "v28";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -2192,11 +2209,12 @@ function urlEditarContato(c){
   return "cadastro.html#editar";
 }
 
-/* ---------- v27: favoritos / montar equipe (localStorage) ---------- */
+/* ---------- v27 / v28: favoritos / montar equipe (localStorage) + link compartilhável (?equipe=...) ---------- */
 const FAVS_CHAVE = "listaMusicosFavs";
 const favs = new Set();
 let soFavoritos = false;
 let confirmandoLimparFavs = false;
+let equipeCompartilhada = null;   // v28: {contatos, slugs, titulo} quando aberto por ?equipe=slug1,slug2,...
 function carregarFavs(){
   try{
     const arr = JSON.parse(localStorage.getItem(FAVS_CHAVE) || "[]");
@@ -2206,45 +2224,102 @@ function carregarFavs(){
 function salvarFavs(){
   try{ localStorage.setItem(FAVS_CHAVE, JSON.stringify([...favs])); }catch(e){}
 }
+function slugsFavoritos(){
+  return [...favs].filter(s => { const c = mapaSlug.get(s); return c && passaVista(c); });
+}
 function contatosFavoritos(){
-  return ordem.filter(c => c._slug && favs.has(c._slug) && passaVista(c));
+  return slugsFavoritos().map(s => mapaSlug.get(s)).filter(Boolean);
+}
+function urlEquipe(slugs, titulo){
+  const u = new URL(location.href);
+  const partes = [];
+  if(VISTA) partes.push("so=" + encodeURIComponent(VISTA.chave));
+  partes.push("equipe=" + (slugs || []).slice(0, 100).map(encodeURIComponent).join(","));
+  const t = String(titulo || "").trim().slice(0, 60);
+  if(t) partes.push("titulo=" + encodeURIComponent(t));
+  u.search = "?" + partes.join("&");
+  u.hash = "";
+  return u.href;
+}
+function sairEquipeCompartilhada(atualizarUrl = true){
+  if(!equipeCompartilhada) return;
+  equipeCompartilhada = null;
+  if($("barraEquipe")) $("barraEquipe").hidden = true;
+  if(atualizarUrl){
+    try{
+      const u = new URL(location.href);
+      u.searchParams.delete("equipe");
+      u.searchParams.delete("titulo");
+      history.replaceState(null, "", u.pathname + (u.search || "") + (u.hash || ""));
+    }catch(e){}
+  }
+}
+async function compartilharLinkEquipe(slugs, titulo, btn, soCopiar){
+  if(!slugs || !slugs.length) return;
+  const url = urlEquipe(slugs, titulo);
+  const nomeLista = String(titulo || "").trim() || ("Equipe (" + slugs.length + (slugs.length === 1 ? " contato" : " contatos") + ")");
+  const tituloShare = nomeLista + " · Contatos dos Músicos";
+  if(!soCopiar && navigator.share){
+    try{
+      await navigator.share({title: tituloShare, text: nomeLista + " — Contatos dos Músicos", url});
+      return;
+    }catch(e){
+      if(e && e.name === "AbortError") return;
+    }
+  }
+  const ok = await copiarTexto(url);
+  if(btn){
+    const ant = btn.dataset.rotuloOrig || btn.textContent;
+    btn.dataset.rotuloOrig = ant;
+    btn.textContent = ok ? "Link copiado ✓" : "Não copiou";
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => { btn.textContent = ant; }, 2200);
+  }
+  if(ok) status("🔗 Link da equipe (" + slugs.length + (slugs.length === 1 ? " contato" : " contatos") + ") copiado.");
 }
 function atualizarUiFavs(){
-  const qtd = CONTATOS.filter(c => c._slug && favs.has(c._slug) && passaVista(c)).length;
+  const qtd = slugsFavoritos().length;
   const btn = $("btnFavs");
   btn.hidden = !qtd && !soFavoritos;
   btn.textContent = "⭐ Favoritos (" + qtd + ")";
-  btn.setAttribute("aria-pressed", String(soFavoritos));
-  btn.classList.toggle("ativo", soFavoritos);
-  $("barraFavs").hidden = !soFavoritos;
-  if(soFavoritos){
+  btn.setAttribute("aria-pressed", String(soFavoritos && !equipeCompartilhada));
+  btn.classList.toggle("ativo", soFavoritos && !equipeCompartilhada);
+  $("barraFavs").hidden = !soFavoritos || !!equipeCompartilhada;
+  if(soFavoritos && !equipeCompartilhada){
     $("barraFavsTexto").textContent = qtd
       ? "⭐ Equipe salva: " + qtd + (qtd === 1 ? " contato" : " contatos") + " (todas as abas)"
       : "⭐ Nenhum favorito salvo.";
+    if($("compartilharFavs")) $("compartilharFavs").hidden = !qtd;
+    if($("copiarFavs")) $("copiarFavs").hidden = !qtd;
+    if($("tituloFavs")) $("tituloFavs").hidden = !qtd;
   }
   confirmandoLimparFavs = false;
   $("limparFavs").textContent = "🗑️ Limpar";
+}
+function atualizarEstrelaDom(slug, ligado, nome){
+  document.querySelectorAll('.btn-fav[data-fav-slug="' + CSS.escape(slug) + '"]').forEach(b => {
+    b.setAttribute("aria-pressed", String(ligado));
+    b.title = ligado ? "Remover dos favoritos" : "Salvar nos favoritos (montar equipe)";
+    b.setAttribute("aria-label", (ligado ? "Remover " : "Salvar ") + nome + " nos favoritos");
+    b.textContent = "";
+    b.appendChild(criarIcone(ligado ? "i-star-fill" : "i-star"));
+  });
 }
 function alternarFav(c){
   if(!c._slug) return;
   const ligado = !favs.has(c._slug);
   if(ligado) favs.add(c._slug); else favs.delete(c._slug);
   salvarFavs();
-  document.querySelectorAll('.btn-fav[data-fav-slug="' + CSS.escape(c._slug) + '"]').forEach(b => {
-    b.setAttribute("aria-pressed", String(ligado));
-    b.title = ligado ? "Remover dos favoritos" : "Salvar nos favoritos (montar equipe)";
-    b.setAttribute("aria-label", (ligado ? "Remover " : "Salvar ") + c.nome + " nos favoritos");
-    b.textContent = "";
-    b.appendChild(criarIcone(ligado ? "i-star-fill" : "i-star"));
-  });
+  atualizarEstrelaDom(c._slug, ligado, c.nome);
   atualizarUiFavs();
-  if(soFavoritos) render();
+  if(soFavoritos && !equipeCompartilhada) render();
 }
-function textoEquipeFavs(){
-  const lista = contatosFavoritos();
-  if(!lista.length) return "";
-  const linhas = ["*Equipe — Contatos dos Músicos*"];
-  lista.forEach(c => {
+function textoEquipeFavs(lista, titulo){
+  const itens = lista || contatosFavoritos();
+  if(!itens.length) return "";
+  const t = String(titulo || "").trim();
+  const linhas = ["*" + (t || "Equipe") + " — Contatos dos Músicos*"];
+  itens.forEach(c => {
     const papel = [c.tipoArtista, ...(c.instrumentos || [])].filter(Boolean).join(", ");
     const cid = (c.cidades || []).map(cidadeSemPais).join(" / ");
     const w = whatsDoCartao(c);
@@ -2254,6 +2329,8 @@ function textoEquipeFavs(){
     const extras = [cid, foneVisivel, ig].filter(Boolean).join(" · ");
     linhas.push("• " + c.nome + (papel ? " (" + papel + ")" : "") + (extras ? " — " + extras : ""));
   });
+  const slugs = itens.map(c => c._slug).filter(Boolean);
+  if(slugs.length) linhas.push("", "Abrir lista da equipe:", urlEquipe(slugs, t));
   return linhas.join("\n");
 }
 
@@ -2490,6 +2567,7 @@ function voltarAoInicio(){   // se a pessoa estava lá embaixo na lista, volta p
 }
 function aoMudarFiltro(){
   sairContatoCompartilhado();
+  sairEquipeCompartilhada();
   if(soFavoritos){ soFavoritos = false; atualizarUiFavs(); }
   atualizarChips();
   render();
@@ -2500,6 +2578,7 @@ function limparInstr(){ filtroInstr.clear(); aoMudarFiltro(); }
 function limparTudo(){
   sairContatoCompartilhado();
   sairContatoDestacado();
+  sairEquipeCompartilhada();
   soFavoritos = false;
   soNaoFixos = false;
   $("busca").value = "";
@@ -2586,6 +2665,7 @@ function montarFiltros(){
     b.dataset.area = area;
     b.addEventListener("click", () => {
       sairContatoCompartilhado();
+      sairEquipeCompartilhada();
       if(soFavoritos){ soFavoritos = false; atualizarUiFavs(); }
       if(areasMusicoAtivas.has(area)) areasMusicoAtivas.delete(area);
       else areasMusicoAtivas.add(area);
@@ -2601,6 +2681,7 @@ function montarFiltros(){
   bLivre.title = "Mostra apenas músicos livres (remove quem tem selo IFC ou ABC)";
   bLivre.addEventListener("click", () => {
     sairContatoCompartilhado();
+    sairEquipeCompartilhada();
     if(soFavoritos){ soFavoritos = false; atualizarUiFavs(); }
     soNaoFixos = !soNaoFixos;
     atualizarChips(); render(); voltarAoInicio();
@@ -2775,7 +2856,7 @@ function montarPerfil(c, alvo){
 /* ---------- cartão de um contato (o da lista e o do balão de uma @menção) ---------- */
 // estado = quais cartões estão com o telefone ou o perfil aberto (o balão tem o seu, separado da lista)
 function criarCartao(c, estado = abertos, noBalao = false){
-  const mostraTipo = (noBalao || soFavoritos || !!contatoCompartilhado) ? c.categoria === "artista" : categoriaAtiva === "artista";   // tipo de artista vira etiqueta
+  const mostraTipo = (noBalao || soFavoritos || !!equipeCompartilhada || !!contatoCompartilhado) ? c.categoria === "artista" : categoriaAtiva === "artista";   // tipo de artista vira etiqueta
   const li = document.createElement("li");
   const destacado = !noBalao && !!contatoDestacado && c === contatoDestacado;
   li.className = "card" + (destacado ? " destacado" : "");
@@ -3245,7 +3326,9 @@ function render(){
   const nomeLista = categoriaAtiva === "musico"
     ? "Instrumentos e Funções · " + tituloAreas
     : categoriaAtiva === "artista" ? "Artistas / Bandas / Cantores" : "Empresas";
+  const modoEspecial = soFavoritos || !!equipeCompartilhada;
   $("tituloLista").textContent = contatoCompartilhado ? "Contato compartilhado"
+    : equipeCompartilhada ? ("⭐ " + (equipeCompartilhada.titulo || "Equipe compartilhada"))
     : soFavoritos ? "⭐ Favoritos · Equipe"
     : (VISTA ? VISTA.rotulo : nomeLista);
   $("filtrosTitulo").textContent = categoriaAtiva === "artista"
@@ -3255,9 +3338,9 @@ function render(){
     ? "Filtrar por tipo de projeto"
     : "Filtrar por instrumento ou função profissional");
   $("atuacoes").hidden = categoriaAtiva !== "musico";
-  $("abaMusicos").setAttribute("aria-pressed", String(!soFavoritos && categoriaAtiva === "musico"));
-  $("abaArtistas").setAttribute("aria-pressed", String(!soFavoritos && categoriaAtiva === "artista"));
-  $("abaEmpresas").setAttribute("aria-pressed", String(!soFavoritos && categoriaAtiva === "empresa"));
+  $("abaMusicos").setAttribute("aria-pressed", String(!modoEspecial && categoriaAtiva === "musico"));
+  $("abaArtistas").setAttribute("aria-pressed", String(!modoEspecial && categoriaAtiva === "artista"));
+  $("abaEmpresas").setAttribute("aria-pressed", String(!modoEspecial && categoriaAtiva === "empresa"));
   $("busca").placeholder = categoriaAtiva === "empresa"
     ? "Buscar por empresa, cidade ou o que oferece…"
     : "Buscar por nome, cidade, instrumento ou função…";
@@ -3266,6 +3349,7 @@ function render(){
     $("bannerCompartilhado").hidden = false;
     $("bannerCompartilhadoTexto").textContent = "🔗 Mostrando o contato compartilhado: " + contatoCompartilhado.nome;
     $("barraFavs").hidden = true;
+    $("barraEquipe").hidden = true;
     $("outrasAbas").hidden = true;
     $("maisBox").hidden = true;
     $("vazio").hidden = true;
@@ -3277,17 +3361,25 @@ function render(){
   $("bannerCompartilhado").hidden = true;
 
   let contatosVisiveis;
-  if(soFavoritos){
-    contatosVisiveis = contatosFavoritos().filter(c => passaLocal(c) && bateBusca(c, buscaObj));
+  if(equipeCompartilhada){
+    $("barraEquipe").hidden = false;
+    const qtdEq = equipeCompartilhada.contatos.length;
+    $("barraEquipeTexto").textContent = "⭐ " + (equipeCompartilhada.titulo || "Equipe compartilhada") + ": " + qtdEq + (qtdEq === 1 ? " contato" : " contatos");
+    contatosVisiveis = equipeCompartilhada.contatos.filter(c => passaLocal(c) && bateBusca(c, buscaObj));
   }else{
-    contatosVisiveis = ordem.filter(c => {
-      if(!passaVista(c) || !naAba(c, categoriaAtiva)) return false;   // v23: travada (?so=acordeonistas): só eles
-      if(categoriaAtiva === "musico" && !areasSelecionadas.some(area => tagsDaArea(c, area).length)) return false;
-      if(!passaNaoFixo(c)) return false;
-      if((categoriaAtiva === "musico" || categoriaAtiva === "artista") && !passaInstr(c)) return false;
-      if(!passaLocal(c)) return false;
-      return bateBusca(c, buscaObj);
-    });
+    $("barraEquipe").hidden = true;
+    if(soFavoritos){
+      contatosVisiveis = contatosFavoritos().filter(c => passaLocal(c) && bateBusca(c, buscaObj));
+    }else{
+      contatosVisiveis = ordem.filter(c => {
+        if(!passaVista(c) || !naAba(c, categoriaAtiva)) return false;   // v23: travada (?so=acordeonistas): só eles
+        if(categoriaAtiva === "musico" && !areasSelecionadas.some(area => tagsDaArea(c, area).length)) return false;
+        if(!passaNaoFixo(c)) return false;
+        if((categoriaAtiva === "musico" || categoriaAtiva === "artista") && !passaInstr(c)) return false;
+        if(!passaLocal(c)) return false;
+        return bateBusca(c, buscaObj);
+      });
+    }
   }
   atualizarUiFavs();
 
@@ -3303,7 +3395,7 @@ function render(){
 
   $("vazio").hidden = visiveisAtual.length > 0;
   // v25: a busca olha as outras abas também: achou lá, um botão leva até lá (antes dizia só "Nenhum contato encontrado")
-  const outras = q && !VISTA && !soFavoritos ? Object.keys(NOMES_ABAS).filter(cat => cat !== categoriaAtiva)
+  const outras = q && !VISTA && !modoEspecial ? Object.keys(NOMES_ABAS).filter(cat => cat !== categoriaAtiva)
     .map(cat => ({cat, n: ordem.filter(c => naAba(c, cat) && passaLocal(c) && bateBusca(c, buscaObj)).length})).filter(x => x.n) : [];
   const caixaAbas = $("outrasAbas");
   caixaAbas.textContent = "";
@@ -3318,15 +3410,17 @@ function render(){
   }
   caixaAbas.hidden = !outras.length;
   const textoVazio = $("vazio-texto");   // (não troca o aviso de quando a lista não carregou)
-  if(!visiveisAtual.length && /^(Nenhum contato encontrado|Ninguém nesta aba|Nenhum favorito encontrado)\.$/.test(textoVazio.textContent)){
-    textoVazio.textContent = soFavoritos ? "Nenhum favorito encontrado." : (outras.length ? "Ninguém nesta aba." : "Nenhum contato encontrado.");
+  if(!visiveisAtual.length && /^(Nenhum contato encontrado|Ninguém nesta aba|Nenhum favorito encontrado|Ninguém nesta equipe)\.$/.test(textoVazio.textContent)){
+    textoVazio.textContent = equipeCompartilhada ? "Ninguém nesta equipe."
+      : soFavoritos ? "Nenhum favorito encontrado."
+      : (outras.length ? "Ninguém nesta aba." : "Nenhum contato encontrado.");
   }
   const areasFiltradas = categoriaAtiva === "musico" && areasMusicoAtivas.size !== AREAS_MUSICO.length;
   const localFiltrado = !!(filtroRegiao || filtroCidade || filtroRaio);
-  $("limpar").hidden = !(filtroInstr.size || q || areasFiltradas || soNaoFixos || localFiltrado || soFavoritos);
+  $("limpar").hidden = !(filtroInstr.size || q || areasFiltradas || soNaoFixos || localFiltrado || modoEspecial);
   const marcados = [...filtroInstr].map(k => nomesInstr.get(k) || k).sort((a, b) => a.localeCompare(b, "pt-BR", {sensitivity: "base"}));
   const extras = [];
-  if(soNaoFixos && categoriaAtiva === "musico" && !soFavoritos) extras.push("não fixos");
+  if(soNaoFixos && categoriaAtiva === "musico" && !modoEspecial) extras.push("não fixos");
   if(filtroCidade) extras.push(cidadeSemPais(filtroCidade));
   else if(filtroRegiao) extras.push(rotuloRegiao(filtroRegiao));
   if(Number(filtroRaio) > 0 && pontoRef()) extras.push("≤ " + filtroRaio + " km");
@@ -3337,7 +3431,7 @@ function render(){
 function agendarBuscaVazia(){
   clearTimeout(timerBuscaVazia);
   const bruto = $("busca").value.trim();
-  if(bruto.length < 3 || VISTA || soFavoritos || contatoCompartilhado || filtroInstr.size || soNaoFixos
+  if(bruto.length < 3 || VISTA || soFavoritos || equipeCompartilhada || contatoCompartilhado || filtroInstr.size || soNaoFixos
     || filtroRegiao || filtroCidade || filtroRaio || (categoriaAtiva === "musico" && areasMusicoAtivas.size !== AREAS_MUSICO.length)) return;
   timerBuscaVazia = setTimeout(() => {
     const atual = $("busca").value.trim();
@@ -3350,6 +3444,7 @@ function agendarBuscaVazia(){
 
 function mudarCategoria(categoria){
   sairContatoCompartilhado();
+  sairEquipeCompartilhada();
   soFavoritos = false;
   categoriaAtiva = categoria;
   filtroInstr.clear();
@@ -3432,7 +3527,9 @@ $("verListaInteira").addEventListener("click", () => {
 });
 $("btnFavs").addEventListener("click", () => {
   sairContatoCompartilhado();
-  soFavoritos = !soFavoritos;
+  const eraEquipe = !!equipeCompartilhada;
+  sairEquipeCompartilhada();
+  soFavoritos = eraEquipe ? true : !soFavoritos;
   atualizarUiFavs();
   render();
   voltarAoInicio();
@@ -3442,14 +3539,52 @@ $("sairFavs").addEventListener("click", () => {
   atualizarUiFavs();
   render();
 });
+$("compartilharFavs").addEventListener("click", () => {
+  const slugs = slugsFavoritos();
+  if(!slugs.length) return;
+  compartilharLinkEquipe(slugs, $("tituloFavs") ? $("tituloFavs").value : "", $("compartilharFavs"), false);
+});
 $("copiarFavs").addEventListener("click", async () => {
-  const txt = textoEquipeFavs();
+  const txt = textoEquipeFavs(null, $("tituloFavs") ? $("tituloFavs").value : "");
   if(!txt) return;
   const ok = await copiarTexto(txt);
   const bt = $("copiarFavs");
   bt.textContent = ok ? "Equipe copiada ✓" : "Não copiou";
   clearTimeout(bt._t);
   bt._t = setTimeout(() => { bt.textContent = "📋 Copiar equipe (WhatsApp)"; }, 2000);
+});
+$("compartilharEquipe").addEventListener("click", () => {
+  if(!equipeCompartilhada) return;
+  compartilharLinkEquipe(equipeCompartilhada.slugs, equipeCompartilhada.titulo, $("compartilharEquipe"), true);
+});
+$("copiarEquipe").addEventListener("click", async () => {
+  if(!equipeCompartilhada) return;
+  const txt = textoEquipeFavs(equipeCompartilhada.contatos, equipeCompartilhada.titulo);
+  if(!txt) return;
+  const ok = await copiarTexto(txt);
+  const bt = $("copiarEquipe");
+  bt.textContent = ok ? "Equipe copiada ✓" : "Não copiou";
+  clearTimeout(bt._t);
+  bt._t = setTimeout(() => { bt.textContent = "📋 Copiar equipe (WhatsApp)"; }, 2000);
+});
+$("salvarEquipeFavs").addEventListener("click", () => {
+  if(!equipeCompartilhada) return;
+  equipeCompartilhada.contatos.forEach(c => {
+    if(!c._slug) return;
+    favs.add(c._slug);
+    atualizarEstrelaDom(c._slug, true, c.nome);
+  });
+  salvarFavs();
+  atualizarUiFavs();
+  const bt = $("salvarEquipeFavs");
+  bt.textContent = "Salvo nos favoritos ✓";
+  clearTimeout(bt._t);
+  bt._t = setTimeout(() => { bt.textContent = "⭐ Salvar nos meus favoritos"; }, 2200);
+});
+$("sairEquipe").addEventListener("click", () => {
+  sairEquipeCompartilhada(true);
+  montarFiltros();
+  render();
 });
 $("limparFavs").addEventListener("click", () => {
   const bt = $("limparFavs");
@@ -3648,10 +3783,28 @@ async function iniciar(){
     carregarFavs();
     popularFiltroLocal();
     const paramsUrl = (() => { try{ return new URLSearchParams(location.search); }catch(e){ return new URLSearchParams(); } })();
+    const paramEquipe = paramsUrl.get("equipe") || "";
+    const paramTituloEquipe = String(paramsUrl.get("titulo") || "").trim().slice(0, 60);
     const paramDC = paramsUrl.get("dc") || paramsUrl.get("destacadocadastrado") || "";
     const paramD = paramsUrl.get("d") || "";
     const paramC = paramsUrl.get("c") || "";
-    if(paramDC && !VISTA){
+    if(paramEquipe){
+      const pedidos = [...new Set(paramEquipe.split(",").map(s => s.trim()).filter(Boolean))].slice(0, 100);
+      const achados = [], vistosEq = new Set();
+      let faltaram = 0;
+      pedidos.forEach(sl => {
+        const c = acharContatoPorSlug(sl);
+        if(c && passaVista(c)){
+          if(!vistosEq.has(c)){ vistosEq.add(c); achados.push(c); }
+        }else faltaram++;
+      });
+      if(achados.length){
+        equipeCompartilhada = {contatos: achados, slugs: achados.map(c => c._slug).filter(Boolean), titulo: paramTituloEquipe};
+        if(faltaram) status(faltaram === 1 ? "1 contato desta lista não está mais disponível." : faltaram + " contatos desta lista não estão mais disponíveis.");
+      }else{
+        status("Lista de equipe compartilhada não encontrada. Mostrando a lista inteira.");
+      }
+    }else if(paramDC && !VISTA){
       const achado = acharContatoPorSlug(paramDC);
       if(achado){
         contatoDestacado = achado;
@@ -3700,7 +3853,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v27.9.html
+ Arquivo: Lista_Contatos_Musicos_v28.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -4479,6 +4632,20 @@ v27.9 — 2026-12-07
       * O botão de editar só aparece para quem abre esse link exclusivo
         das boas-vindas/atualizações (links ?c= e ?d= de compartilhar não
         mostram esse botão).
+
+v28 — 2026-12-07
+  - Exportar e compartilhar lista de favoritos como link (?equipe=...):
+      * Dentro de "⭐ Favoritos", agora há o botão "🔗 Compartilhar link"
+        (e um campo opcional para dar um nome à lista, ex.: "Show de
+        sábado"), gerando um link único (?equipe=slug1,slug2,...&titulo=...)
+        com todos os contatos salvos na ordem escolhida.
+      * O botão "📋 Copiar equipe (WhatsApp)" também inclui o link da
+        equipe no final da mensagem.
+      * Quem abre o link vê somente os contatos daquela equipe, com os
+        cartões completos (WhatsApp, telefone, perfil, distância), sem
+        apagar os próprios favoritos — e com botões para "🔗 Copiar link",
+        "📋 Copiar equipe (WhatsApp)", "⭐ Salvar nos meus favoritos" ou
+        "Ver a lista inteira".
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
