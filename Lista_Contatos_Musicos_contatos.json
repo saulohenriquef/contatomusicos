@@ -775,5 +775,24 @@
     "email": "palbertohenrique2@gmail.com",
     "whatsapp": "35998803896",
     "tipoWhatsapp": "Pessoal"
+  },
+  {
+    "nome": "Luiz Rodolfo",
+    "categoria": "musico",
+    "cidades": ["São Sebastião do Paraíso/MG"],
+    "instrumentos": ["T. Som"],
+    "instagram": "",
+    "whatsapp": "35998343524"
+  },
+  {
+    "nome": "Lucas Gabriel",
+    "categoria": "musico",
+    "foto": "lucas-gabriel.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": ["Bateria", "Cajon"],
+    "selos": ["IFC"],
+    "ifcDisponibilidade": "sim",
+    "instagram": "lucasesper_drummer",
+    "whatsapp": "35998592664"
   }
 ]
