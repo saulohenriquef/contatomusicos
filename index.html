@@ -611,9 +611,33 @@
     flex:none; width:26px; height:26px; border-radius:999px; border:1px solid var(--line);
     background:transparent; color:var(--muted); font-size:1rem; line-height:1; cursor:pointer;
   }
-  .share-opcao{display:flex; align-items:flex-start; gap:8px; font-size:.86rem; line-height:1.35; cursor:pointer; color:var(--text)}
-  .share-opcao input{margin-top:2px; flex:none; accent-color:var(--accent)}
-  .share-opcao small{display:block; color:var(--muted); font-size:.78rem; margin-top:2px}
+  .share-opcao{
+    display:flex; align-items:flex-start; gap:9px; padding:9px 10px; border-radius:11px;
+    border:1.5px solid var(--line); background:var(--bg); font-size:.86rem; line-height:1.35;
+    cursor:pointer; color:var(--text); transition:background-color .15s, border-color .15s, box-shadow .15s;
+  }
+  .share-opcao.marcada{
+    background:linear-gradient(180deg, #fff59d 0%, #fffbe0 100%);
+    border-color:#eab308; box-shadow:0 2px 10px rgba(234,179,8,.22);
+  }
+  @media (prefers-color-scheme: dark){
+    .share-opcao.marcada{
+      background:linear-gradient(180deg, rgba(250,204,21,.22) 0%, rgba(250,204,21,.10) 100%);
+      border-color:#facc15; box-shadow:0 2px 12px rgba(250,204,21,.16);
+    }
+  }
+  .share-opcao input{margin-top:4px; flex:none; accent-color:#ca8a04}
+  .share-opcao .destaque-tag{
+    display:inline-flex; align-items:center; gap:5px; padding:2px 9px;
+    border-radius:999px; font-size:.76rem; font-weight:700; letter-spacing:.01em;
+    background:#fde047; color:#422006; border:1px solid #eab308;
+  }
+  @media (prefers-color-scheme: dark){
+    .share-opcao .destaque-tag{background:#facc15; color:#1c1402; border-color:#fde047}
+  }
+  .share-opcao small{display:block; color:var(--muted); font-size:.78rem; margin-top:4px}
+  .share-opcao.marcada small{color:#5c3d04}
+  @media (prefers-color-scheme: dark){ .share-opcao.marcada small{color:#f6e29c} }
   .share-dica{margin:8px 0 0; font-size:.78rem; color:var(--muted); line-height:1.35}
   .share-acoes{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
   .btn-share-acao{
@@ -807,7 +831,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v27.7
+    Lista de Contatos de Músicos · v27.8
   </footer>
 </div>
 
@@ -830,9 +854,9 @@
     <strong id="shareTitulo"></strong>
     <button type="button" id="shareFechar" class="balao-share-fechar" aria-label="Fechar">×</button>
   </div>
-  <label class="share-opcao">
+  <label id="shareOpcaoCard" class="share-opcao">
     <input type="checkbox" id="shareDestacado">
-    <span>Perfil destacado <small>Envia a lista inteira com este perfil em marca-texto</small></span>
+    <span><span class="destaque-tag">✨ Perfil destacado</span><small>Envia a lista inteira com este perfil em marca-texto</small></span>
   </label>
   <p id="shareDica" class="share-dica"></p>
   <div class="share-acoes">
@@ -1878,7 +1902,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v27.7";
+const VERSAO_LISTA = "v27.8";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -2042,6 +2066,7 @@ function fecharBalaoCompartilhar(){
 function atualizarDicaShare(){
   if(!shareAlvo) return;
   const dest = $("shareDestacado").checked;
+  if($("shareOpcaoCard")) $("shareOpcaoCard").classList.toggle("marcada", dest);
   $("shareDica").textContent = dest
     ? "Abre a lista inteira com " + shareAlvo.c.nome + " em marca-texto no topo."
     : "Abre somente o perfil de " + shareAlvo.c.nome + ".";
@@ -3623,7 +3648,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v27.7.html
+ Arquivo: Lista_Contatos_Musicos_v27.8.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -4385,6 +4410,12 @@ v27.7 — 2026-12-07
         marca-texto (?d=...).
       * As boas-vindas e avisos do Painel (v31.6) continuam sempre usando
         o link destacado (?d=...).
+
+v27.8 — 2026-12-07
+  - Balão de compartilhar: a opção "Perfil destacado" agora reaproveita
+    o selo dourado "✨ Perfil destacado" dentro de um cartão-checkbox
+    que acende em marca-texto amarelo quando marcado (mantendo o padrão
+    desmarcado para compartilhar somente o perfil ?c=...).
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
