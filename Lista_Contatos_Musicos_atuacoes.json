@@ -1,7 +1,7 @@
 {
   "formato": "atuacoes-musica",
   "versao": 1,
-  "ajuda": "Instrumentos, funções e tipos de artista (ABC) usados pela página de cadastro, pelo painel e pela lista. Para incluir um, copie um item da lista certa e troque o nome. emoji = desenho do balão; matiz = cor (0 a 360); tom = 0 vivo, 1 pastel, 2 suave; cadastro: false = não aparece como balão na página de cadastro; apelidos = outros jeitos de escrever que viram este nome; nomeCompleto = nome por extenso de uma abreviação (ex.: T. Som = Técnico de Som), que aparece ao passar o mouse ou tocar.",
+  "ajuda": "Instrumentos, funções e tipos de artista (ABC) usados pela página de cadastro, pelo painel e pela lista. Para incluir um, copie um item da lista certa e troque o nome. emoji = desenho do balão; matiz = cor (0 a 360); tom = 0 vivo, 1 pastel, 2 suave; cadastro: false = não aparece como balão na página de cadastro; emojiNaLista: true = exibe o emoji também na etiqueta do cartão na lista; apelidos = outros jeitos de escrever que viram este nome; nomeCompleto = nome por extenso de uma abreviação (ex.: T. Som = Técnico de Som), que aparece ao passar o mouse ou tocar.",
   "instrumentos": [
     {
       "nome": "Acordeon",
@@ -411,6 +411,7 @@
       "emoji": "💻",
       "matiz": 99,
       "tom": 0,
+      "emojiNaLista": true,
       "apelidos": [
         "VS"
       ]
