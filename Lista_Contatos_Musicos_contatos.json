@@ -891,5 +891,16 @@
     "abcDisponibilidade": "nao",
     "instagram": "arianeaoficial",
     "whatsapp": ""
+  },
+  {
+    "nome": "Kethy Oliveira",
+    "categoria": "artista",
+    "foto": "kethy-oliveira.jpg",
+    "cidades": [],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "kethyoliveiraa",
+    "whatsapp": ""
   }
 ]
