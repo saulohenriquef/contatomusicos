@@ -439,7 +439,8 @@
     "instagram": "andersonjrcantor",
     "whatsapp": "35984094626",
     "tipoWhatsapp": "Comercial",
-    "contatoWhatsapp": "Paulo"
+    "contatoWhatsapp": "Paulo",
+    "telefones": [{ "rotulo": "Pessoal", "restrito": true, "cofre": "35984094626_0" }]
   },
   {
     "nome": "Luan & Rafael",
