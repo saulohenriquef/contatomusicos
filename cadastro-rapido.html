@@ -220,17 +220,18 @@
     <p>O organizador vai completar o seu cadastro (nome e o que você toca) e colocar você na lista.</p>
     <p>Quer completar você mesmo agora? Leva uns 3 minutos e você escolhe tudo: nome, instrumentos, foto, outros contatos.</p>
     <a id="completarAgora" class="btn principal" href="cadastro.html">Completar meu cadastro agora</a>
+    <p class="dica" style="font-size:.78rem; opacity:.85; margin-top:12px">🔐 Guarde esta senha exclusiva de cadastrados para desbloquear números restritos ou de recuperação na lista quando precisar: <code>musicosunidos123</code> (não divulgue fora da rede).</p>
     <pre id="demoPayload" hidden></pre>
   </section>
 
-  <footer>Cadastro rápido · Lista de Contatos de Músicos · v5.1</footer>
+  <footer>Cadastro rápido · Lista de Contatos de Músicos · v7.0</footer>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v6.1";
+const VERSAO = "v7.0";
 const PAGINA = "Cadastro_Rapido_Musicos_" + VERSAO;
 // o mesmo Firebase da página de cadastro completo (estes dados não são segredo; quem protege o banco são as regras do Firestore,
 // arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página). Vazio, ou ?demo=1 no endereço = modo demonstração.
@@ -940,15 +941,21 @@ funilRapido.iniciar();
 <!--
 ================================================================
  Cadastro rápido · Lista de Contatos de Músicos
- Arquivo: Cadastro_Rapido_Musicos_v6.1.html
+ Arquivo: Cadastro_Rapido_Musicos_v7.0.html
  No site: publique como cadastro-rapido.html, na mesma pasta do
  index.html e do cadastro.html (ela lê o contatos.json e o
  cidades.json de lá e manda para o cadastro.html quem quiser
  completar).
- Regras do Firestore: Firestore_Regras_Cadastros_v15.1.rules
+ Regras do Firestore: Firestore_Regras_Cadastros_v16.0.rules
  (publique ANTES desta página).
 ================================================================
  HISTÓRICO DE VERSÕES (mais recente primeiro)
+----------------------------------------------------------------
+v7.0 — 2026-12-08
+  - Tela de confirmação final: exibe em letras miúdas a senha exclusiva
+    de cadastrados (musicosunidos123) para guardar e usar ao desbloquear
+    números restritos ou de recuperação na lista (acompanha Lista v30.0
+    e Regras Firestore v16.0).
 ----------------------------------------------------------------
 v6.1 — 2026-12-08
   - Suporte a links individuais rastreados (?r=<codigo> ou ?convite=<codigo>,

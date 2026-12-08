@@ -914,6 +914,7 @@
     </div>
     <p id="dicaCorrigir" class="dica">Viu algum erro? Toque em “Corrigir meu cadastro”: tudo volta preenchido e você muda só o que precisar. Mais tarde, use “Já tem cadastro?” no começo desta página, com o seu WhatsApp.</p>
     <p class="dica">Para ocultar ou excluir o seu cadastro: em “Já tem cadastro?”, no começo desta página, abra o seu cadastro e use as opções no fim.</p>
+    <p class="dica" style="font-size:.78rem; opacity:.85; margin-top:10px">🔐 Guarde esta senha exclusiva de cadastrados para desbloquear números restritos ou de recuperação na lista quando precisar: <code>musicosunidos123</code> (não divulgue fora da rede).</p>
     <div id="caixaDemo" class="caixa-demo" hidden>
       <p><strong>🧪 Demonstração.</strong> Nada foi enviado. Isto é o que seria enviado (a foto aparece abreviada):</p>
       <p id="tamanhoDemo" class="dica"></p>
@@ -934,7 +935,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v17.0
+    Cadastro de Músicos · Lista de Contatos de Músicos · v19.0
   </footer>
 </div>
 
@@ -1294,7 +1295,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v18.1";
+const VERSAO = "v19.0";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -1325,7 +1326,8 @@ const MAX_ARQUIVO_MB = 30;               // arquivos de foto maiores que isso s�
 const MAX_NOME = 80, MAX_OBS = 300, MAX_INSTR = 8, MAX_NOME_INSTR = 30, MAX_CIDADES = 5, MAX_NOME_CIDADE = 60;
 const MAX_TELEFONES = 3, MAX_LINKS = 3, MAX_ROTULO = 30, MAX_URL = 200, MAX_EMAIL = 120;
 // tipo de cada telefone: o 1º já vem marcado; "Outro" abre um campo para escrever. MAX_CONTATO_FONE = "falar com" (secretária, empresário)
-const TIPOS_FONE = ["Pessoal", "Membro", "Comercial", "Fixo", "Celular 2", "Recados"], TIPO_OUTRO = "Outro", MAX_CONTATO_FONE = 40;   // v10.3: + Membro
+const TIPOS_FONE = ["Pessoal", "Membro", "Comercial", "Fixo", "Celular 2", "Recados", "Recuperação"], TIPO_OUTRO = "Outro", MAX_CONTATO_FONE = 40;   // v10.3: + Membro; v19.0: + Recuperação
+const TIPO_RECUPERACAO = "Recuperação";
 const TIPO_MEMBRO = "Membro";
 let membrosNoForm = "";          // v10.3: os nomes da dupla já desenhados nos telefones (redesenha só quando mudam)
 // perfil completo: os limites vêm do bloco AJUDANTES (os mesmos da lista e do painel)
@@ -2230,13 +2232,33 @@ function desenharTelefones(foco){
     opcoesTipoFone(tipo, t.tipo);
     const outro = campoDeLinha("text", "tel-" + i + "-outro", "Telefone " + (i + 1) + ": tipo (escreva)", "Qual? (ex.: Agenda)", t.outro, MAX_ROTULO, v => { t.outro = v; });
     outro.hidden = t.tipo !== TIPO_OUTRO;
-    tipo.addEventListener("change", () => { t.tipo = tipo.value; outro.hidden = t.tipo !== TIPO_OUTRO; mudou(); if(!outro.hidden) outro.focus(); });
     const quem = campoDeLinha("text", "tel-" + i + "-contato", "Telefone " + (i + 1) + ": falar com (opcional; nome da secretária ou do empresário)", "Falar com (opcional), ex.: Joana", t.contato, MAX_CONTATO_FONE, v => { t.contato = v; });
     const linhaTipo = criar("div", "linha");
     linhaTipo.append(tipo, outro, quem);
     const membros = criar("div", "membros");                      // v10.3: dupla: os dois nomes como atalho
     atalhosMembros(membros, quem, tipo);
-    campos.append(num, linhaTipo, membros);
+    // v19.0: checkbox "Restrito" nos telefones secundários + aviso quando tipo = "Recuperação"
+    const ehRec = () => norm(tipo.value) === norm(TIPO_RECUPERACAO);
+    const lblRestr = criar("label", "marcar");
+    lblRestr.style.marginTop = "6px";
+    const chkRestr = document.createElement("input");
+    chkRestr.type = "checkbox";
+    chkRestr.checked = t.restrito === true && !ehRec();
+    chkRestr.addEventListener("change", () => { t.restrito = chkRestr.checked; mudou(); });
+    const spRestr = document.createElement("span");
+    spRestr.textContent = "🔒 Restrito (aparece borrado na lista; só músicos cadastrados com senha conseguem ver, sem WhatsApp direto)";
+    lblRestr.append(chkRestr, spRestr);
+    const dicaRec = criar("p", "dica", "🆘 Telefone de recuperação (reserva/parente): fica oculto atrás de aviso especial, liberado apenas para cadastrados com senha ou com CPF verificado, sem WhatsApp direto.");
+    dicaRec.style.margin = "6px 0 0";
+    const atualizarModoProtegido = () => {
+      const rec = ehRec();
+      lblRestr.hidden = rec;
+      dicaRec.hidden = !rec;
+      if(rec){ t.restrito = false; chkRestr.checked = false; }
+    };
+    atualizarModoProtegido();
+    tipo.addEventListener("change", () => { t.tipo = tipo.value; outro.hidden = t.tipo !== TIPO_OUTRO; atualizarModoProtegido(); mudou(); if(!outro.hidden) outro.focus(); });
+    campos.append(num, linhaTipo, membros, lblRestr, dicaRec);
     const x = criar("button", "btn x", "✕");
     x.type = "button";
     x.setAttribute("aria-label", "Remover o telefone " + (i + 1));
@@ -2622,7 +2644,8 @@ function coletar(){
     const o = {numero: d};
     if(rotulo) o.rotulo = rotulo;
     if(contato) o.contato = contato;
-    tels.push(o.rotulo || o.contato ? o : d);
+    if(t.restrito === true && norm(rotulo) !== norm(TIPO_RECUPERACAO)) o.restrito = true;
+    tels.push(o.rotulo || o.contato || o.restrito ? o : d);
   });
 
   const lks = [];
@@ -3047,7 +3070,7 @@ function restaurarRascunho(){
     $("fYoutube").value = cortar(e.youtube, MAX_URL);
     telefones = (Array.isArray(e.tels) ? e.tels : []).slice(0, MAX_TELEFONES).map(t => ({   // rascunho antigo tem "rotulo"; o novo, tipo/outro
       ...(t && typeof t.tipo === "string" && (TIPOS_FONE.includes(t.tipo) || t.tipo === TIPO_OUTRO) ? {tipo: t.tipo, outro: cortar(t.outro, MAX_ROTULO)} : tipoDoRotulo(cortar(t && t.rotulo, MAX_ROTULO))),
-      numero: cortar(t && t.numero, 20), contato: cortar(t && t.contato, MAX_CONTATO_FONE)}));
+      numero: cortar(t && t.numero, 20), contato: cortar(t && t.contato, MAX_CONTATO_FONE), restrito: !!(t && t.restrito)}));
     links = (Array.isArray(e.links) ? e.links : []).slice(0, MAX_LINKS).map(l => ({rotulo: cortar(l && l.rotulo, MAX_ROTULO), url: cortar(l && l.url, MAX_URL)}));
     $("fObs").value = cortar(e.obs, MAX_OBS);
     $("fHashtags").value = cortar(e.hash, MAX_TEXTO_HASHTAGS);
@@ -3449,8 +3472,8 @@ function preencherContato(c){
   $("fInsta").value = c.instagram ? "@" + c.instagram : "";
   $("fEmail").value = c.email || "";
   $("fYoutube").value = c.youtube || "";
-  telefones = (c.telefones || []).map(t => typeof t === "string" ? {...tipoDoRotulo(""), numero: formatarTel(t), contato: ""}
-    : {...tipoDoRotulo(t.rotulo || ""), numero: formatarTel(t.numero), contato: t.contato || ""});
+  telefones = (c.telefones || []).map(t => typeof t === "string" ? {...tipoDoRotulo(""), numero: formatarTel(t), contato: "", restrito: false}
+    : (t && t.numero ? {...tipoDoRotulo(t.rotulo || ""), numero: formatarTel(t.numero), contato: t.contato || "", restrito: t.restrito === true} : null)).filter(Boolean);
   links = (c.links || []).map(l => ({rotulo: l.rotulo || "", url: l.url}));
   $("fObs").value = c.observacoes || "";
   $("fHashtags").value = (c.hashtags || []).map(h => "#" + h).join(" ");
@@ -4607,6 +4630,8 @@ function classeDisponibilidade(valor){ return valor === "sim" ? "selo-verde" : v
 $("fCategoria").addEventListener("change", () => {
   if($("fCategoria").value === "empresa"){
     instr = []; desenharInstrumentos(); $("fOutroInstr").value = ""; $("fOutraFuncao").value = ""; avisar("msgInstr", "");
+    // v19.0: para ENM (empresas), pré-seleciona "Comercial" se ainda estava em "Pessoal"
+    if($("fTipoWhats").value === TIPOS_FONE[0]){ $("fTipoWhats").value = "Comercial"; tipoWhatsOriginalVazio = false; }
   }
   atualizarCamposCategoria(); mudou();
   if(numeroOcupado) conferirNumero();       // v16.0: a seção escolhida pode já estar ocupada neste número
@@ -4688,7 +4713,8 @@ $("fTipoOutro").addEventListener("input", () => {
 $("addCidade").addEventListener("click", adicionarCidade);
 $("addTel").addEventListener("click", () => {
   if(telefones.length >= MAX_TELEFONES) return;
-  telefones.push({tipo: TIPOS_FONE[0], outro: "", numero: "", contato: ""});
+  const padrao = $("fCategoria").value === "empresa" ? "Comercial" : TIPOS_FONE[0];
+  telefones.push({tipo: padrao, outro: "", numero: "", contato: "", restrito: false});
   desenharTelefones("tel-" + (telefones.length - 1) + "-numero");
   mudou();
 });
@@ -4967,7 +4993,7 @@ funilCadastro.iniciar();
 <!--
 ================================================================
  CADASTRO DE MÚSICOS — LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Cadastro_Musicos_v18.1.html
+ Arquivo: Cadastro_Musicos_v19.0.html
  Dados:   cada cadastro vira um documento na pasta "cadastros" do
           Firestore (Firebase) do projeto, com o WhatsApp (só dígitos)
           como nome e status "pendente",
@@ -4979,6 +5005,21 @@ funilCadastro.iniciar();
           FIREBASE vazio (ou ?demo=1 no endereço) a página não envia
           nada: fica em modo demonstração, como na v1.
 ================================================================
+
+v19.0 — 2026-12-08
+  - Empresas (ENM): ao escolher a categoria Empresa, o tipo do telefone
+    principal (e de novos telefones adicionados) já vem pré-selecionado
+    como "Comercial" em vez de "Pessoal".
+  - Novo tipo de telefone "Recuperação" (telefone de reserva/emergência
+    de parente ou pessoa próxima): fica oculto atrás de aviso especial na
+    lista pública, sem botão direto de WhatsApp.
+  - Nova caixa de seleção "🔒 Restrito" nos outros telefones secundários
+    de qualquer categoria: aparece borrado/pixelado na lista e só pode
+    ser desbloqueado por cadastrados com a senha, sem WhatsApp direto
+    (regras Firestore v16.0).
+  - Tela de confirmação final: exibe em letras miúdas a senha exclusiva
+    de cadastrados (musicosunidos123) para guardar e usar ao desbloquear
+    números restritos ou de recuperação na lista.
 
 v18.1 — 2026-12-08
   - Suporte a links individuais rastreados (?r=<codigo> ou ?convite=<codigo>,
