@@ -230,7 +230,7 @@
 const $ = id => document.getElementById(id);
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v5.1";
+const VERSAO = "v6.0";
 const PAGINA = "Cadastro_Rapido_Musicos_" + VERSAO;
 // o mesmo Firebase da página de cadastro completo (estes dados não são segredo; quem protege o banco são as regras do Firestore,
 // arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página). Vazio, ou ?demo=1 no endereço = modo demonstração.
@@ -794,6 +794,7 @@ $("form").addEventListener("submit", async e => {
     if(DEMO){ $("demoPayload").textContent = "O que seria enviado:\n" + JSON.stringify(payload, null, 2); $("demoPayload").hidden = false; }
     else http = await gravar(payload);
     if(http === 200){
+      if(typeof funilRapido === "object") funilRapido.marcarEnviado();
       $("form").hidden = true;
       $("cardFim").hidden = true;
       $("completarAgora").href = linkCompleto(w);
@@ -815,26 +816,137 @@ $("form").addEventListener("submit", async e => {
 });
 $("fAutoriza").addEventListener("change", () => $("rotAutoriza").classList.remove("invalido"));
 
+/* ---------- v6.0: analytics anônimo do funil do cadastro rápido (coleção "visitas", regras v15.0) ---------- */
+const funilRapido = (() => {
+  let naoContar = false;
+  try{
+    const q = new URLSearchParams(location.search);
+    if(q.has("naoContar")) localStorage.setItem("naoContarCliques", "1");
+    if(q.has("contar")) localStorage.removeItem("naoContarCliques");
+    naoContar = localStorage.getItem("naoContarCliques") === "1";
+  }catch(e){}
+  const ativo = () => !naoContar && !DEMO && CONFIGURADO && /^https?:$/.test(location.protocol) && !navigator.webdriver;
+  const rand = n => {
+    const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", b = new Uint8Array(n);
+    crypto.getRandomValues(b);
+    return Array.from(b, x => abc[x % abc.length]).join("");
+  };
+  const chSes = "cadRap.sessaoId", chAbriu = "cadRap.abriu", chComecou = "cadRap.comecou", chEnviou = "cadRap.enviou", chEtapa = "cadRap.etapa", chAband = "cadRap.abandEtapa";
+  let sessao = "";
+  try{
+    sessao = sessionStorage.getItem(chSes) || "";
+    if(!/^[A-Za-z0-9]{12,24}$/.test(sessao)){ sessao = rand(16); sessionStorage.setItem(chSes, sessao); }
+  }catch(e){ sessao = rand(16); }
+  let comecou = false, enviado = false, ultimaEtapa = "cidade", abandonoEtapaEnviada = "";
+  try{
+    comecou = sessionStorage.getItem(chComecou) === "1";
+    enviado = sessionStorage.getItem(chEnviou) === "1";
+    ultimaEtapa = sessionStorage.getItem(chEtapa) || "cidade";
+    abandonoEtapaEnviada = sessionStorage.getItem(chAband) || "";
+  }catch(e){}
+  const MAPA = {t1: "cidade", t2: "contato", t3: "redes"};
+  function etapaDoAlvo(el){
+    if(!el || !el.closest) return "";
+    const sec = el.closest("section");
+    if(!sec) return "";
+    const lbl = sec.getAttribute("aria-labelledby") || "";
+    if(MAPA[lbl]) return MAPA[lbl];
+    if((sec.getAttribute("aria-label") || "").toLowerCase().includes("envio")) return "enviar";
+    return "";
+  }
+  function gravarEvento(tipo, extra){
+    try{
+      if(!ativo()) return;
+      const fields = {
+        tipo: {stringValue: tipo},
+        origem: {stringValue: "cadastro_rapido"},
+        sessao: {stringValue: sessao},
+        pagina: {stringValue: VERSAO}
+      };
+      if(extra && extra.etapa) fields.etapa = {stringValue: extra.etapa};
+      if(extra && extra.modo) fields.modo = {stringValue: extra.modo};
+      const base = "projects/" + FIREBASE.projectId + "/databases/(default)/documents";
+      const corpo = JSON.stringify({writes: [{
+        update: {name: base + "/visitas/" + rand(20), fields},
+        currentDocument: {exists: false},
+        updateTransforms: [{fieldPath: "em", setToServerValue: "REQUEST_TIME"}]
+      }]});
+      const url = API_FIRESTORE + "/v1/" + base + ":commit?key=" + encodeURIComponent(FIREBASE.apiKey);
+      const enviar = manter => fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: corpo, keepalive: manter, credentials: "omit"});
+      enviar(true).catch(() => enviar(false).catch(() => {}));
+    }catch(e){}
+  }
+  function iniciar(){
+    try{
+      if(sessionStorage.getItem(chAbriu) === "1") return;
+      sessionStorage.setItem(chAbriu, "1");
+    }catch(e){}
+    gravarEvento("abriu_cadastro");
+  }
+  function registrarInteracao(alvo){
+    const et = etapaDoAlvo(alvo);
+    if(!et) return;
+    ultimaEtapa = et;
+    try{ sessionStorage.setItem(chEtapa, et); }catch(e){}
+    if(!comecou && !enviado){
+      comecou = true;
+      try{ sessionStorage.setItem(chComecou, "1"); }catch(e){}
+      gravarEvento("comecou_cadastro", {etapa: et});
+    }
+  }
+  function marcarEnviado(){
+    if(enviado) return;
+    enviado = true;
+    try{ sessionStorage.setItem(chEnviou, "1"); }catch(e){}
+    gravarEvento("enviou_cadastro", {etapa: "enviar", modo: "novo"});
+  }
+  function registrarAbandono(){
+    if(!comecou || enviado) return;
+    const et = ultimaEtapa || "cidade";
+    if(abandonoEtapaEnviada === et) return;
+    abandonoEtapaEnviada = et;
+    try{ sessionStorage.setItem(chAband, et); }catch(e){}
+    gravarEvento("abandono_cadastro", {etapa: et});
+  }
+  ["input", "change"].forEach(ev => $("form").addEventListener(ev, e => registrarInteracao(e.target), true));
+  $("form").addEventListener("click", e => {
+    const b = e.target && e.target.closest ? e.target.closest("button, label") : null;
+    if(b) registrarInteracao(b);
+  }, true);
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") registrarAbandono(); });
+  window.addEventListener("pagehide", registrarAbandono);
+  return {iniciar, marcarEnviado};
+})();
+
 /* ---------- começo ---------- */
 $("textoAutoriza").textContent = TEXTO_AUTORIZACAO;
 preencherPaises($("fPais"));
 $("avisoDemo").hidden = !DEMO;
 carregarCidades();
+funilRapido.iniciar();
 </script>
 </body>
 </html>
 <!--
 ================================================================
  Cadastro rápido · Lista de Contatos de Músicos
- Arquivo: Cadastro_Rapido_Musicos_v5.1.html
+ Arquivo: Cadastro_Rapido_Musicos_v6.0.html
  No site: publique como cadastro-rapido.html, na mesma pasta do
  index.html e do cadastro.html (ela lê o contatos.json e o
  cidades.json de lá e manda para o cadastro.html quem quiser
  completar).
- Regras do Firestore: Firestore_Regras_Cadastros_v14.rules
+ Regras do Firestore: Firestore_Regras_Cadastros_v15.0.rules
  (publique ANTES desta página).
 ================================================================
  HISTÓRICO DE VERSÕES (mais recente primeiro)
+----------------------------------------------------------------
+v6.0 — 2026-12-08
+  - Analytics anônimo do funil do cadastro rápido (coleção "visitas",
+    regras v15.0): registra por sessão abriu_cadastro, comecou_cadastro,
+    enviou_cadastro e abandono_cadastro com a última etapa tocada
+    (Sua cidade, Seu WhatsApp, Seu Instagram ou Autorização/envio).
+  - Zero dados pessoais gravados; respeita ?naoContar=1 (mesma chave da
+    Lista), ?demo=1 e filtro simples de bots.
 ----------------------------------------------------------------
 v5.1 — 2026-11-29
   - Reforço da obrigatoriedade do Instagram (sem o @, o organizador

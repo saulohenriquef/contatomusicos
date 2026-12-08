@@ -1294,7 +1294,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v17.0";
+const VERSAO = "v18.0";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -4464,6 +4464,7 @@ function concluir(payload){
   finalizado = true;
   apagarRascunho();
   const foiEdicao = !!payload && !!edit;                  // quem abriu um cadastro para corrigir ouve "mudanças recebidas", mesmo que o cadastro ainda esperasse conferência
+  if(typeof funilCadastro === "object") funilCadastro.marcarEnviado(foiEdicao ? "edicao" : "novo");
   const primeiro = payload ? payload.contato.nome.split(" ")[0] : "";
   $("tituloSucesso").textContent = foiEdicao ? "Mudanças recebidas!" : "Cadastro recebido!";
   $("textoSucesso").textContent = (primeiro ? "Obrigado, " + primeiro + "! " : "Obrigado! ") +
@@ -4790,8 +4791,123 @@ $("baixarDemo").addEventListener("click", () => {
 });
 
 // ao sair da página (por exemplo, para abrir a câmera), guarda o rascunho na hora
-document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") salvarRascunho(); });
-window.addEventListener("pagehide", salvarRascunho);
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "hidden"){
+    salvarRascunho();
+    if(typeof funilCadastro === "object") funilCadastro.registrarAbandono();
+  }
+});
+window.addEventListener("pagehide", () => {
+  salvarRascunho();
+  if(typeof funilCadastro === "object") funilCadastro.registrarAbandono();
+});
+
+/* ---------- v18.0: analytics anônimo do funil de cadastro (coleção "visitas", regras v15.0) ----------
+   Registra só contagens anônimas por sessão (abriu -> começou -> enviou / abandonou + etapa em que parou).
+   Nenhum dado pessoal é enviado. Respeita ?naoContar=1 (mesma chave da Lista), ?demo=1 e filtro de bots. */
+const funilCadastro = (() => {
+  let naoContar = false;
+  try{
+    const q = new URLSearchParams(location.search);
+    if(q.has("naoContar")) localStorage.setItem("naoContarCliques", "1");
+    if(q.has("contar")) localStorage.removeItem("naoContarCliques");
+    naoContar = localStorage.getItem("naoContarCliques") === "1";
+  }catch(e){}
+  const ativo = () => !naoContar && !DEMO && CONFIGURADO && /^https?:$/.test(location.protocol) && !navigator.webdriver;
+  const rand = n => {
+    const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", b = new Uint8Array(n);
+    crypto.getRandomValues(b);
+    return Array.from(b, x => abc[x % abc.length]).join("");
+  };
+  const chSes = "cad.sessaoId", chAbriu = "cad.abriu", chComecou = "cad.comecou", chEnviou = "cad.enviou", chEtapa = "cad.etapa", chAband = "cad.abandEtapa";
+  let sessao = "";
+  try{
+    sessao = sessionStorage.getItem(chSes) || "";
+    if(!/^[A-Za-z0-9]{12,24}$/.test(sessao)){ sessao = rand(16); sessionStorage.setItem(chSes, sessao); }
+  }catch(e){ sessao = rand(16); }
+  let comecou = false, enviado = false, ultimaEtapa = "dados", abandonoEtapaEnviada = "";
+  try{
+    comecou = sessionStorage.getItem(chComecou) === "1";
+    enviado = sessionStorage.getItem(chEnviou) === "1";
+    ultimaEtapa = sessionStorage.getItem(chEtapa) || "dados";
+    abandonoEtapaEnviada = sessionStorage.getItem(chAband) || "";
+  }catch(e){}
+  const ETAPAS_VALIDAS = new Set(["busca", "dados", "cidade", "contato", "redes", "foto", "perfil", "enviar"]);
+  const MAPA_SECAO = {sBusca: "busca", t1: "dados", t2: "cidade", t3: "contato", t3b: "redes", t4: "foto", sFoto: "foto", tperfil: "perfil", t5: "enviar"};
+
+  function etapaDoAlvo(el){
+    if(!el || !el.closest) return "";
+    const sec = el.closest("section");
+    if(!sec) return "";
+    if(sec.id && MAPA_SECAO[sec.id]) return MAPA_SECAO[sec.id];
+    const lbl = sec.getAttribute("aria-labelledby") || "";
+    return MAPA_SECAO[lbl] || "";
+  }
+  function gravarEvento(tipo, extra){
+    try{
+      if(!ativo()) return;
+      const fields = {
+        tipo: {stringValue: tipo},
+        origem: {stringValue: "cadastro"},
+        sessao: {stringValue: sessao},
+        pagina: {stringValue: VERSAO}
+      };
+      if(extra && extra.etapa && ETAPAS_VALIDAS.has(extra.etapa)) fields.etapa = {stringValue: extra.etapa};
+      if(extra && (extra.modo === "novo" || extra.modo === "edicao")) fields.modo = {stringValue: extra.modo};
+      const base = "projects/" + FIREBASE.projectId + "/databases/(default)/documents";
+      const corpo = JSON.stringify({writes: [{
+        update: {name: base + "/visitas/" + rand(20), fields},
+        currentDocument: {exists: false},
+        updateTransforms: [{fieldPath: "em", setToServerValue: "REQUEST_TIME"}]
+      }]});
+      const url = API_FIRESTORE + "/v1/" + base + ":commit?key=" + encodeURIComponent(FIREBASE.apiKey);
+      const enviar = manter => fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: corpo, keepalive: manter, credentials: "omit"});
+      enviar(true).catch(() => enviar(false).catch(() => {}));
+    }catch(e){}
+  }
+  function iniciar(){
+    try{
+      if(sessionStorage.getItem(chAbriu) === "1") return;
+      sessionStorage.setItem(chAbriu, "1");
+    }catch(e){}
+    gravarEvento("abriu_cadastro");
+  }
+  function registrarInteracao(alvo){
+    const et = etapaDoAlvo(alvo);
+    if(!et) return;
+    ultimaEtapa = et;
+    try{ sessionStorage.setItem(chEtapa, et); }catch(e){}
+    if(!comecou && !enviado){
+      comecou = true;
+      try{ sessionStorage.setItem(chComecou, "1"); }catch(e){}
+      gravarEvento("comecou_cadastro", {etapa: et});
+    }
+  }
+  function marcarEnviado(modo){
+    if(enviado) return;
+    enviado = true;
+    try{ sessionStorage.setItem(chEnviou, "1"); }catch(e){}
+    gravarEvento("enviou_cadastro", {etapa: "enviar", modo: modo === "edicao" ? "edicao" : "novo"});
+  }
+  function registrarAbandono(){
+    if(!comecou || enviado) return;
+    const et = ETAPAS_VALIDAS.has(ultimaEtapa) ? ultimaEtapa : "dados";
+    if(abandonoEtapaEnviada === et) return;
+    abandonoEtapaEnviada = et;
+    try{ sessionStorage.setItem(chAband, et); }catch(e){}
+    gravarEvento("abandono_cadastro", {etapa: et});
+  }
+
+  ["input", "change"].forEach(ev => {
+    $("formulario").addEventListener(ev, e => registrarInteracao(e.target), true);
+    $("sBusca").addEventListener(ev, e => registrarInteracao(e.target), true);
+  });
+  $("formulario").addEventListener("click", e => {
+    const b = e.target && e.target.closest ? e.target.closest("button, label") : null;
+    if(b) registrarInteracao(b);
+  }, true);
+  return {iniciar, marcarEnviado, registrarAbandono};
+})();
 
 /* ---------- início ---------- */
 function iniciar(){
@@ -4833,13 +4949,14 @@ function iniciar(){
   }
 }
 iniciar();
+funilCadastro.iniciar();
 </script>
 </body>
 </html>
 <!--
 ================================================================
  CADASTRO DE MÚSICOS — LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Cadastro_Musicos_v17.0.html
+ Arquivo: Cadastro_Musicos_v18.0.html
  Dados:   cada cadastro vira um documento na pasta "cadastros" do
           Firestore (Firebase) do projeto, com o WhatsApp (só dígitos)
           como nome e status "pendente",
@@ -4851,6 +4968,16 @@ iniciar();
           FIREBASE vazio (ou ?demo=1 no endereço) a página não envia
           nada: fica em modo demonstração, como na v1.
 ================================================================
+
+v18.0 — 2026-12-08
+  - Analytics anônimo do funil de cadastro (coleção "visitas", regras v15.0):
+      * Registra apenas contagens anônimas por sessão: abriu o cadastro,
+        começou a preencher, enviou com sucesso (novo ou edição) e
+        abandono com a última etapa tocada (Já tem cadastro, Seus dados,
+        Onde você mora, Como falar com você, Redes sociais, Foto e recado,
+        Perfil completo ou Conferir e enviar).
+      * Zero dados pessoais gravados; respeita ?naoContar=1 (mesma chave
+        da Lista), ?demo=1 e filtro simples de bots.
 
 v17.0 — 2026-11-29
   - Correções:
