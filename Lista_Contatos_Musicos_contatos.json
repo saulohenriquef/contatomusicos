@@ -805,5 +805,16 @@
     "abcDisponibilidade": "nao",
     "instagram": "matheusdutracantor",
     "whatsapp": ""
+  },
+  {
+    "nome": "Joca Ferreira",
+    "categoria": "artista",
+    "foto": "joca-ferreira.jpg",
+    "cidades": ["São Sebastião do Paraíso/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "ferreirajoca",
+    "whatsapp": ""
   }
 ]
