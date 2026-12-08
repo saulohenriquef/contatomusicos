@@ -7,7 +7,10 @@
     "instrumentos": ["Acordeon", "Teclado", "VS Player"],
     "instagram": "saulohenriquef",
     "youtube": "https://www.youtube.com/@saulohenriquef",
-    "whatsapp": "35988089192"
+    "email": "saulohenriqueev@gmail.com",
+    "whatsapp": "35988089192",
+    "tipoWhatsapp": "Pessoal",
+    "telefones": [{ "rotulo": "Recuperação", "recuperacao": true, "cofre": "35988089192_0" }]
   },
   {
     "nome": "Zezé",
