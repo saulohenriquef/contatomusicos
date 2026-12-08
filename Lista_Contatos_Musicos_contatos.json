@@ -816,5 +816,38 @@
     "abcDisponibilidade": "nao",
     "instagram": "ferreirajoca",
     "whatsapp": ""
+  },
+  {
+    "nome": "Rodrigo e Barretto",
+    "categoria": "artista",
+    "foto": "rodrigo-e-barretto.jpg",
+    "cidades": ["São Sebastião do Paraíso/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "rodrigoebarretto",
+    "whatsapp": ""
+  },
+  {
+    "nome": "Rodrigo & Rafael",
+    "categoria": "artista",
+    "foto": "rodrigo-rafael.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "oficialrodrigoerafael2021",
+    "whatsapp": ""
+  },
+  {
+    "nome": "Gabriel Maia",
+    "categoria": "artista",
+    "foto": "gabriel-maia.jpg",
+    "cidades": ["Pratápolis/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "gabrielmaiacantor",
+    "whatsapp": ""
   }
 ]
