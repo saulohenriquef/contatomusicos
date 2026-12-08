@@ -794,5 +794,16 @@
     "ifcDisponibilidade": "sim",
     "instagram": "lucasesper_drummer",
     "whatsapp": "35998592664"
+  },
+  {
+    "nome": "Matheus Dutra",
+    "categoria": "artista",
+    "foto": "matheus-dutra.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "matheusdutracantor",
+    "whatsapp": ""
   }
 ]
