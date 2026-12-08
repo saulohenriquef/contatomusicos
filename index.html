@@ -730,12 +730,18 @@
     margin:0 0 12px; padding:10px 12px; border-radius:10px; font-size:.84rem; line-height:1.42;
     background:rgba(192,57,43,.08); border:1px solid rgba(192,57,43,.32);
   }
+  .modal-prot [hidden]{display:none !important}
   .modal-prot-abas{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px}
   .modal-prot-aba{
     padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--bg);
     color:var(--text); font:inherit; font-size:.82rem; font-weight:650; cursor:pointer;
   }
   .modal-prot-aba[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff}
+  .modal-prot-aba:disabled{
+    background:var(--line); color:var(--muted); border-color:var(--line);
+    opacity:.48; cursor:not-allowed; filter:grayscale(1);
+  }
+  .modal-prot-aba:disabled small{display:block; font-size:.68rem; font-weight:500; margin-top:2px}
   .modal-prot label.mp-campo{display:block; margin:10px 0 4px; font-size:.82rem; font-weight:650}
   .modal-prot input.mp-in{
     width:100%; padding:10px 11px; border-radius:10px; border:1px solid var(--line);
@@ -953,7 +959,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v30.2
+    Lista de Contatos de Músicos · v30.3
   </footer>
 </div>
 
@@ -1001,7 +1007,7 @@
       <button type="button" id="mpFechar" class="modal-prot-fechar" aria-label="Fechar">×</button>
     </div>
     <p id="mpAviso" class="modal-prot-aviso"></p>
-    <div id="mpAbas" class="modal-prot-abas" hidden>
+    <div id="mpAbas" class="modal-prot-abas">
       <button type="button" id="mpAbaCad" class="modal-prot-aba" aria-pressed="true">🎸 Sou cadastrado (senha)</button>
       <button type="button" id="mpAbaCpf" class="modal-prot-aba" aria-pressed="false">🪪 Sou de fora (CPF)</button>
     </div>
@@ -2090,7 +2096,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v30.2";
+const VERSAO_LISTA = "v30.3";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -2758,7 +2764,19 @@ const modalProt = (() => {
     $("mpAviso").textContent = ehRec
       ? "Atenção: este é um telefone de recuperação (parente ou contato de reserva) de " + c.nome + ", usado apenas em emergências ou perda de contato. Todo acesso fica registrado para segurança. Tem certeza de que deseja continuar?"
       : "Atenção: este é um telefone restrito de " + c.nome + ", liberado somente para profissionais cadastrados na lista em situações urgentes. O seu acesso ficará registrado. Tem certeza de que precisa visualizar este número?";
-    $("mpAbas").hidden = !ehRec;
+    $("mpAbas").hidden = false;
+    const btCpf = $("mpAbaCpf");
+    btCpf.disabled = !ehRec;
+    btCpf.textContent = "";
+    btCpf.append(document.createTextNode("🪪 Sou de fora (CPF)"));
+    if(!ehRec){
+      const sm = document.createElement("small");
+      sm.textContent = "Indisponível para restritos";
+      btCpf.appendChild(sm);
+      btCpf.title = "Números restritos são exclusivos para profissionais cadastrados na lista.";
+    }else{
+      btCpf.title = "Usar nome e CPF verificado para ver o telefone de recuperação";
+    }
     setAba("cad");
     $("mpIdent").value = "";
     $("mpSenha").value = "";
@@ -2778,7 +2796,7 @@ const modalProt = (() => {
   $("mpCancelar").addEventListener("click", fechar);
   $("modalProtegido").addEventListener("click", e => { if(e.target === $("modalProtegido")) fechar(); });
   $("mpAbaCad").addEventListener("click", () => setAba("cad"));
-  $("mpAbaCpf").addEventListener("click", () => setAba("cpf"));
+  $("mpAbaCpf").addEventListener("click", () => { if(!$("mpAbaCpf").disabled) setAba("cpf"); });
   $("mpVerSenha").addEventListener("click", () => { const s = $("mpSenha"); s.type = s.type === "password" ? "text" : "password"; });
   $("mpCpf").addEventListener("input", () => { $("mpCpf").value = formatarCpfInput($("mpCpf").value); });
   $("mpCopiar").addEventListener("click", async () => {
@@ -4422,7 +4440,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v30.2.html
+ Arquivo: Lista_Contatos_Musicos_v30.3.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -5282,6 +5300,15 @@ v30.2 — 2026-12-08
         "🔓 Desbloquear" (mantendo exatamente o mesmo visual), exigindo
         WhatsApp/@instagram cadastrado + senha (exclusivo para
         cadastrados, sem opção de CPF).
+
+v30.3 — 2026-12-08
+  - Correção no modal de telefones protegidos (#modalProtegido):
+      * Corrigido [hidden] dentro do modal (.modal-prot [hidden]) que
+        estava sendo sobrescrito por display:grid/flex.
+      * Para telefones Restritos, a opção "🪪 Sou de fora (CPF)" agora
+        aparece claramente em cinza desabilitada ("Indisponível para
+        restritos") e não clicável, evitando frustração e deixando claro
+        que números restritos são exclusivos para cadastrados com senha.
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
