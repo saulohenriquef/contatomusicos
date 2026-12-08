@@ -743,6 +743,7 @@
   .mp-btn-pri{background:var(--accent); color:#fff; border:1px solid var(--accent); padding:0 14px}
   .mp-btn-sec{background:transparent; color:var(--text); border:1px solid var(--line); padding:0 14px}
   button.btn.wpp{cursor:pointer; font:inherit}
+  .fones[data-modo="wpp"] .so-tel{display:none}
 </style>
 </head>
 <body>
@@ -939,7 +940,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v30.0
+    Lista de Contatos de Músicos · v30.1
   </footer>
 </div>
 
@@ -2015,15 +2016,15 @@ function fonesDoCartao(c){
   }
   return r.concat(listaTelefones(c));
 }
-// v30.0: quando o botão WhatsApp deve expandir igual ao botão de Telefone em vez de abrir direto
+// v30.0 / v30.1: quando o botão WhatsApp deve expandir (restritos e recuperação NÃO contam como outros telefones)
 function deveExpandirWhatsapp(c, fones){
   if(ehEmpresa(c)) return true;                                                 // 3.1: ENM expande em todos os casos
-  if(fones.length !== 1) return true;                                           // mais de 1 telefone (inclusive restrito/recuperação)
-  const unico = fones[0];
-  if(unico.restrito || unico.recuperacao) return true;
+  const publicos = fones.filter(t => !t.restrito && !t.recuperacao);            // v30.1: ignora restritos e recuperação na decisão do WhatsApp
+  if(publicos.length !== 1) return true;                                        // mais de 1 telefone público
+  const unico = publicos[0];
   if(!ehTipoPessoal(unico.rotulo)) return true;                                 // não pessoal (Comercial, Recados, Membro, etc.)
   if(String(unico.contato || "").trim()) return true;                           // "Falar com" preenchido
-  return false;                                                                 // certeza que é 1 único número pessoal -> abre direto!
+  return false;                                                                 // certeza que é 1 único número público pessoal -> abre direto!
 }
 // número do botão verde: o de cadastro; se ele estiver oculto, o primeiro outro número normal com WhatsApp
 function whatsDoCartao(c){
@@ -2076,7 +2077,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v30.0";
+const VERSAO_LISTA = "v30.1";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -2878,7 +2879,7 @@ function linhaTelefone(c, t, mostrarWppPrincipal){
     const chave = chaveDesbloqueio(c, t);
     const montarProtegido = () => {
       linha.textContent = "";
-      linha.className = "fone" + (t.restrito ? " fone-restrito" : "");
+      linha.className = "fone so-tel" + (t.restrito ? " fone-restrito" : "");
       const ja = telefonesDesbloqueados.get(chave);
       const r = document.createElement("span");
       r.className = "rotulo";
@@ -3478,21 +3479,22 @@ function criarCartao(c, estado = abertos, noBalao = false){
   const acoes = document.createElement("div");
   acoes.className = "actions";
 
-  // v30.0: telefones + comportamento inteligente do WhatsApp (expande para ENM, >1 tel, não-pessoal ou "Falar com")
+  // v30.0 / v30.1: telefones + WhatsApp inteligente (restritos e recuperação só aparecem no botão vermelho de telefone!)
   const fones = fonesDoCartao(c);
   const fonesNormaisERestr = fones.filter(t => !t.recuperacao);
   const fonesRec = fones.filter(t => t.recuperacao);
   const expandirWpp = deveExpandirWhatsapp(c, fones);
   let painelFones = null;
   let alternarFones = null;
-  const botoesFones = [];
+  let btTel = null, btWpp = null;
   if(fones.length){
     painelFones = document.createElement("div");
     painelFones.className = "fones"; painelFones.id = "fones-" + idCard;
     fonesNormaisERestr.forEach(t => painelFones.appendChild(linhaTelefone(c, t, expandirWpp)));
-    // Telefones de Recuperação aparecem separados abaixo como botão "🆘 Telefone de Recuperação"
+    // Telefones de Recuperação aparecem separados abaixo (somente no botão vermelho de telefone: .so-tel)
     fonesRec.forEach(t => {
       const wrapRec = document.createElement("div");
+      wrapRec.className = "so-tel";
       const desenharRec = () => {
         wrapRec.textContent = "";
         const ch = chaveDesbloqueio(c, t);
@@ -3526,21 +3528,28 @@ function criarCartao(c, estado = abertos, noBalao = false){
     bt.type = "button"; bt.className = "btn tel so-icone";
     bt.setAttribute("aria-controls", painelFones.id);
     bt.appendChild(criarIcone("i-fone"));
-    botoesFones.push(bt);
-    const aplicarFone = aberto => {
+    btTel = bt;
+    if(!estado.foneModo) estado.foneModo = new WeakMap();
+    const aplicarFone = (aberto, modo) => {
+      const m = modo || "tel";
       painelFones.hidden = !aberto;
-      botoesFones.forEach(b => b.setAttribute("aria-expanded", String(aberto)));
-      const rot = (aberto ? "Esconder o telefone de " : "Ver o telefone de ") + c.nome;
+      painelFones.dataset.modo = m;
+      bt.setAttribute("aria-expanded", String(aberto && m === "tel"));
+      if(btWpp) btWpp.setAttribute("aria-expanded", String(aberto && m === "wpp"));
+      const rot = (aberto && m === "tel" ? "Esconder o telefone de " : "Ver o telefone de ") + c.nome;
       bt.title = rot; bt.setAttribute("aria-label", rot);
     };
-    alternarFones = (origemClique) => {
-      const abrir = painelFones.hidden;
-      if(abrir) estado.fone.add(c); else estado.fone.delete(c);
-      if(abrir) registrarClique(c, origemClique || "telefone");
-      aplicarFone(abrir);
+    alternarFones = (modo) => {
+      const m = modo === "wpp" ? "wpp" : "tel";
+      const jaNesteModo = !painelFones.hidden && painelFones.dataset.modo === m;
+      const abrir = !jaNesteModo;
+      if(abrir){ estado.fone.add(c); estado.foneModo.set(c, m); }
+      else{ estado.fone.delete(c); estado.foneModo.delete(c); }
+      if(abrir) registrarClique(c, "telefone");
+      aplicarFone(abrir, m);
     };
-    aplicarFone(estado.fone.has(c));
-    bt.addEventListener("click", () => alternarFones("telefone"));
+    aplicarFone(estado.fone.has(c), estado.foneModo.get(c) || "tel");
+    bt.addEventListener("click", () => alternarFones("tel"));
     acoes.appendChild(bt);
   }
 
@@ -3550,12 +3559,12 @@ function criarCartao(c, estado = abertos, noBalao = false){
       const bw = document.createElement("button");
       bw.type = "button"; bw.className = "btn wpp";
       bw.setAttribute("aria-controls", painelFones.id);
-      bw.setAttribute("aria-expanded", String(!painelFones.hidden));
+      bw.setAttribute("aria-expanded", String(!painelFones.hidden && painelFones.dataset.modo === "wpp"));
       bw.innerHTML = ICONE_WPP + "<span></span>";
       bw.querySelector("span").textContent = "WhatsApp";
       bw.title = "Ver os telefones e WhatsApp de " + c.nome;
-      botoesFones.push(bw);
-      bw.addEventListener("click", () => alternarFones("telefone"));
+      btWpp = bw;
+      bw.addEventListener("click", () => alternarFones("wpp"));
       acoes.appendChild(bw);
     }else{
       const a = document.createElement("a");
@@ -4369,7 +4378,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v30.0.html
+ Arquivo: Lista_Contatos_Musicos_v30.1.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -5209,6 +5218,16 @@ v30.0 — 2026-12-08
         ("acessos_protegidos") antes de revelar o número; números restritos
         e de recuperação ficam fora do .vcf e nunca têm botão direto de
         WhatsApp (somente cópia).
+
+v30.1 — 2026-12-08
+  - Ajuste fino no botão WhatsApp x telefones Restritos e de Recuperação:
+      * Telefones Restritos e de Recuperação NÃO contam como "outros
+        telefones" para expandir o botão WhatsApp (se o contato tiver
+        apenas 1 telefone público pessoal + 1 restrito/recuperação, o
+        botão verde WhatsApp continua abrindo direto!).
+      * Quando o botão verde WhatsApp expande a lista de números,
+        telefones Restritos e de Recuperação ficam ocultos — eles
+        aparecem SOMENTE ao clicar no botão vermelho de telefone.
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
