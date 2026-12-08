@@ -849,5 +849,27 @@
     "abcDisponibilidade": "nao",
     "instagram": "gabrielmaiacantor",
     "whatsapp": ""
+  },
+  {
+    "nome": "Grupo Atitude Mais",
+    "categoria": "artista",
+    "foto": "grupo-atitude-mais.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "grupoatitudemais",
+    "whatsapp": ""
+  },
+  {
+    "nome": "Divino Samba",
+    "categoria": "artista",
+    "foto": "divino-samba.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "divino_samba",
+    "whatsapp": ""
   }
 ]
