@@ -935,7 +935,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v19.0
+    Cadastro de Músicos · Lista de Contatos de Músicos · v19.1
   </footer>
 </div>
 
@@ -1295,7 +1295,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v19.0";
+const VERSAO = "v19.1";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -4848,7 +4848,18 @@ const funilCadastro = (() => {
       if(/^[A-Za-z0-9_-]{3,16}$/.test(salvo)) convite = salvo;
     }
   }catch(e){}
-  const ativo = () => !naoContar && !DEMO && CONFIGURADO && /^https?:$/.test(location.protocol) && !navigator.webdriver;
+  const ehBotOuPrevia = () => {
+    try{
+      if(navigator.webdriver === true) return true;
+      const ua = String(navigator.userAgent || "");
+      if(!ua) return true;
+      if(/\b(facebookexternalhit|meta-externalagent|meta-externalfetcher|meta-webindexer|facebookcatalog|facebot|telegrambot|twitterbot|linkedinbot|slackbot|discordbot|skypeuripreview|applebot|googlebot|bingbot|duckduckbot|yandex|baiduspider|semrush|ahrefs|mj12bot|petalbot|bytespider|gptbot|claudebot|headlesschrome|phantomjs|puppeteer|playwright|selenium|lighthouse|pagespeed|gtmetrix|pingdom|uptimerobot|crawler|spider|slurp|embedly|linkpreview|iframely|microlink|unfurl|previewbot|curl|wget|python-requests|okhttp|axios|node-fetch)\b/i.test(ua)) return true;
+      if(/whatsapp\//i.test(ua)) return true;
+      if(window.screen && (screen.width === 0 || screen.height === 0)) return true;
+      return false;
+    }catch(e){ return false; }
+  };
+  const ativo = () => !naoContar && !DEMO && CONFIGURADO && /^https?:$/.test(location.protocol) && !ehBotOuPrevia();
   const rand = n => {
     const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", b = new Uint8Array(n);
     crypto.getRandomValues(b);
@@ -4902,16 +4913,101 @@ const funilCadastro = (() => {
       enviar(true).catch(() => enviar(false).catch(() => {}));
     }catch(e){}
   }
-  function iniciar(){
+  let abriuEnviado = false, vigiaAbertura = null;
+  try{ abriuEnviado = sessionStorage.getItem(chAbriu) === "1"; }catch(e){}
+  function enviarAbertura(){
+    if(abriuEnviado || !ativo()) return;
+    abriuEnviado = true;
+    if(vigiaAbertura){ vigiaAbertura.cancelar(); vigiaAbertura = null; }
     try{
       if(sessionStorage.getItem(chAbriu) === "1") return;
       sessionStorage.setItem(chAbriu, "1");
     }catch(e){}
     gravarEvento("abriu_cadastro");
   }
+  function iniciar(){
+    if(abriuEnviado || !ativo()) return;
+    let timer = 0, raf1 = 0, raf2 = 0, mouseIni = null;
+    const janelaVisivel = () =>
+      !document.prerendering &&
+      document.visibilityState === "visible" &&
+      (window.innerWidth || 0) >= 120 &&
+      (window.innerHeight || 0) >= 120;
+    const temFocoOuAtivacao = () => {
+      try{
+        if(typeof document.hasFocus === "function" && document.hasFocus()) return true;
+        if(navigator.userActivation && navigator.userActivation.hasBeenActive) return true;
+      }catch(e){}
+      return false;
+    };
+    const cancelarTimer = () => {
+      if(timer){ clearTimeout(timer); timer = 0; }
+      if(raf1 && typeof cancelAnimationFrame === "function"){ cancelAnimationFrame(raf1); raf1 = 0; }
+      if(raf2 && typeof cancelAnimationFrame === "function"){ cancelAnimationFrame(raf2); raf2 = 0; }
+    };
+    const cancelar = () => {
+      cancelarTimer();
+      document.removeEventListener("visibilitychange", aoMudarVis);
+      document.removeEventListener("prerenderingchange", aoMudarVis);
+      window.removeEventListener("focus", aoMudarVis);
+      window.removeEventListener("pagehide", cancelarTimer);
+      window.removeEventListener("pointerdown", aoGesto, true);
+      window.removeEventListener("touchstart", aoGesto, true);
+      window.removeEventListener("keydown", aoGesto, true);
+      window.removeEventListener("wheel", aoGesto, true);
+      window.removeEventListener("scroll", aoRolar, true);
+      window.removeEventListener("mousemove", aoMouse, true);
+    };
+    const confirmar = () => { if(!abriuEnviado && janelaVisivel()) enviarAbertura(); };
+    const aoGesto = e => { if(!abriuEnviado && (!e || e.isTrusted !== false)) confirmar(); };
+    const aoRolar = () => { if(!abriuEnviado && (window.scrollY || document.documentElement.scrollTop || 0) > 8) confirmar(); };
+    const aoMouse = e => {
+      if(abriuEnviado || !e || e.isTrusted === false) return;
+      if(!mouseIni){ mouseIni = {x: e.clientX, y: e.clientY}; return; }
+      if(Math.abs(e.clientX - mouseIni.x) + Math.abs(e.clientY - mouseIni.y) >= 16) confirmar();
+    };
+    const agendarEspera = () => {
+      cancelarTimer();
+      if(abriuEnviado || !ativo() || !janelaVisivel()) return;
+      const iniciarRelogio = () => {
+        if(abriuEnviado || !janelaVisivel()) return;
+        timer = setTimeout(() => {
+          timer = 0;
+          if(!abriuEnviado && janelaVisivel() && temFocoOuAtivacao()) confirmar();
+        }, 3500);
+      };
+      if(typeof requestAnimationFrame === "function"){
+        raf1 = requestAnimationFrame(() => {
+          raf1 = 0;
+          if(abriuEnviado || !janelaVisivel()) return;
+          raf2 = requestAnimationFrame(() => { raf2 = 0; iniciarRelogio(); });
+        });
+      }else{
+        iniciarRelogio();
+      }
+    };
+    const aoMudarVis = () => {
+      if(abriuEnviado) return;
+      if(janelaVisivel()) agendarEspera();
+      else cancelarTimer();
+    };
+    vigiaAbertura = {cancelar};
+    document.addEventListener("visibilitychange", aoMudarVis);
+    document.addEventListener("prerenderingchange", aoMudarVis);
+    window.addEventListener("focus", aoMudarVis);
+    window.addEventListener("pagehide", cancelarTimer);
+    window.addEventListener("pointerdown", aoGesto, {capture: true, passive: true});
+    window.addEventListener("touchstart", aoGesto, {capture: true, passive: true});
+    window.addEventListener("keydown", aoGesto, true);
+    window.addEventListener("wheel", aoGesto, {capture: true, passive: true});
+    window.addEventListener("scroll", aoRolar, {capture: true, passive: true});
+    window.addEventListener("mousemove", aoMouse, {capture: true, passive: true});
+    aoMudarVis();
+  }
   function registrarInteracao(alvo){
     const et = etapaDoAlvo(alvo);
     if(!et) return;
+    enviarAbertura();
     ultimaEtapa = et;
     try{ sessionStorage.setItem(chEtapa, et); }catch(e){}
     if(!comecou && !enviado){
@@ -4922,6 +5018,7 @@ const funilCadastro = (() => {
   }
   function marcarEnviado(modo){
     if(enviado) return;
+    enviarAbertura();
     enviado = true;
     try{ sessionStorage.setItem(chEnviou, "1"); }catch(e){}
     gravarEvento("enviou_cadastro", {etapa: "enviar", modo: modo === "edicao" ? "edicao" : "novo"});
@@ -4993,7 +5090,7 @@ funilCadastro.iniciar();
 <!--
 ================================================================
  CADASTRO DE MÚSICOS — LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Cadastro_Musicos_v19.0.html
+ Arquivo: Cadastro_Musicos_v19.1.html
  Dados:   cada cadastro vira um documento na pasta "cadastros" do
           Firestore (Firebase) do projeto, com o WhatsApp (só dígitos)
           como nome e status "pendente",
@@ -5005,6 +5102,17 @@ funilCadastro.iniciar();
           FIREBASE vazio (ou ?demo=1 no endereço) a página não envia
           nada: fica em modo demonstração, como na v1.
 ================================================================
+
+v19.1 — 2026-12-08
+  - Filtro anti-prévia e anti-prefetch no funil ("abriu_cadastro"):
+      * Ignora bots/pré-visualizadores de link (facebookexternalhit,
+        meta-external*, WhatsApp/, TelegramBot, etc.), telas zeradas e
+        pré-carregamentos ocultos (document.prerendering ou
+        document.visibilityState !== "visible").
+      * Só registra "abriu_cadastro" quando a página está realmente visível
+        e há interação humana OU 3,5 s contínuos visíveis em foco após
+        renderização real (requestAnimationFrame), evitando views falsas ao
+        enviar o link no Instagram DM ou WhatsApp.
 
 v19.0 — 2026-12-08
   - Empresas (ENM): ao escolher a categoria Empresa, o tipo do telefone

@@ -959,7 +959,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v30.3
+    Lista de Contatos de Músicos · v30.4
   </footer>
 </div>
 
@@ -2096,7 +2096,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v30.3";
+const VERSAO_LISTA = "v30.4";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -2169,10 +2169,104 @@ function registrarBuscaVazia(bruto){
   }catch(e){}
 }
 
-/* ---------- v29.0 / v29.1: analytics de visitas (abriu_lista, 1x por sessão) + convite opcional (?r=...) ---------- */
+/* ---------- v29.0 / v29.1 / v30.4: analytics de visitas (abriu_lista, 1x por sessão) + convite opcional (?r=...) + filtro anti-prévia/prefetch ---------- */
+function ehBotOuPreviaLista(){
+  try{
+    if(navigator.webdriver === true) return true;
+    const ua = String(navigator.userAgent || "");
+    if(!ua) return true;
+    if(/\b(facebookexternalhit|meta-externalagent|meta-externalfetcher|meta-webindexer|facebookcatalog|facebot|telegrambot|twitterbot|linkedinbot|slackbot|discordbot|skypeuripreview|applebot|googlebot|bingbot|duckduckbot|yandex|baiduspider|semrush|ahrefs|mj12bot|petalbot|bytespider|gptbot|claudebot|headlesschrome|phantomjs|puppeteer|playwright|selenium|lighthouse|pagespeed|gtmetrix|pingdom|uptimerobot|crawler|spider|slurp|embedly|linkpreview|iframely|microlink|unfurl|previewbot|curl|wget|python-requests|okhttp|axios|node-fetch)\b/i.test(ua)) return true;
+    if(/whatsapp\//i.test(ua)) return true;
+    if(window.screen && (screen.width === 0 || screen.height === 0)) return true;
+    return false;
+  }catch(e){ return false; }
+}
+function agendarConfirmacaoVisitaLista(aoConfirmar){
+  let feito = false, timer = 0, raf1 = 0, raf2 = 0, mouseIni = null;
+  const janelaVisivel = () =>
+    !document.prerendering &&
+    document.visibilityState === "visible" &&
+    (window.innerWidth || 0) >= 120 &&
+    (window.innerHeight || 0) >= 120;
+  const temFocoOuAtivacao = () => {
+    try{
+      if(typeof document.hasFocus === "function" && document.hasFocus()) return true;
+      if(navigator.userActivation && navigator.userActivation.hasBeenActive) return true;
+    }catch(e){}
+    return false;
+  };
+  const cancelarTimer = () => {
+    if(timer){ clearTimeout(timer); timer = 0; }
+    if(raf1 && typeof cancelAnimationFrame === "function"){ cancelAnimationFrame(raf1); raf1 = 0; }
+    if(raf2 && typeof cancelAnimationFrame === "function"){ cancelAnimationFrame(raf2); raf2 = 0; }
+  };
+  const limpar = () => {
+    cancelarTimer();
+    document.removeEventListener("visibilitychange", aoMudarVis);
+    document.removeEventListener("prerenderingchange", aoMudarVis);
+    window.removeEventListener("focus", aoMudarVis);
+    window.removeEventListener("pagehide", cancelarTimer);
+    window.removeEventListener("pointerdown", aoGesto, true);
+    window.removeEventListener("touchstart", aoGesto, true);
+    window.removeEventListener("keydown", aoGesto, true);
+    window.removeEventListener("wheel", aoGesto, true);
+    window.removeEventListener("scroll", aoRolar, true);
+    window.removeEventListener("mousemove", aoMouse, true);
+  };
+  const confirmar = () => {
+    if(feito || ehBotOuPreviaLista() || !janelaVisivel()) return false;
+    feito = true;
+    limpar();
+    aoConfirmar();
+    return true;
+  };
+  const aoGesto = e => { if(!feito && (!e || e.isTrusted !== false)) confirmar(); };
+  const aoRolar = () => { if(!feito && (window.scrollY || document.documentElement.scrollTop || 0) > 8) confirmar(); };
+  const aoMouse = e => {
+    if(feito || !e || e.isTrusted === false) return;
+    if(!mouseIni){ mouseIni = {x: e.clientX, y: e.clientY}; return; }
+    if(Math.abs(e.clientX - mouseIni.x) + Math.abs(e.clientY - mouseIni.y) >= 16) confirmar();
+  };
+  const agendarEspera = () => {
+    cancelarTimer();
+    if(feito || ehBotOuPreviaLista() || !janelaVisivel()) return;
+    const iniciarRelogio = () => {
+      if(feito || !janelaVisivel()) return;
+      timer = setTimeout(() => {
+        timer = 0;
+        if(!feito && janelaVisivel() && temFocoOuAtivacao()) confirmar();
+      }, 3500);
+    };
+    if(typeof requestAnimationFrame === "function"){
+      raf1 = requestAnimationFrame(() => {
+        raf1 = 0;
+        if(feito || !janelaVisivel()) return;
+        raf2 = requestAnimationFrame(() => { raf2 = 0; iniciarRelogio(); });
+      });
+    }else{
+      iniciarRelogio();
+    }
+  };
+  const aoMudarVis = () => {
+    if(feito) return;
+    if(janelaVisivel()) agendarEspera();
+    else cancelarTimer();
+  };
+  document.addEventListener("visibilitychange", aoMudarVis);
+  document.addEventListener("prerenderingchange", aoMudarVis);
+  window.addEventListener("focus", aoMudarVis);
+  window.addEventListener("pagehide", cancelarTimer);
+  window.addEventListener("pointerdown", aoGesto, {capture: true, passive: true});
+  window.addEventListener("touchstart", aoGesto, {capture: true, passive: true});
+  window.addEventListener("keydown", aoGesto, true);
+  window.addEventListener("wheel", aoGesto, {capture: true, passive: true});
+  window.addEventListener("scroll", aoRolar, {capture: true, passive: true});
+  window.addEventListener("mousemove", aoMouse, {capture: true, passive: true});
+  aoMudarVis();
+}
 function registrarVisitaLista(){
   try{
-    if(naoContarCliques || !FIREBASE.projectId || !FIREBASE.apiKey || !/^https?:$/.test(location.protocol) || navigator.webdriver) return;
+    if(naoContarCliques || !FIREBASE.projectId || !FIREBASE.apiKey || !/^https?:$/.test(location.protocol) || ehBotOuPreviaLista()) return;
     let convite = "";
     try{
       const q = new URLSearchParams(location.search);
@@ -2186,35 +2280,40 @@ function registrarVisitaLista(){
       }
     }catch(e){}
     const chEnv = "lista.visitaEnviada:" + (convite || "_"), chSes = "lista.sessaoId";
-    let sessao = "";
-    try{
-      if(sessionStorage.getItem(chEnv) === "1") return;
-      sessao = sessionStorage.getItem(chSes) || "";
-      if(!/^[A-Za-z0-9]{12,24}$/.test(sessao)){
-        sessao = idDoClique().slice(0, 16);
-        sessionStorage.setItem(chSes, sessao);
-      }
-      sessionStorage.setItem(chEnv, "1");
-    }catch(e){ sessao = idDoClique().slice(0, 16); }
-    const fields = {
-      tipo: {stringValue: "abriu_lista"},
-      origem: {stringValue: "lista"},
-      sessao: {stringValue: sessao},
-      pagina: {stringValue: (VERSAO_LISTA + (VISTA ? " " + VISTA.chave : "")).slice(0, 40)}
-    };
-    if(convite) fields.convite = {stringValue: convite};
-    const base = "projects/" + FIREBASE.projectId + "/databases/(default)/documents";
-    const corpo = JSON.stringify({writes: [{
-      update: {
-        name: base + "/visitas/" + idDoClique(),
-        fields
-      },
-      currentDocument: {exists: false},
-      updateTransforms: [{fieldPath: "em", setToServerValue: "REQUEST_TIME"}]
-    }]});
-    const url = "https://firestore.googleapis.com/v1/" + base + ":commit?key=" + encodeURIComponent(FIREBASE.apiKey);
-    const enviar = manter => fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: corpo, keepalive: manter});
-    enviar(true).catch(() => enviar(false).catch(() => {}));
+    try{ if(sessionStorage.getItem(chEnv) === "1") return; }catch(e){}
+    agendarConfirmacaoVisitaLista(() => {
+      try{
+        let sessao = "";
+        try{
+          if(sessionStorage.getItem(chEnv) === "1") return;
+          sessao = sessionStorage.getItem(chSes) || "";
+          if(!/^[A-Za-z0-9]{12,24}$/.test(sessao)){
+            sessao = idDoClique().slice(0, 16);
+            sessionStorage.setItem(chSes, sessao);
+          }
+          sessionStorage.setItem(chEnv, "1");
+        }catch(e){ sessao = idDoClique().slice(0, 16); }
+        const fields = {
+          tipo: {stringValue: "abriu_lista"},
+          origem: {stringValue: "lista"},
+          sessao: {stringValue: sessao},
+          pagina: {stringValue: (VERSAO_LISTA + (VISTA ? " " + VISTA.chave : "")).slice(0, 40)}
+        };
+        if(convite) fields.convite = {stringValue: convite};
+        const base = "projects/" + FIREBASE.projectId + "/databases/(default)/documents";
+        const corpo = JSON.stringify({writes: [{
+          update: {
+            name: base + "/visitas/" + idDoClique(),
+            fields
+          },
+          currentDocument: {exists: false},
+          updateTransforms: [{fieldPath: "em", setToServerValue: "REQUEST_TIME"}]
+        }]});
+        const url = "https://firestore.googleapis.com/v1/" + base + ":commit?key=" + encodeURIComponent(FIREBASE.apiKey);
+        const enviar = manter => fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: corpo, keepalive: manter});
+        enviar(true).catch(() => enviar(false).catch(() => {}));
+      }catch(e){}
+    });
   }catch(e){}
 }
 registrarVisitaLista();
@@ -4440,7 +4539,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v30.3.html
+ Arquivo: Lista_Contatos_Musicos_v30.4.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -5309,6 +5408,18 @@ v30.3 — 2026-12-08
         aparece claramente em cinza desabilitada ("Indisponível para
         restritos") e não clicável, evitando frustração e deixando claro
         que números restritos são exclusivos para cadastrados com senha.
+
+v30.4 — 2026-12-08
+  - Filtro anti-prévia e anti-prefetch na contagem de visitas ("abriu_lista"):
+      * Ignora bots/pré-visualizadores de link (facebookexternalhit,
+        meta-external*, WhatsApp/, TelegramBot, etc.), telas zeradas e
+        carregamentos em segundo plano (document.prerendering ou
+        document.visibilityState !== "visible").
+      * Só confirma a visualização quando a página está realmente visível
+        e há interação humana (toque, rolagem, clique, tecla, movimento do
+        mouse) OU 3,5 s contínuos visíveis em foco após renderização real
+        (requestAnimationFrame), evitando views falsas ao enviar links no
+        Instagram DM, WhatsApp ou pré-carregamento de navegador.
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
