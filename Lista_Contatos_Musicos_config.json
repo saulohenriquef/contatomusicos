@@ -1,0 +1,20 @@
+{
+  "formato": "config-lista",
+  "versao": 1,
+  "logoMarcaDagua": false,
+  "opacidadeMarcaDagua": 10,
+  "opacidadeMarcaDaguaEscuro": 13,
+  "tamanhoMarcaDagua": 100,
+  "tamanhoLogoPequena": 100,
+  "corPorNome": true,
+  "padraoOriginal": {
+    "logoMarcaDagua": true,
+    "opacidadeMarcaDagua": 10,
+    "opacidadeMarcaDaguaEscuro": 13,
+    "tamanhoMarcaDagua": 100,
+    "tamanhoLogoPequena": 100,
+    "corPorNome": true
+  },
+  "atualizadoEm": "2026-12-08T19:07:05-03:00",
+  "atualizadoPor": "Painel_Contatos_v35.2"
+}
