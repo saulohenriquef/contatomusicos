@@ -496,18 +496,20 @@
   html.modo-previa .lateral, html.modo-previa footer, html.modo-previa #tituloLista, html.modo-previa #vazio{display:none !important}
   html.modo-previa .wrap{display:block; max-width:none; margin:0; padding:3px 3px 6px}
   html.modo-previa #lista{display:block; margin:0}
-  /* ---------- v21: a logo recortada, embaixo da foto (o "Perfil completo" desce) ---------- */
-  .logo-contato{display:flex; flex:none; align-items:center; justify-content:center; width:60px; height:40px; margin:8px -6px 0; padding:0;
+  /* ---------- v21 / v31.1: a logo recortada, embaixo da foto (escala configurável via --logo-escala, padrão 1 = 60x40px) ---------- */
+  li.card.tem-logo{grid-template-columns:max(48px, calc(60px * var(--logo-escala, 1) - 12px)) 1fr}
+  li.card.tem-logo .coluna-foto{width:max(48px, calc(60px * var(--logo-escala, 1) - 12px))}
+  .logo-contato{display:flex; flex:none; align-items:center; justify-content:center; width:calc(60px * var(--logo-escala, 1)); height:calc(40px * var(--logo-escala, 1)); margin:8px -6px 0; padding:0;
     border:0; background:none; cursor:zoom-in; -webkit-tap-highlight-color:transparent}
-  .logo-contato img{display:block; max-width:60px; max-height:40px; object-fit:contain; filter:drop-shadow(0 0 .6px rgba(0,0,0,.45))}
+  .logo-contato img{display:block; max-width:calc(60px * var(--logo-escala, 1)); max-height:calc(40px * var(--logo-escala, 1)); object-fit:contain; filter:drop-shadow(0 0 .6px rgba(0,0,0,.45))}
   .logo-contato:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:6px}
   @media (prefers-color-scheme: dark){ .logo-contato img{filter:drop-shadow(0 0 .8px rgba(255,255,255,.6))} }
   .foto-zoom.e-logo img{background:#e9e7e2; padding:18px; box-sizing:border-box}
-  /* ---------- v24: a logo como marca d'água: grande e clarinha, no meio do cartão, atrás do texto ---------- */
+  /* ---------- v24 / v31.1: a logo como marca d'água: grande e clarinha, no meio do cartão, atrás do texto (escala padrão 1 = 100%) ---------- */
   li.card.tem-marca{position:relative; isolation:isolate}
   .marca-dagua{position:absolute; inset:0; z-index:-1; display:flex; align-items:center; justify-content:center;
     pointer-events:none; overflow:hidden; border-radius:inherit}
-  .marca-dagua img{display:block; max-width:min(66%, 260px); max-height:min(78%, 130px); object-fit:contain; opacity:var(--marca-opacidade, .10)}
+  .marca-dagua img{display:block; max-width:min(calc(66% * var(--marca-escala, 1)), calc(260px * var(--marca-escala, 1)), 96%); max-height:min(calc(78% * var(--marca-escala, 1)), calc(130px * var(--marca-escala, 1)), 94%); object-fit:contain; opacity:var(--marca-opacidade, .10)}
   @media (prefers-color-scheme: dark){ .marca-dagua img{opacity:var(--marca-opacidade-escuro, .13)} }
   /* ---------- v23: a lista travada num instrumento (?so=acordeonistas): sem abas nem filtros ---------- */
   html.vista-travada .abas, html.vista-travada #atuacoes, html.vista-travada #abrirFiltros,
@@ -959,7 +961,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v31.0
+    Lista de Contatos de Músicos · v31.1
   </footer>
 </div>
 
@@ -1644,11 +1646,15 @@ function aplicarConfigLista(cfg){
   if(!cfg || typeof cfg !== "object") return;
   if(typeof cfg.logoMarcaDagua === "boolean") LOGO_MARCA_DAGUA = cfg.logoMarcaDagua;
   if(typeof cfg.corPorNome === "boolean") COR_POR_NOME = cfg.corPorNome;
-  const limitarOp = (v, min, max) => Number.isFinite(Number(v)) ? Math.min(max, Math.max(min, Number(v))) : null;
-  const opClaro = limitarOp(cfg.opacidadeMarcaDagua, 3, 45);
-  const opEscuro = limitarOp(cfg.opacidadeMarcaDaguaEscuro, 3, 50);
+  const limitar = (v, min, max) => Number.isFinite(Number(v)) ? Math.min(max, Math.max(min, Number(v))) : null;
+  const opClaro = limitar(cfg.opacidadeMarcaDagua, 3, 45);
+  const opEscuro = limitar(cfg.opacidadeMarcaDaguaEscuro, 3, 50);
+  const tamMarca = limitar(cfg.tamanhoMarcaDagua, 40, 180);
+  const tamPeq = limitar(cfg.tamanhoLogoPequena, 60, 180);
   if(opClaro !== null) document.documentElement.style.setProperty("--marca-opacidade", (opClaro / 100).toFixed(2));
   if(opEscuro !== null) document.documentElement.style.setProperty("--marca-opacidade-escuro", (opEscuro / 100).toFixed(2));
+  if(tamMarca !== null) document.documentElement.style.setProperty("--marca-escala", (tamMarca / 100).toFixed(2));
+  if(tamPeq !== null) document.documentElement.style.setProperty("--logo-escala", (tamPeq / 100).toFixed(2));
 }
 async function carregarConfigLista(){
   try{
@@ -2115,7 +2121,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v31.0";
+const VERSAO_LISTA = "v31.1";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -4559,7 +4565,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v31.0.html
+ Arquivo: Lista_Contatos_Musicos_v31.1.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -5452,6 +5458,15 @@ v31.0 — 2026-12-08
       * Cor própria por nome nas iniciais quando não há foto (corPorNome).
       * Se o arquivo config.json ainda não existir no repositório, mantém
         automaticamente todos os padrões atuais sem erro.
+
+v31.1 — 2026-12-08
+  - Tamanho configurável da logo via Lista_Contatos_Musicos_config.json
+    (mantendo 100% como padrão original exato de hoje):
+      * Modo marca d'água: tamanhoMarcaDagua (40%–180%, padrão 100% via
+        --marca-escala).
+      * Modo logo pequena embaixo da foto: tamanhoLogoPequena (60%–180%,
+        padrão 100% via --logo-escala), ajustando automaticamente a coluna
+        da foto quando ampliada para nunca sobrepor o texto do cartão.
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
