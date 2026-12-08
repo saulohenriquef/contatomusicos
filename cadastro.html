@@ -1294,7 +1294,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v18.0";
+const VERSAO = "v18.1";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -4802,16 +4802,25 @@ window.addEventListener("pagehide", () => {
   if(typeof funilCadastro === "object") funilCadastro.registrarAbandono();
 });
 
-/* ---------- v18.0: analytics anônimo do funil de cadastro (coleção "visitas", regras v15.0) ----------
+/* ---------- v18.0 / v18.1: analytics anônimo do funil de cadastro + link individual (?r=..., regras v15.1) ----------
    Registra só contagens anônimas por sessão (abriu -> começou -> enviou / abandonou + etapa em que parou).
-   Nenhum dado pessoal é enviado. Respeita ?naoContar=1 (mesma chave da Lista), ?demo=1 e filtro de bots. */
+   Quando aberto via link individual (?r=48291), envia apenas o código curto no campo "convite" (sem dados pessoais).
+   Respeita ?naoContar=1 (mesma chave da Lista), ?demo=1 e filtro de bots. */
 const funilCadastro = (() => {
-  let naoContar = false;
+  let naoContar = false, convite = "";
   try{
     const q = new URLSearchParams(location.search);
     if(q.has("naoContar")) localStorage.setItem("naoContarCliques", "1");
     if(q.has("contar")) localStorage.removeItem("naoContarCliques");
     naoContar = localStorage.getItem("naoContarCliques") === "1";
+    const bruto = String(q.get("r") || q.get("convite") || "").trim();
+    if(/^[A-Za-z0-9_-]{3,16}$/.test(bruto)){
+      convite = bruto;
+      sessionStorage.setItem("convite.codigo", convite);
+    }else{
+      const salvo = sessionStorage.getItem("convite.codigo") || "";
+      if(/^[A-Za-z0-9_-]{3,16}$/.test(salvo)) convite = salvo;
+    }
   }catch(e){}
   const ativo = () => !naoContar && !DEMO && CONFIGURADO && /^https?:$/.test(location.protocol) && !navigator.webdriver;
   const rand = n => {
@@ -4819,7 +4828,8 @@ const funilCadastro = (() => {
     crypto.getRandomValues(b);
     return Array.from(b, x => abc[x % abc.length]).join("");
   };
-  const chSes = "cad.sessaoId", chAbriu = "cad.abriu", chComecou = "cad.comecou", chEnviou = "cad.enviou", chEtapa = "cad.etapa", chAband = "cad.abandEtapa";
+  const pref = "cad." + (convite || "_") + ".";
+  const chSes = pref + "sessaoId", chAbriu = pref + "abriu", chComecou = pref + "comecou", chEnviou = pref + "enviou", chEtapa = pref + "etapa", chAband = pref + "abandEtapa";
   let sessao = "";
   try{
     sessao = sessionStorage.getItem(chSes) || "";
@@ -4852,6 +4862,7 @@ const funilCadastro = (() => {
         sessao: {stringValue: sessao},
         pagina: {stringValue: VERSAO}
       };
+      if(convite) fields.convite = {stringValue: convite};
       if(extra && extra.etapa && ETAPAS_VALIDAS.has(extra.etapa)) fields.etapa = {stringValue: extra.etapa};
       if(extra && (extra.modo === "novo" || extra.modo === "edicao")) fields.modo = {stringValue: extra.modo};
       const base = "projects/" + FIREBASE.projectId + "/databases/(default)/documents";
@@ -4956,7 +4967,7 @@ funilCadastro.iniciar();
 <!--
 ================================================================
  CADASTRO DE MÚSICOS — LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Cadastro_Musicos_v18.0.html
+ Arquivo: Cadastro_Musicos_v18.1.html
  Dados:   cada cadastro vira um documento na pasta "cadastros" do
           Firestore (Firebase) do projeto, com o WhatsApp (só dígitos)
           como nome e status "pendente",
@@ -4968,6 +4979,15 @@ funilCadastro.iniciar();
           FIREBASE vazio (ou ?demo=1 no endereço) a página não envia
           nada: fica em modo demonstração, como na v1.
 ================================================================
+
+v18.1 — 2026-12-08
+  - Suporte a links individuais rastreados (?r=<codigo> ou ?convite=<codigo>,
+    regras v15.1):
+      * Quando aberto por um link individual gerado no Painel v33.2, guarda
+        o código curto na sessão e envia o campo opcional "convite" nos
+        eventos do funil (abriu, começou, enviou ou desistiu + etapa).
+      * Herda o código automaticamente se a pessoa veio do Cadastro Rápido
+        na mesma aba. Link normal continua 100% igual.
 
 v18.0 — 2026-12-08
   - Analytics anônimo do funil de cadastro (coleção "visitas", regras v15.0):

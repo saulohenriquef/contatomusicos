@@ -1936,7 +1936,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v29.0";
+const VERSAO_LISTA = "v29.1";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -2009,11 +2009,23 @@ function registrarBuscaVazia(bruto){
   }catch(e){}
 }
 
-/* ---------- v29.0: analytics de visitas (abriu_lista, 1x por sessão) ---------- */
+/* ---------- v29.0 / v29.1: analytics de visitas (abriu_lista, 1x por sessão) + convite opcional (?r=...) ---------- */
 function registrarVisitaLista(){
   try{
     if(naoContarCliques || !FIREBASE.projectId || !FIREBASE.apiKey || !/^https?:$/.test(location.protocol) || navigator.webdriver) return;
-    const chEnv = "lista.visitaEnviada", chSes = "lista.sessaoId";
+    let convite = "";
+    try{
+      const q = new URLSearchParams(location.search);
+      const bruto = String(q.get("r") || q.get("convite") || "").trim();
+      if(/^[A-Za-z0-9_-]{3,16}$/.test(bruto)){
+        convite = bruto;
+        sessionStorage.setItem("convite.codigo", convite);
+      }else{
+        const salvo = sessionStorage.getItem("convite.codigo") || "";
+        if(/^[A-Za-z0-9_-]{3,16}$/.test(salvo)) convite = salvo;
+      }
+    }catch(e){}
+    const chEnv = "lista.visitaEnviada:" + (convite || "_"), chSes = "lista.sessaoId";
     let sessao = "";
     try{
       if(sessionStorage.getItem(chEnv) === "1") return;
@@ -2024,16 +2036,18 @@ function registrarVisitaLista(){
       }
       sessionStorage.setItem(chEnv, "1");
     }catch(e){ sessao = idDoClique().slice(0, 16); }
+    const fields = {
+      tipo: {stringValue: "abriu_lista"},
+      origem: {stringValue: "lista"},
+      sessao: {stringValue: sessao},
+      pagina: {stringValue: (VERSAO_LISTA + (VISTA ? " " + VISTA.chave : "")).slice(0, 40)}
+    };
+    if(convite) fields.convite = {stringValue: convite};
     const base = "projects/" + FIREBASE.projectId + "/databases/(default)/documents";
     const corpo = JSON.stringify({writes: [{
       update: {
         name: base + "/visitas/" + idDoClique(),
-        fields: {
-          tipo: {stringValue: "abriu_lista"},
-          origem: {stringValue: "lista"},
-          sessao: {stringValue: sessao},
-          pagina: {stringValue: (VERSAO_LISTA + (VISTA ? " " + VISTA.chave : "")).slice(0, 40)}
-        }
+        fields
       },
       currentDocument: {exists: false},
       updateTransforms: [{fieldPath: "em", setToServerValue: "REQUEST_TIME"}]
@@ -3890,7 +3904,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v29.0.html
+ Arquivo: Lista_Contatos_Musicos_v29.1.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -4700,6 +4714,13 @@ v29.0 — 2026-12-08
         modo prévia e filtro simples de bots.
       * Exibido no Painel v33.0 (Analytics & Dashboard) junto com o funil
         das páginas de cadastro.
+
+v29.1 — 2026-12-08
+  - Suporte a links individuais rastreados (?r=<codigo> ou ?convite=<codigo>,
+    regras v15.1):
+      * Quando aberto por um link individual gerado no Painel v33.2, guarda
+        o código curto na sessão e envia o campo opcional "convite" junto
+        com a visita (link normal continua idêntico, sem esse campo).
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento

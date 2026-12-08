@@ -230,7 +230,7 @@
 const $ = id => document.getElementById(id);
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v6.0";
+const VERSAO = "v6.1";
 const PAGINA = "Cadastro_Rapido_Musicos_" + VERSAO;
 // o mesmo Firebase da página de cadastro completo (estes dados não são segredo; quem protege o banco são as regras do Firestore,
 // arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página). Vazio, ou ?demo=1 no endereço = modo demonstração.
@@ -816,14 +816,22 @@ $("form").addEventListener("submit", async e => {
 });
 $("fAutoriza").addEventListener("change", () => $("rotAutoriza").classList.remove("invalido"));
 
-/* ---------- v6.0: analytics anônimo do funil do cadastro rápido (coleção "visitas", regras v15.0) ---------- */
+/* ---------- v6.0 / v6.1: analytics anônimo do funil do cadastro rápido + link individual (?r=..., regras v15.1) ---------- */
 const funilRapido = (() => {
-  let naoContar = false;
+  let naoContar = false, convite = "";
   try{
     const q = new URLSearchParams(location.search);
     if(q.has("naoContar")) localStorage.setItem("naoContarCliques", "1");
     if(q.has("contar")) localStorage.removeItem("naoContarCliques");
     naoContar = localStorage.getItem("naoContarCliques") === "1";
+    const bruto = String(q.get("r") || q.get("convite") || "").trim();
+    if(/^[A-Za-z0-9_-]{3,16}$/.test(bruto)){
+      convite = bruto;
+      sessionStorage.setItem("convite.codigo", convite);
+    }else{
+      const salvo = sessionStorage.getItem("convite.codigo") || "";
+      if(/^[A-Za-z0-9_-]{3,16}$/.test(salvo)) convite = salvo;
+    }
   }catch(e){}
   const ativo = () => !naoContar && !DEMO && CONFIGURADO && /^https?:$/.test(location.protocol) && !navigator.webdriver;
   const rand = n => {
@@ -831,7 +839,8 @@ const funilRapido = (() => {
     crypto.getRandomValues(b);
     return Array.from(b, x => abc[x % abc.length]).join("");
   };
-  const chSes = "cadRap.sessaoId", chAbriu = "cadRap.abriu", chComecou = "cadRap.comecou", chEnviou = "cadRap.enviou", chEtapa = "cadRap.etapa", chAband = "cadRap.abandEtapa";
+  const pref = "cadRap." + (convite || "_") + ".";
+  const chSes = pref + "sessaoId", chAbriu = pref + "abriu", chComecou = pref + "comecou", chEnviou = pref + "enviou", chEtapa = pref + "etapa", chAband = pref + "abandEtapa";
   let sessao = "";
   try{
     sessao = sessionStorage.getItem(chSes) || "";
@@ -863,6 +872,7 @@ const funilRapido = (() => {
         sessao: {stringValue: sessao},
         pagina: {stringValue: VERSAO}
       };
+      if(convite) fields.convite = {stringValue: convite};
       if(extra && extra.etapa) fields.etapa = {stringValue: extra.etapa};
       if(extra && extra.modo) fields.modo = {stringValue: extra.modo};
       const base = "projects/" + FIREBASE.projectId + "/databases/(default)/documents";
@@ -930,15 +940,21 @@ funilRapido.iniciar();
 <!--
 ================================================================
  Cadastro rápido · Lista de Contatos de Músicos
- Arquivo: Cadastro_Rapido_Musicos_v6.0.html
+ Arquivo: Cadastro_Rapido_Musicos_v6.1.html
  No site: publique como cadastro-rapido.html, na mesma pasta do
  index.html e do cadastro.html (ela lê o contatos.json e o
  cidades.json de lá e manda para o cadastro.html quem quiser
  completar).
- Regras do Firestore: Firestore_Regras_Cadastros_v15.0.rules
+ Regras do Firestore: Firestore_Regras_Cadastros_v15.1.rules
  (publique ANTES desta página).
 ================================================================
  HISTÓRICO DE VERSÕES (mais recente primeiro)
+----------------------------------------------------------------
+v6.1 — 2026-12-08
+  - Suporte a links individuais rastreados (?r=<codigo> ou ?convite=<codigo>,
+    regras v15.1): envia o campo opcional "convite" nos eventos do funil e
+    preserva o código na sessão caso a pessoa clique em "Fazer o cadastro
+    completo". Link normal continua 100% igual.
 ----------------------------------------------------------------
 v6.0 — 2026-12-08
   - Analytics anônimo do funil do cadastro rápido (coleção "visitas",
