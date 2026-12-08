@@ -668,11 +668,24 @@
     .destaque-editar{border-top-color:rgba(250,204,21,.34); color:#f6e29c}
     .btn-editar-destaque{background:#facc15; color:#1c1402; border-color:#fde047}
   }
-  /* ---------- v30.0: telefones restritos (efeito pixelado + cadeado), recuperação e modal de desbloqueio ---------- */
+  /* ---------- v30.0 / v30.2: telefones restritos (ocultos atrás de cadeado discreto ao lado do .vcf), recuperação e modal ---------- */
   .fone-restrito{
     background:repeating-conic-gradient(rgba(128,128,128,.08) 0% 25%, transparent 0% 50%) 50% / 10px 10px;
-    border-style:dashed;
+    border:1px dashed var(--line); border-radius:10px; padding:7px 10px;
   }
+  .fones-rodape{display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:9px}
+  .fones-rodape .vcard-btn{margin-top:0}
+  .btn-cadeado-discreto{
+    display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0;
+    border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--muted);
+    opacity:.62; cursor:pointer; transition:opacity .15s, border-color .15s, color .15s, background-color .15s;
+  }
+  .btn-cadeado-discreto:hover, .btn-cadeado-discreto[aria-expanded="true"]{
+    opacity:1; border-color:var(--accent); color:var(--accent); background:var(--accent-soft, rgba(180,83,26,.10));
+  }
+  .btn-cadeado-discreto svg{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .restritos-box{margin-top:8px; display:flex; flex-direction:column; gap:6px}
+  .restritos-box[hidden]{display:none !important}
   .fone-pixelado{
     display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:7px;
     font-family:ui-monospace,Consolas,monospace; font-size:.92rem; letter-spacing:.08em;
@@ -940,7 +953,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v30.1
+    Lista de Contatos de Músicos · v30.2
   </footer>
 </div>
 
@@ -2077,7 +2090,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v30.1";
+const VERSAO_LISTA = "v30.2";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -3479,9 +3492,10 @@ function criarCartao(c, estado = abertos, noBalao = false){
   const acoes = document.createElement("div");
   acoes.className = "actions";
 
-  // v30.0 / v30.1: telefones + WhatsApp inteligente (restritos e recuperação só aparecem no botão vermelho de telefone!)
+  // v30.0 / v30.1 / v30.2: telefones + WhatsApp inteligente + restritos ocultos atrás de cadeado discreto ao lado do .vcf
   const fones = fonesDoCartao(c);
-  const fonesNormaisERestr = fones.filter(t => !t.recuperacao);
+  const fonesPublicos = fones.filter(t => !t.restrito && !t.recuperacao);
+  const fonesRestr = fones.filter(t => t.restrito && !t.recuperacao);
   const fonesRec = fones.filter(t => t.recuperacao);
   const expandirWpp = deveExpandirWhatsapp(c, fones);
   let painelFones = null;
@@ -3490,7 +3504,7 @@ function criarCartao(c, estado = abertos, noBalao = false){
   if(fones.length){
     painelFones = document.createElement("div");
     painelFones.className = "fones"; painelFones.id = "fones-" + idCard;
-    fonesNormaisERestr.forEach(t => painelFones.appendChild(linhaTelefone(c, t, expandirWpp)));
+    fonesPublicos.forEach(t => painelFones.appendChild(linhaTelefone(c, t, expandirWpp)));
     // Telefones de Recuperação aparecem separados abaixo (somente no botão vermelho de telefone: .so-tel)
     fonesRec.forEach(t => {
       const wrapRec = document.createElement("div");
@@ -3515,14 +3529,44 @@ function criarCartao(c, estado = abertos, noBalao = false){
       desenharRec();
       painelFones.appendChild(wrapRec);
     });
-    if(fones.some(t => !t.restrito && !t.recuperacao && t.numero)){
-      const bVcf = document.createElement("button");
-      bVcf.type = "button"; bVcf.className = "vcard-btn";
-      bVcf.appendChild(criarIcone("i-vcard"));
-      bVcf.append("Salvar na agenda (.vcf)");
-      bVcf.setAttribute("aria-label", "Salvar " + c.nome + " na agenda (.vcf)");
-      bVcf.addEventListener("click", () => baixarVCard(c));
-      painelFones.appendChild(bVcf);
+    const temVcf = fonesPublicos.some(t => !!t.numero);
+    let restritosBox = null;
+    if(temVcf || fonesRestr.length){
+      const rodape = document.createElement("div");
+      rodape.className = "fones-rodape";
+      if(temVcf){
+        const bVcf = document.createElement("button");
+        bVcf.type = "button"; bVcf.className = "vcard-btn";
+        bVcf.appendChild(criarIcone("i-vcard"));
+        bVcf.append("Salvar na agenda (.vcf)");
+        bVcf.setAttribute("aria-label", "Salvar " + c.nome + " na agenda (.vcf)");
+        bVcf.addEventListener("click", () => baixarVCard(c));
+        rodape.appendChild(bVcf);
+      }
+      if(fonesRestr.length){
+        restritosBox = document.createElement("div");
+        restritosBox.className = "restritos-box so-tel";
+        restritosBox.id = "restritos-" + idCard;
+        restritosBox.hidden = true;
+        fonesRestr.forEach(t => restritosBox.appendChild(linhaTelefone(c, t, false)));
+
+        const bCad = document.createElement("button");
+        bCad.type = "button";
+        bCad.className = "btn-cadeado-discreto so-tel";
+        bCad.setAttribute("aria-controls", restritosBox.id);
+        bCad.setAttribute("aria-expanded", "false");
+        bCad.title = "Telefone restrito (somente cadastrados)";
+        bCad.setAttribute("aria-label", "Mostrar telefone restrito de " + c.nome + " (somente cadastrados)");
+        bCad.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+        bCad.addEventListener("click", () => {
+          const abrir = restritosBox.hidden;
+          restritosBox.hidden = !abrir;
+          bCad.setAttribute("aria-expanded", String(abrir));
+        });
+        rodape.appendChild(bCad);
+      }
+      painelFones.appendChild(rodape);
+      if(restritosBox) painelFones.appendChild(restritosBox);
     }
     const bt = document.createElement("button");
     bt.type = "button"; bt.className = "btn tel so-icone";
@@ -4378,7 +4422,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v30.1.html
+ Arquivo: Lista_Contatos_Musicos_v30.2.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -5228,6 +5272,16 @@ v30.1 — 2026-12-08
       * Quando o botão verde WhatsApp expande a lista de números,
         telefones Restritos e de Recuperação ficam ocultos — eles
         aparecem SOMENTE ao clicar no botão vermelho de telefone.
+
+v30.2 — 2026-12-08
+  - Telefones Restritos agora ficam ocultos por padrão e discretos:
+      * No painel do botão vermelho de telefone, aparece um símbolo de
+        cadeado discreto ao lado do botão "Salvar na agenda (.vcf)"
+        (visível apenas quando o contato possui telefone restrito).
+      * Ao clicar no cadeado discreto, abre o bloco pixelado com
+        "🔓 Desbloquear" (mantendo exatamente o mesmo visual), exigindo
+        WhatsApp/@instagram cadastrado + senha (exclusivo para
+        cadastrados, sem opção de CPF).
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
