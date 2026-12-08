@@ -501,7 +501,10 @@
     "selos": ["ABC"],
     "abcDisponibilidade": "nao",
     "instagram": "uspadrin_loeg",
-    "whatsapp": ""
+    "whatsapp": "35997018377",
+    "tipoWhatsapp": "Membro",
+    "contatoWhatsapp": "Luiz Otávio",
+    "telefones": [{ "numero": "35999376329", "rotulo": "Membro", "contato": "Gabriel" }]
   },
   {
     "nome": "Robson Augusto",
