@@ -507,8 +507,8 @@
   li.card.tem-marca{position:relative; isolation:isolate}
   .marca-dagua{position:absolute; inset:0; z-index:-1; display:flex; align-items:center; justify-content:center;
     pointer-events:none; overflow:hidden; border-radius:inherit}
-  .marca-dagua img{display:block; max-width:min(66%, 260px); max-height:min(78%, 130px); object-fit:contain; opacity:.10}
-  @media (prefers-color-scheme: dark){ .marca-dagua img{opacity:.13} }
+  .marca-dagua img{display:block; max-width:min(66%, 260px); max-height:min(78%, 130px); object-fit:contain; opacity:var(--marca-opacidade, .10)}
+  @media (prefers-color-scheme: dark){ .marca-dagua img{opacity:var(--marca-opacidade-escuro, .13)} }
   /* ---------- v23: a lista travada num instrumento (?so=acordeonistas): sem abas nem filtros ---------- */
   html.vista-travada .abas, html.vista-travada #atuacoes, html.vista-travada #abrirFiltros,
   html.vista-travada #filtros, html.vista-travada #sugestoes{display:none !important}
@@ -959,7 +959,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v30.4
+    Lista de Contatos de Músicos · v31.0
   </footer>
 </div>
 
@@ -1634,10 +1634,29 @@ function iniciais(nome){
 /* ---------- avatares ----------
    Para pôr foto, coloque no contato "foto": "nome-do-arquivo.jpg" (o arquivo fica na pasta PASTA_FOTOS
    do repositório). Sem foto, ou se o arquivo não for encontrado, aparece o círculo com as iniciais. */
+const ARQ_CONFIG = "Lista_Contatos_Musicos_config.json"; // v31.0: configurações visuais da lista (editáveis no Painel v35.0)
 const PASTA_FOTOS = "fotos/";   // pasta das fotos no repositório, com a barra no fim
-const LOGO_MARCA_DAGUA = false;  // v24: true = a logo grande e clarinha no meio do cartão (marca d'água); false = pequena, embaixo da foto (v21)
+let LOGO_MARCA_DAGUA = true;    // v24/v31.0: true = a logo grande e clarinha no meio do cartão (marca d'água); false = pequena, embaixo da foto (v21)
 const PASTA_LOGOS = "logos/";   // v23.1: pasta das logos ("logo": "nome-do-arquivo.webp"), com a barra no fim; as de antes podem estar ainda em PASTA_FOTOS
-const COR_POR_NOME = true;      // true = cada pessoa tem uma cor própria nas iniciais; false = todas laranja
+let COR_POR_NOME = true;        // v31.0: true = cada pessoa tem uma cor própria nas iniciais; false = todas laranja
+
+function aplicarConfigLista(cfg){
+  if(!cfg || typeof cfg !== "object") return;
+  if(typeof cfg.logoMarcaDagua === "boolean") LOGO_MARCA_DAGUA = cfg.logoMarcaDagua;
+  if(typeof cfg.corPorNome === "boolean") COR_POR_NOME = cfg.corPorNome;
+  const limitarOp = (v, min, max) => Number.isFinite(Number(v)) ? Math.min(max, Math.max(min, Number(v))) : null;
+  const opClaro = limitarOp(cfg.opacidadeMarcaDagua, 3, 45);
+  const opEscuro = limitarOp(cfg.opacidadeMarcaDaguaEscuro, 3, 50);
+  if(opClaro !== null) document.documentElement.style.setProperty("--marca-opacidade", (opClaro / 100).toFixed(2));
+  if(opEscuro !== null) document.documentElement.style.setProperty("--marca-opacidade-escuro", (opEscuro / 100).toFixed(2));
+}
+async function carregarConfigLista(){
+  try{
+    const r = await fetch(ARQ_CONFIG, {cache: "no-store"});
+    if(!r.ok) return;
+    aplicarConfigLista(await r.json());
+  }catch(e){ /* se ainda não existir no GitHub, usa os padrões embutidos */ }
+}
 
 function matiz(nome){           // o mesmo nome sempre dá a mesma cor
   let h = 0;
@@ -2096,7 +2115,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v30.4";
+const VERSAO_LISTA = "v31.0";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -4454,7 +4473,8 @@ async function iniciar(){
     const [contatos, cidades] = await Promise.all([
       carregarJSON("Lista_Contatos_Musicos_contatos.json"),
       carregarJSON("Lista_Contatos_Musicos_cidades.json"),
-      AJ.carregarCatalogo()   // instrumentos, funções e tipos de artista (se o arquivo não existir, ficam os da tabela de reserva)
+      AJ.carregarCatalogo(),   // instrumentos, funções e tipos de artista (se o arquivo não existir, ficam os da tabela de reserva)
+      carregarConfigLista()    // v31.0: configurações visuais da lista (marca d'água, opacidade, cor das iniciais)
     ]);
     // nome da cidade -> [lat, lon]; ignora maiúsculas, acentos e espaços nas pontas
     MAPA_CIDADES = new Map(Object.entries(cidades).map(([n, v]) => [norm(n.trim()), [v.lat, v.lon]]));
@@ -4539,7 +4559,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v30.4.html
+ Arquivo: Lista_Contatos_Musicos_v31.0.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -5420,6 +5440,18 @@ v30.4 — 2026-12-08
         mouse) OU 3,5 s contínuos visíveis em foco após renderização real
         (requestAnimationFrame), evitando views falsas ao enviar links no
         Instagram DM, WhatsApp ou pré-carregamento de navegador.
+
+v31.0 — 2026-12-08
+  - Configurações dinâmicas da lista via Lista_Contatos_Musicos_config.json
+    (editáveis direto pelo Painel de Contatos v35.0):
+      * Exibição da logo nos cartões: marca d'água no fundo do cartão
+        (padrão) ou logo pequena embaixo da foto (clicável para ampliar).
+      * Intensidade/opacidade da marca d'água separada para tema claro
+        (--marca-opacidade, padrão 10%) e tema escuro
+        (--marca-opacidade-escuro, padrão 13%).
+      * Cor própria por nome nas iniciais quando não há foto (corPorNome).
+      * Se o arquivo config.json ainda não existir no repositório, mantém
+        automaticamente todos os padrões atuais sem erro.
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
