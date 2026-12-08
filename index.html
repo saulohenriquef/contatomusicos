@@ -668,6 +668,81 @@
     .destaque-editar{border-top-color:rgba(250,204,21,.34); color:#f6e29c}
     .btn-editar-destaque{background:#facc15; color:#1c1402; border-color:#fde047}
   }
+  /* ---------- v30.0: telefones restritos (efeito pixelado + cadeado), recuperação e modal de desbloqueio ---------- */
+  .fone-restrito{
+    background:repeating-conic-gradient(rgba(128,128,128,.08) 0% 25%, transparent 0% 50%) 50% / 10px 10px;
+    border-style:dashed;
+  }
+  .fone-pixelado{
+    display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:7px;
+    font-family:ui-monospace,Consolas,monospace; font-size:.92rem; letter-spacing:.08em;
+    color:var(--text); background:rgba(128,128,128,.16); filter:blur(4px);
+    user-select:none; -webkit-user-select:none; pointer-events:none;
+  }
+  .fone-so-copia{
+    font-weight:700; font-variant-numeric:tabular-nums; color:var(--text);
+    padding:4px 0; user-select:all;
+  }
+  .btn-desbloquear{
+    border:1px solid var(--accent); background:var(--accent-soft, rgba(180,83,26,.12)); color:var(--accent);
+    border-radius:8px; padding:5px 10px; font:inherit; font-size:.8rem; font-weight:700; cursor:pointer;
+    white-space:nowrap;
+  }
+  .btn-desbloquear:hover{background:var(--accent); color:#fff}
+  .btn-recuperacao{
+    display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;
+    margin-top:6px; padding:8px 11px; border-radius:10px; border:1px dashed #c0392b;
+    background:rgba(192,57,43,.07); color:var(--text); font:inherit; font-size:.83rem; font-weight:650;
+    cursor:pointer; text-align:left;
+  }
+  .btn-recuperacao:hover{background:rgba(192,57,43,.14)}
+  .btn-recuperacao small{font-weight:500; color:var(--muted)}
+  .modal-prot-fundo{
+    position:fixed; inset:0; z-index:1200; background:rgba(0,0,0,.58);
+    display:grid; place-items:center; padding:16px;
+  }
+  .modal-prot-fundo[hidden]{display:none !important}
+  .modal-prot{
+    width:min(440px, 100%); max-height:calc(100vh - 32px); overflow-y:auto;
+    background:var(--card); color:var(--text); border:1px solid var(--line);
+    border-radius:16px; padding:18px; box-shadow:0 16px 48px rgba(0,0,0,.3);
+  }
+  .modal-prot-topo{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px}
+  .modal-prot-topo h3{margin:0; font-size:1.05rem}
+  .modal-prot-fechar{
+    border:1px solid var(--line); background:transparent; color:var(--muted);
+    width:32px; height:32px; border-radius:50%; font-size:1.15rem; cursor:pointer;
+  }
+  .modal-prot-aviso{
+    margin:0 0 12px; padding:10px 12px; border-radius:10px; font-size:.84rem; line-height:1.42;
+    background:rgba(192,57,43,.08); border:1px solid rgba(192,57,43,.32);
+  }
+  .modal-prot-abas{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px}
+  .modal-prot-aba{
+    padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--bg);
+    color:var(--text); font:inherit; font-size:.82rem; font-weight:650; cursor:pointer;
+  }
+  .modal-prot-aba[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff}
+  .modal-prot label.mp-campo{display:block; margin:10px 0 4px; font-size:.82rem; font-weight:650}
+  .modal-prot input.mp-in{
+    width:100%; padding:10px 11px; border-radius:10px; border:1px solid var(--line);
+    background:var(--bg); color:var(--text); font:inherit; font-size:.94rem;
+  }
+  .modal-prot .mp-linha{display:flex; gap:6px}
+  .modal-prot .mp-linha input{flex:1; min-width:0}
+  .modal-prot-msg{margin:10px 0 0; font-size:.84rem; line-height:1.4}
+  .modal-prot-msg.erro{color:#c0392b; font-weight:600}
+  .modal-prot-msg.ok{color:#178a45; font-weight:650}
+  .modal-prot-revelado{
+    margin-top:12px; padding:12px; border-radius:12px; border:1px solid #77bf85;
+    background:rgba(31,168,85,.1); display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .modal-prot-revelado strong{font-size:1.08rem; font-variant-numeric:tabular-nums; user-select:all}
+  .modal-prot-acoes{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+  .modal-prot-acoes button{flex:1 1 auto; min-height:40px; border-radius:10px; font:inherit; font-weight:700; cursor:pointer}
+  .mp-btn-pri{background:var(--accent); color:#fff; border:1px solid var(--accent); padding:0 14px}
+  .mp-btn-sec{background:transparent; color:var(--text); border:1px solid var(--line); padding:0 14px}
+  button.btn.wpp{cursor:pointer; font:inherit}
 </style>
 </head>
 <body>
@@ -864,7 +939,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v28.1
+    Lista de Contatos de Músicos · v30.0
   </footer>
 </div>
 
@@ -903,6 +978,46 @@
   <button id="foto-fechar" class="foto-fechar" type="button" aria-label="Fechar">✕</button>
   <img id="foto-img" alt="">
   <div id="foto-legenda" class="legenda"></div>
+</div>
+
+<div id="modalProtegido" class="modal-prot-fundo" role="dialog" aria-modal="true" aria-labelledby="mpTitulo" hidden>
+  <div class="modal-prot">
+    <div class="modal-prot-topo">
+      <h3 id="mpTitulo">🔒 Telefone protegido</h3>
+      <button type="button" id="mpFechar" class="modal-prot-fechar" aria-label="Fechar">×</button>
+    </div>
+    <p id="mpAviso" class="modal-prot-aviso"></p>
+    <div id="mpAbas" class="modal-prot-abas" hidden>
+      <button type="button" id="mpAbaCad" class="modal-prot-aba" aria-pressed="true">🎸 Sou cadastrado (senha)</button>
+      <button type="button" id="mpAbaCpf" class="modal-prot-aba" aria-pressed="false">🪪 Sou de fora (CPF)</button>
+    </div>
+    <form id="mpForm" novalidate>
+      <div id="mpBlocoCad">
+        <label class="mp-campo" for="mpIdent">Seu WhatsApp de cadastro ou @instagram *</label>
+        <input id="mpIdent" class="mp-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: (35) 99999-9999 ou @seuusuario">
+        <label class="mp-campo" for="mpSenha">Senha de acesso (cadastrados) *</label>
+        <div class="mp-linha">
+          <input id="mpSenha" class="mp-in" type="password" autocomplete="off" placeholder="Digite a senha">
+          <button type="button" id="mpVerSenha" class="mp-btn-sec" title="Mostrar ou esconder a senha">👁</button>
+        </div>
+      </div>
+      <div id="mpBlocoCpf" hidden>
+        <label class="mp-campo" for="mpNomeCpf">Seu nome completo *</label>
+        <input id="mpNomeCpf" class="mp-in" type="text" maxlength="100" autocomplete="name" placeholder="Ex.: Maria da Silva">
+        <label class="mp-campo" for="mpCpf">Seu CPF (verificado) *</label>
+        <input id="mpCpf" class="mp-in" type="text" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="000.000.000-00">
+      </div>
+      <p id="mpMsg" class="modal-prot-msg" aria-live="polite"></p>
+      <div id="mpRevelado" class="modal-prot-revelado" hidden>
+        <strong id="mpNumero"></strong>
+        <button type="button" id="mpCopiar" class="mp-btn-pri">📋 Copiar</button>
+      </div>
+      <div class="modal-prot-acoes">
+        <button type="submit" id="mpConfirmar" class="mp-btn-pri">🔓 Confirmar e exibir número</button>
+        <button type="button" id="mpCancelar" class="mp-btn-sec">Fechar</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <script>
@@ -1861,19 +1976,31 @@ function linkEmail(v){
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "mailto:" + v : "";
 }
 
-// "telefones": ["16999990000", {"numero": "...", "rotulo": "Comercial", "contato": "Joana", "whatsapp": false}]
-// rotulo = tipo do número (Pessoal, Comercial...); contato = com quem falar (secretária, empresário)
+// "telefones": ["16999990000", {"numero": "...", "rotulo": "Comercial", "contato": "Joana", "whatsapp": false, "restrito": true, "recuperacao": true, "cofre": "..."}]
+// rotulo = tipo do número (Pessoal, Comercial, Recuperação...); contato = com quem falar (secretária, empresário)
+function ehTipoRecuperacao(rot){ return norm(rot || "") === "recuperacao"; }
+function ehTipoPessoal(rot){ const r = norm(rot || ""); return !r || r === "pessoal"; }
+function ehEmpresa(c){ return !!c && (c.categoria === "empresa" || (Array.isArray(c.selos) && c.selos.includes("ENM"))); }
 function listaTelefones(c){
-  return (Array.isArray(c.telefones) ? c.telefones : []).map(t => {
+  return (Array.isArray(c.telefones) ? c.telefones : []).map((t, idx) => {
     if(typeof t === "string") t = {numero: t};
     if(!t || typeof t !== "object") return null;
+    const rotulo = String(t.rotulo || "").trim();
+    const contato = String(t.contato || "").trim();
+    const recuperacao = t.recuperacao === true || ehTipoRecuperacao(rotulo);
+    const restrito = !recuperacao && t.restrito === true;
+    const cofre = typeof t.cofre === "string" && /^[A-Za-z0-9_-]{3,80}$/.test(t.cofre) ? t.cofre : "";
     const numero = nacional(t.numero);
-    if(!numero) return null;
+    if(!numero && !(cofre && (restrito || recuperacao))) return null;
     return {
       numero,
-      rotulo: String(t.rotulo||"").trim(),
-      contato: String(t.contato||"").trim(),
-      wpp: typeof t.whatsapp === "boolean" ? t.whatsapp : ehCelular(numero)
+      rotulo: rotulo || (recuperacao ? "Recuperação" : ""),
+      contato,
+      restrito,
+      recuperacao,
+      cofre,
+      idx,
+      wpp: (restrito || recuperacao) ? false : (typeof t.whatsapp === "boolean" ? t.whatsapp : ehCelular(numero))
     };
   }).filter(Boolean);
 }
@@ -1881,14 +2008,27 @@ function listaTelefones(c){
 // telefones do cartão: o de cadastro (menos quando o artista pediu para ocultar: "ocultarWhatsapp") e os outros
 function fonesDoCartao(c){
   const r = [];
-  if(!c.ocultarWhatsapp && formatarTel(c.whatsapp))
-    r.push({numero: nacional(c.whatsapp), rotulo: String(c.tipoWhatsapp||"").trim(), contato: String(c.contatoWhatsapp||"").trim(), wpp: false});
+  if(!c.ocultarWhatsapp && formatarTel(c.whatsapp)){
+    const rot = String(c.tipoWhatsapp || "").trim();
+    const rec = ehTipoRecuperacao(rot);
+    r.push({numero: nacional(c.whatsapp), rotulo: rot, contato: String(c.contatoWhatsapp || "").trim(), principal: true, restrito: false, recuperacao: rec, cofre: "", wpp: !rec});
+  }
   return r.concat(listaTelefones(c));
 }
-// número do botão verde: o de cadastro; se ele estiver oculto, o primeiro outro número com WhatsApp
+// v30.0: quando o botão WhatsApp deve expandir igual ao botão de Telefone em vez de abrir direto
+function deveExpandirWhatsapp(c, fones){
+  if(ehEmpresa(c)) return true;                                                 // 3.1: ENM expande em todos os casos
+  if(fones.length !== 1) return true;                                           // mais de 1 telefone (inclusive restrito/recuperação)
+  const unico = fones[0];
+  if(unico.restrito || unico.recuperacao) return true;
+  if(!ehTipoPessoal(unico.rotulo)) return true;                                 // não pessoal (Comercial, Recados, Membro, etc.)
+  if(String(unico.contato || "").trim()) return true;                           // "Falar com" preenchido
+  return false;                                                                 // certeza que é 1 único número pessoal -> abre direto!
+}
+// número do botão verde: o de cadastro; se ele estiver oculto, o primeiro outro número normal com WhatsApp
 function whatsDoCartao(c){
-  if(!c.ocultarWhatsapp) return c.whatsapp;
-  const t = listaTelefones(c).find(x => x.wpp);
+  if(!c.ocultarWhatsapp && !ehTipoRecuperacao(c.tipoWhatsapp)) return c.whatsapp;
+  const t = listaTelefones(c).find(x => x.wpp && !x.restrito && !x.recuperacao);
   return t ? t.numero : "";
 }
 
@@ -1936,7 +2076,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v29.1";
+const VERSAO_LISTA = "v30.0";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -2062,7 +2202,7 @@ registrarVisitaLista();
 /* ---------- v27: salvar na agenda (.vcf / vCard 3.0) ---------- */
 const escVCard = s => String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/;/g, "\\;").replace(/,/g, "\\,");
 function baixarVCard(c){
-  const fones = fonesDoCartao(c);
+  const fones = fonesDoCartao(c).filter(t => !t.restrito && !t.recuperacao && t.numero);
   const nome = c.nome + (c.referencia ? " [" + c.referencia + "]" : "");
   const linhas = [
     "BEGIN:VCARD",
@@ -2486,13 +2626,293 @@ function botaoLink(href, rotulo, icone, soIcone){
   return a;
 }
 
-function linhaTelefone(c, t){
-  const tel = formatarTel(t.numero);
+/* ---------- v30.0: Telefones Restritos e de Recuperação (validação de CPF, SHA-256, cofre Firestore e auditoria) ---------- */
+const telefonesDesbloqueados = new Map();   // chave -> numero real desbloqueado nesta sessão
+function chaveDesbloqueio(c, t){
+  return (t.cofre || (String(c.nome || "") + "|" + String(t.rotulo || "") + "|" + String(t.idx != null ? t.idx : "p"))) + "|" + (t.recuperacao ? "rec" : "res");
+}
+function validarCpf(bruto){
+  const d = String(bruto || "").replace(/\D/g, "");
+  if(d.length !== 11 || /^(\d)\1{10}$/.test(d)) return "";
+  let s1 = 0;
+  for(let i = 0; i < 9; i++) s1 += Number(d[i]) * (10 - i);
+  let r1 = (s1 * 10) % 11; if(r1 === 10) r1 = 0;
+  if(r1 !== Number(d[9])) return "";
+  let s2 = 0;
+  for(let i = 0; i < 10; i++) s2 += Number(d[i]) * (11 - i);
+  let r2 = (s2 * 10) % 11; if(r2 === 10) r2 = 0;
+  return r2 === Number(d[10]) ? d : "";
+}
+function formatarCpfInput(v){
+  const d = String(v || "").replace(/\D/g, "").slice(0, 11);
+  if(d.length <= 3) return d;
+  if(d.length <= 6) return d.slice(0, 3) + "." + d.slice(3);
+  if(d.length <= 9) return d.slice(0, 3) + "." + d.slice(3, 6) + "." + d.slice(6);
+  return d.slice(0, 3) + "." + d.slice(3, 6) + "." + d.slice(6, 9) + "-" + d.slice(9);
+}
+async function sha256Hex(texto){
+  const buf = new TextEncoder().encode(String(texto || ""));
+  const hash = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, "0")).join("");
+}
+function acharSolicitanteNaLista(entrada){
+  const bruto = String(entrada || "").trim();
+  if(!bruto) return null;
+  const ig = usuarioInstagram(bruto);
+  const fone = nacional(bruto);
+  const temLetras = /[a-zA-Z]/.test(bruto);
+  for(const c of CONTATOS){
+    if(fone && foneValido(fone)){
+      if(c.whatsapp && nacional(c.whatsapp) === fone) return {nome: c.nome, whats: fone, insta: usuarioInstagram(c.instagram) || ""};
+      const outro = (Array.isArray(c.telefones) ? c.telefones : []).find(x => nacional(typeof x === "string" ? x : (x && x.numero)) === fone);
+      if(outro) return {nome: c.nome, whats: fone, insta: usuarioInstagram(c.instagram) || ""};
+    }
+    if(ig && (temLetras || !foneValido(fone))){
+      const cIg = usuarioInstagram(c.instagram);
+      if(cIg && cIg.toLowerCase() === ig.toLowerCase()) return {nome: c.nome, whats: nacional(c.whatsapp) || "", insta: cIg};
+    }
+  }
+  return null;
+}
+async function lerDocCofreFirestore(docId){
+  if(!FIREBASE.projectId || !FIREBASE.apiKey) throw new Error("Firebase não configurado nesta página.");
+  const url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(FIREBASE.projectId) +
+    "/databases/(default)/documents/telefones_protegidos/" + encodeURIComponent(docId) +
+    "?key=" + encodeURIComponent(FIREBASE.apiKey);
+  const r = await fetch(url, {cache: "no-store", credentials: "omit"});
+  if(r.status === 403 || r.status === 404) return null;
+  if(!r.ok) throw new Error("Erro ao consultar o servidor (HTTP " + r.status + ").");
+  const j = await r.json();
+  const f = j && j.fields || {};
+  return {
+    tipo: f.tipo && f.tipo.stringValue || "",
+    numero: f.numero && f.numero.stringValue || "",
+    ok: !!(f.ok && f.ok.booleanValue)
+  };
+}
+async function registrarAcessoProtegido(dadosAcesso){
+  if(!FIREBASE.projectId || !FIREBASE.apiKey) throw new Error("Firebase não configurado.");
+  const base = "projects/" + FIREBASE.projectId + "/databases/(default)/documents";
+  const fields = {
+    tipo: {stringValue: dadosAcesso.tipo},
+    forma: {stringValue: dadosAcesso.forma},
+    contatoNome: {stringValue: String(dadosAcesso.contatoNome || "").slice(0, 160)},
+    pagina: {stringValue: VERSAO_LISTA}
+  };
+  if(dadosAcesso.contatoChave) fields.contatoChave = {stringValue: String(dadosAcesso.contatoChave).slice(0, 80)};
+  if(dadosAcesso.rotulo) fields.rotulo = {stringValue: String(dadosAcesso.rotulo).slice(0, 60)};
+  if(dadosAcesso.solicitanteNome) fields.solicitanteNome = {stringValue: String(dadosAcesso.solicitanteNome).slice(0, 160)};
+  if(dadosAcesso.solicitanteWhats && foneValido(dadosAcesso.solicitanteWhats)) fields.solicitanteWhats = {stringValue: dadosAcesso.solicitanteWhats};
+  if(dadosAcesso.solicitanteInsta) fields.solicitanteInsta = {stringValue: String(dadosAcesso.solicitanteInsta).slice(0, 30)};
+  if(dadosAcesso.cpf) fields.cpf = {stringValue: dadosAcesso.cpf};
+  const corpo = JSON.stringify({writes: [{
+    update: {name: base + "/acessos_protegidos/" + idDoClique(), fields},
+    currentDocument: {exists: false},
+    updateTransforms: [{fieldPath: "em", setToServerValue: "REQUEST_TIME"}]
+  }]});
+  const url = "https://firestore.googleapis.com/v1/" + base + ":commit?key=" + encodeURIComponent(FIREBASE.apiKey);
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: corpo, credentials: "omit"});
+  if(!r.ok) throw new Error(r.status === 403
+    ? "O banco recusou o registro de segurança (publique as regras v16.0 do Firestore)."
+    : "Não consegui registrar a solicitação (HTTP " + r.status + "). Tente novamente.");
+}
+
+const modalProt = (() => {
+  let ctx = null, aba = "cad", ocupado = false;
+  const setMsg = (txt, cls) => {
+    const el = $("mpMsg");
+    el.textContent = txt || "";
+    el.className = "modal-prot-msg" + (cls ? " " + cls : "");
+  };
+  const setAba = qual => {
+    aba = qual === "cpf" ? "cpf" : "cad";
+    $("mpAbaCad").setAttribute("aria-pressed", String(aba === "cad"));
+    $("mpAbaCpf").setAttribute("aria-pressed", String(aba === "cpf"));
+    $("mpBlocoCad").hidden = aba !== "cad";
+    $("mpBlocoCpf").hidden = aba !== "cpf";
+    setMsg("");
+  };
+  const fechar = () => {
+    $("modalProtegido").hidden = true;
+    ctx = null; ocupado = false;
+  };
+  const abrir = (c, t, aoRevelar) => {
+    ctx = {c, t, aoRevelar};
+    ocupado = false;
+    const ehRec = !!t.recuperacao;
+    $("mpTitulo").textContent = ehRec ? "🆘 Telefone de Recuperação" : "🔒 Telefone Restrito";
+    $("mpAviso").textContent = ehRec
+      ? "Atenção: este é um telefone de recuperação (parente ou contato de reserva) de " + c.nome + ", usado apenas em emergências ou perda de contato. Todo acesso fica registrado para segurança. Tem certeza de que deseja continuar?"
+      : "Atenção: este é um telefone restrito de " + c.nome + ", liberado somente para profissionais cadastrados na lista em situações urgentes. O seu acesso ficará registrado. Tem certeza de que precisa visualizar este número?";
+    $("mpAbas").hidden = !ehRec;
+    setAba("cad");
+    $("mpIdent").value = "";
+    $("mpSenha").value = "";
+    $("mpSenha").type = "password";
+    $("mpNomeCpf").value = "";
+    $("mpCpf").value = "";
+    $("mpRevelado").hidden = true;
+    $("mpConfirmar").hidden = false;
+    $("mpConfirmar").disabled = false;
+    $("mpConfirmar").textContent = "🔓 Confirmar e exibir número";
+    setMsg("");
+    $("modalProtegido").hidden = false;
+    setTimeout(() => { $("mpIdent").focus(); }, 30);
+  };
+
+  $("mpFechar").addEventListener("click", fechar);
+  $("mpCancelar").addEventListener("click", fechar);
+  $("modalProtegido").addEventListener("click", e => { if(e.target === $("modalProtegido")) fechar(); });
+  $("mpAbaCad").addEventListener("click", () => setAba("cad"));
+  $("mpAbaCpf").addEventListener("click", () => setAba("cpf"));
+  $("mpVerSenha").addEventListener("click", () => { const s = $("mpSenha"); s.type = s.type === "password" ? "text" : "password"; });
+  $("mpCpf").addEventListener("input", () => { $("mpCpf").value = formatarCpfInput($("mpCpf").value); });
+  $("mpCopiar").addEventListener("click", async () => {
+    const tel = $("mpNumero").textContent || "";
+    const ok = await copiarTexto(tel);
+    $("mpCopiar").textContent = ok ? "Copiado ✓" : "Não copiou";
+    setTimeout(() => { $("mpCopiar").textContent = "📋 Copiar"; }, 1600);
+  });
+
+  $("mpForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    if(!ctx || ocupado) return;
+    const {c, t, aoRevelar} = ctx;
+    const ehRec = !!t.recuperacao;
+    const usarCpf = ehRec && aba === "cpf";
+    const bt = $("mpConfirmar");
+    setMsg("");
+
+    try{
+      ocupado = true; bt.disabled = true; bt.textContent = "Verificando…";
+      let numeroFinal = "";
+      let dadosAcesso = null;
+
+      if(usarCpf){
+        const nomeCpf = String($("mpNomeCpf").value || "").replace(/\s+/g, " ").trim();
+        if(nomeCpf.length < 3) throw new Error("Informe seu nome completo (pelo menos 3 letras).");
+        const cpfLimpo = validarCpf($("mpCpf").value);
+        if(!cpfLimpo) throw new Error("CPF inválido. Confira os 11 números digitados.");
+        dadosAcesso = {
+          tipo: "recuperacao", forma: "cpf",
+          contatoNome: c.nome, contatoChave: t.cofre || "", rotulo: t.rotulo || "Recuperação",
+          solicitanteNome: nomeCpf, cpf: cpfLimpo
+        };
+        await registrarAcessoProtegido(dadosAcesso);
+        if(t.cofre){
+          const doc = await lerDocCofreFirestore("rec_" + t.cofre);
+          numeroFinal = doc && doc.numero ? nacional(doc.numero) : "";
+        }
+        if(!numeroFinal && t.numero) numeroFinal = nacional(t.numero);
+        if(!numeroFinal) throw new Error("Este número ainda não foi sincronizado no cofre do servidor. Avise o organizador.");
+      }else{
+        const sol = acharSolicitanteNaLista($("mpIdent").value);
+        if(!sol) throw new Error("WhatsApp ou @instagram não encontrado na lista. Somente profissionais cadastrados podem usar esta opção.");
+        const senha = String($("mpSenha").value || "").trim();
+        if(!senha) throw new Error("Digite a senha de acesso.");
+        if(!(window.crypto && crypto.subtle)) throw new Error("Seu navegador não liberou criptografia segura (abra pelo site HTTPS).");
+        const hash = await sha256Hex(senha);
+
+        if(ehRec){
+          const chk = await lerDocCofreFirestore("check_" + hash);
+          if(!chk || !chk.ok) throw new Error("Senha incorreta.");
+          dadosAcesso = {
+            tipo: "recuperacao", forma: "cadastro",
+            contatoNome: c.nome, contatoChave: t.cofre || "", rotulo: t.rotulo || "Recuperação",
+            solicitanteNome: sol.nome, solicitanteWhats: sol.whats, solicitanteInsta: sol.insta
+          };
+          await registrarAcessoProtegido(dadosAcesso);
+          if(t.cofre){
+            const doc = await lerDocCofreFirestore("rec_" + t.cofre);
+            numeroFinal = doc && doc.numero ? nacional(doc.numero) : "";
+          }
+          if(!numeroFinal && t.numero) numeroFinal = nacional(t.numero);
+          if(!numeroFinal) throw new Error("Este número ainda não foi sincronizado no cofre do servidor.");
+        }else{
+          // Telefone RESTRITO: só o cofre com o hash exato da senha (ou check_<hash> se fallback)
+          if(t.cofre){
+            const doc = await lerDocCofreFirestore("res_" + t.cofre + "_" + hash);
+            if(!doc || !doc.numero) throw new Error("Senha incorreta (ou número restrito ainda não sincronizado no cofre).");
+            numeroFinal = nacional(doc.numero);
+          }else{
+            const chk = await lerDocCofreFirestore("check_" + hash);
+            if(!chk || !chk.ok) throw new Error("Senha incorreta.");
+            numeroFinal = nacional(t.numero);
+          }
+          if(!numeroFinal) throw new Error("Número indisponível no momento.");
+          dadosAcesso = {
+            tipo: "restrito", forma: "cadastro",
+            contatoNome: c.nome, contatoChave: t.cofre || "", rotulo: t.rotulo || "Restrito",
+            solicitanteNome: sol.nome, solicitanteWhats: sol.whats, solicitanteInsta: sol.insta
+          };
+          await registrarAcessoProtegido(dadosAcesso);
+        }
+      }
+
+      const chave = chaveDesbloqueio(c, t);
+      telefonesDesbloqueados.set(chave, numeroFinal);
+      const telFmt = formatarTel(numeroFinal) || numeroFinal;
+      $("mpNumero").textContent = telFmt;
+      $("mpRevelado").hidden = false;
+      bt.hidden = true;
+      setMsg("Número liberado (somente cópia — sem WhatsApp direto). Acesso registrado com sucesso.", "ok");
+      if(typeof aoRevelar === "function") aoRevelar(numeroFinal);
+    }catch(err){
+      setMsg(err && err.message ? err.message : "Não foi possível liberar o número.", "erro");
+      bt.disabled = false; bt.textContent = "🔓 Confirmar e exibir número";
+    }finally{
+      ocupado = false;
+    }
+  });
+  return {abrir, fechar};
+})();
+
+function linhaTelefone(c, t, mostrarWppPrincipal){
   const linha = document.createElement("div");
   linha.className = "fone";
-  // em cima do número: o tipo e, entre parênteses, com quem falar. Ex.: Comercial (Joana)
   const rotulo = [t.rotulo, t.contato ? "(" + t.contato + ")" : ""].filter(Boolean).join(" ");
   const qual = [t.rotulo, t.contato].filter(Boolean).join(", ");
+
+  // v30.0: telefone RESTRITO ou RECUPERAÇÃO -> nunca tem WhatsApp direto; só cópia após desbloqueio!
+  if(t.restrito || t.recuperacao){
+    const chave = chaveDesbloqueio(c, t);
+    const montarProtegido = () => {
+      linha.textContent = "";
+      linha.className = "fone" + (t.restrito ? " fone-restrito" : "");
+      const ja = telefonesDesbloqueados.get(chave);
+      const r = document.createElement("span");
+      r.className = "rotulo";
+      r.textContent = (t.recuperacao ? "🆘 " : "🔒 Restrito · ") + (rotulo || (t.recuperacao ? "Telefone de Recuperação" : "Número restrito"));
+      linha.appendChild(r);
+      if(ja){
+        const tel = formatarTel(ja) || ja;
+        const numSp = document.createElement("span");
+        numSp.className = "fone-so-copia";
+        numSp.textContent = tel;
+        const cp = document.createElement("button");
+        cp.type = "button"; cp.className = "copiar"; cp.textContent = "Copiar";
+        cp.addEventListener("click", async () => {
+          const ok = await copiarTexto(tel);
+          cp.textContent = ok ? "Copiado ✓" : "Não copiou";
+          clearTimeout(cp._t); cp._t = setTimeout(() => { cp.textContent = "Copiar"; }, 1600);
+        });
+        linha.append(numSp, cp);
+      }else{
+        const pix = document.createElement("span");
+        pix.className = "fone-pixelado"; pix.setAttribute("aria-hidden", "true");
+        pix.textContent = "(••) •••••-••••";
+        const btDes = document.createElement("button");
+        btDes.type = "button"; btDes.className = "btn-desbloquear";
+        btDes.textContent = "🔓 Desbloquear";
+        btDes.addEventListener("click", () => modalProt.abrir(c, t, montarProtegido));
+        linha.append(pix, btDes);
+      }
+    };
+    montarProtegido();
+    return linha;
+  }
+
+  const tel = formatarTel(t.numero);
   if(rotulo){
     const r = document.createElement("span");
     r.className = "rotulo"; r.textContent = rotulo;
@@ -2514,11 +2934,11 @@ function linhaTelefone(c, t){
     cp._t = setTimeout(() => { cp.textContent = "Copiar"; }, 1600);
   });
   linha.append(num, cp);
-  if(t.wpp){
+  if(t.wpp && (!t.principal || mostrarWppPrincipal)){
     linha.classList.add("com-wpp");
     const w = document.createElement("a");
     w.className = "wpp-mini"; w.href = linkWhatsapp(t.numero); w.target = "_blank"; w.rel = "noopener";
-    contado(w, c, "whatsapp", t.rotulo || "outro número");
+    contado(w, c, "whatsapp", t.rotulo || (t.principal ? "principal" : "outro número"));
     w.setAttribute("aria-label", "Chamar " + c.nome + " no WhatsApp: " + tel);
     w.innerHTML = ICONE_WPP;
     linha.appendChild(w);
@@ -3058,48 +3478,93 @@ function criarCartao(c, estado = abertos, noBalao = false){
   const acoes = document.createElement("div");
   acoes.className = "actions";
 
-  // telefones: ficam escondidos atrás do botão vermelho (o WhatsApp principal não repete aqui, pois tem o botão verde)
+  // v30.0: telefones + comportamento inteligente do WhatsApp (expande para ENM, >1 tel, não-pessoal ou "Falar com")
   const fones = fonesDoCartao(c);
+  const fonesNormaisERestr = fones.filter(t => !t.recuperacao);
+  const fonesRec = fones.filter(t => t.recuperacao);
+  const expandirWpp = deveExpandirWhatsapp(c, fones);
   let painelFones = null;
+  let alternarFones = null;
+  const botoesFones = [];
   if(fones.length){
     painelFones = document.createElement("div");
     painelFones.className = "fones"; painelFones.id = "fones-" + idCard;
-    fones.forEach(t => painelFones.appendChild(linhaTelefone(c, t)));
-    const bVcf = document.createElement("button");
-    bVcf.type = "button"; bVcf.className = "vcard-btn";
-    bVcf.appendChild(criarIcone("i-vcard"));
-    bVcf.append("Salvar na agenda (.vcf)");
-    bVcf.setAttribute("aria-label", "Salvar " + c.nome + " na agenda (.vcf)");
-    bVcf.addEventListener("click", () => baixarVCard(c));
-    painelFones.appendChild(bVcf);
+    fonesNormaisERestr.forEach(t => painelFones.appendChild(linhaTelefone(c, t, expandirWpp)));
+    // Telefones de Recuperação aparecem separados abaixo como botão "🆘 Telefone de Recuperação"
+    fonesRec.forEach(t => {
+      const wrapRec = document.createElement("div");
+      const desenharRec = () => {
+        wrapRec.textContent = "";
+        const ch = chaveDesbloqueio(c, t);
+        if(telefonesDesbloqueados.has(ch)){
+          wrapRec.appendChild(linhaTelefone(c, t, false));
+          return;
+        }
+        const bRec = document.createElement("button");
+        bRec.type = "button"; bRec.className = "btn-recuperacao";
+        const esq = document.createElement("span");
+        esq.textContent = "🆘 Telefone de Recuperação" + (t.contato ? " (" + t.contato + ")" : "");
+        const dir = document.createElement("small");
+        dir.textContent = "Ver →";
+        bRec.append(esq, dir);
+        bRec.addEventListener("click", () => modalProt.abrir(c, t, desenharRec));
+        wrapRec.appendChild(bRec);
+      };
+      desenharRec();
+      painelFones.appendChild(wrapRec);
+    });
+    if(fones.some(t => !t.restrito && !t.recuperacao && t.numero)){
+      const bVcf = document.createElement("button");
+      bVcf.type = "button"; bVcf.className = "vcard-btn";
+      bVcf.appendChild(criarIcone("i-vcard"));
+      bVcf.append("Salvar na agenda (.vcf)");
+      bVcf.setAttribute("aria-label", "Salvar " + c.nome + " na agenda (.vcf)");
+      bVcf.addEventListener("click", () => baixarVCard(c));
+      painelFones.appendChild(bVcf);
+    }
     const bt = document.createElement("button");
     bt.type = "button"; bt.className = "btn tel so-icone";
     bt.setAttribute("aria-controls", painelFones.id);
     bt.appendChild(criarIcone("i-fone"));
+    botoesFones.push(bt);
     const aplicarFone = aberto => {
       painelFones.hidden = !aberto;
-      bt.setAttribute("aria-expanded", String(aberto));
+      botoesFones.forEach(b => b.setAttribute("aria-expanded", String(aberto)));
       const rot = (aberto ? "Esconder o telefone de " : "Ver o telefone de ") + c.nome;
       bt.title = rot; bt.setAttribute("aria-label", rot);
     };
-    aplicarFone(estado.fone.has(c));
-    bt.addEventListener("click", () => {
+    alternarFones = (origemClique) => {
       const abrir = painelFones.hidden;
       if(abrir) estado.fone.add(c); else estado.fone.delete(c);
-      if(abrir) registrarClique(c, "telefone");
+      if(abrir) registrarClique(c, origemClique || "telefone");
       aplicarFone(abrir);
-    });
+    };
+    aplicarFone(estado.fone.has(c));
+    bt.addEventListener("click", () => alternarFones("telefone"));
     acoes.appendChild(bt);
   }
 
   const w = linkWhatsapp(whatsDoCartao(c));
   if(w){
-    const a = document.createElement("a");
-    a.className = "btn wpp"; a.href = w; a.target = "_blank"; a.rel = "noopener";
-    contado(a, c, "whatsapp");
-    a.innerHTML = ICONE_WPP + "<span></span>";
-    a.querySelector("span").textContent = "WhatsApp";
-    acoes.appendChild(a);
+    if(expandirWpp && painelFones && alternarFones){
+      const bw = document.createElement("button");
+      bw.type = "button"; bw.className = "btn wpp";
+      bw.setAttribute("aria-controls", painelFones.id);
+      bw.setAttribute("aria-expanded", String(!painelFones.hidden));
+      bw.innerHTML = ICONE_WPP + "<span></span>";
+      bw.querySelector("span").textContent = "WhatsApp";
+      bw.title = "Ver os telefones e WhatsApp de " + c.nome;
+      botoesFones.push(bw);
+      bw.addEventListener("click", () => alternarFones("telefone"));
+      acoes.appendChild(bw);
+    }else{
+      const a = document.createElement("a");
+      a.className = "btn wpp"; a.href = w; a.target = "_blank"; a.rel = "noopener";
+      contado(a, c, "whatsapp");
+      a.innerHTML = ICONE_WPP + "<span></span>";
+      a.querySelector("span").textContent = "WhatsApp";
+      acoes.appendChild(a);
+    }
   }
   const ig = linkInstagram(c.instagram);
   if(ig) acoes.appendChild(contado(botaoLink(ig, "Instagram de " + c.nome, "i-ig", BOTOES_SO_ICONE), c, "instagram"));
@@ -3904,7 +4369,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v29.1.html
+ Arquivo: Lista_Contatos_Musicos_v30.0.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -4721,6 +5186,29 @@ v29.1 — 2026-12-08
       * Quando aberto por um link individual gerado no Painel v33.2, guarda
         o código curto na sessão e envia o campo opcional "convite" junto
         com a visita (link normal continua idêntico, sem esse campo).
+
+v30.0 — 2026-12-08
+  - Botão WhatsApp inteligente (expansão segura):
+      * Abre o WhatsApp direto SOMENTE quando o contato (não ENM) tem
+        exatamente 1 telefone, do tipo Pessoal (ou sem tipo) e sem o campo
+        "Falar com" preenchido.
+      * Em todos os demais casos (mais de 1 telefone, tipo diferente de
+        Pessoal, "Falar com" preenchido ou empresas ENM em todos os casos),
+        o botão WhatsApp expande exatamente o mesmo painel do botão de
+        telefone, exibindo todos os telefones com seus tipos, "Falar com"
+        e botão de WhatsApp de cada número.
+  - Telefones Restritos (🔒) e Telefones de Recuperação (🆘), com cofre
+    seguro no Firestore (regras v16.0):
+      * Telefones restritos aparecem borrados/pixelados com cadeado e só
+        são desbloqueados por profissionais cadastrados na lista (validando
+        WhatsApp/@instagram + senha conferida no servidor do Firestore).
+      * Telefones de Recuperação aparecem separados como botão "🆘 Telefone
+        de Recuperação", com aviso de emergência e desbloqueio via cadastro
+        + senha OU por pessoa de fora informando nome e CPF verificado.
+      * Todos os acessos são registrados obrigatoriamente no Firestore
+        ("acessos_protegidos") antes de revelar o número; números restritos
+        e de recuperação ficam fora do .vcf e nunca têm botão direto de
+        WhatsApp (somente cópia).
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
