@@ -880,5 +880,16 @@
     "abcDisponibilidade": "nao",
     "instagram": "divino_samba",
     "whatsapp": ""
+  },
+  {
+    "nome": "Ariane Amorim",
+    "categoria": "artista",
+    "foto": "ariane-amorim.jpg",
+    "cidades": ["Itaú de Minas/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "arianeaoficial",
+    "whatsapp": ""
   }
 ]
