@@ -910,6 +910,7 @@
     "categoriasEmpresa": ["Eletrônica / Falantes"],
     "foto": "radio-tecnica-passos.jpg",
     "cidades": ["Passos/MG"],
+    "endereco": "Av. Otto Krakauer, 1066 - Santa Casa, Passos - MG, 37904-028",
     "localizacao": {"lat":-20.710432,"lon":-46.611843},
     "instrumentos": [],
     "selos": ["ENM"],
