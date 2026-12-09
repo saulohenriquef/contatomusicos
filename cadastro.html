@@ -583,6 +583,33 @@
         </div>
       </div>
 
+      <div id="blocoEmpresa" hidden>
+        <div class="campo" id="rotCatEnm">Categorias da empresa <b aria-hidden="true">*</b> <span id="qtdCatEnm">(até 3)</span></div>
+        <p id="dicaCatEnm" class="dica">Escolha de 1 a 3 categorias em ordem alfabética que melhor representam sua empresa (elas aparecem no cartão e nos filtros da aba Empresas).</p>
+        <div id="chipsCatEnm" class="chips" role="group" aria-labelledby="rotCatEnm" aria-describedby="dicaCatEnm"></div>
+        <div id="boxCatEnmOutro" hidden>
+          <label class="campo" for="fCatEnmOutro">Outra categoria: escreva aqui</label>
+          <div class="linha">
+            <input id="fCatEnmOutro" class="entrada" type="text" maxlength="45" autocomplete="off" placeholder="Ex.: Aluguel de Geradores">
+            <button id="addCatEnm" class="btn" type="button">Adicionar</button>
+          </div>
+        </div>
+        <p id="msgCatEnm" class="dica" aria-live="polite"></p>
+
+        <div class="campo" id="rotTagsBusca" style="margin-top:16px">Tags para busca <span>(opcional · <span id="qtdTagsBusca">0/10</span>)</span></div>
+        <p class="dica">Igual às tags de vídeo do YouTube: <strong>não aparecem no perfil público</strong>, mas ajudam quem pesquisar termos específicos na lista a encontrar sua empresa (ex.: afinação de acordeon, backline, painel de LED, reforma de falantes).</p>
+        <div id="chipsTagsBuscaAtivas" class="chips"></div>
+        <div class="linha" style="margin-top:6px">
+          <input id="fTagBusca" class="entrada" type="text" maxlength="40" autocomplete="off" placeholder="Digite uma palavra ou termo e toque em Adicionar">
+          <button id="addTagBusca" class="btn" type="button">Adicionar</button>
+        </div>
+        <p id="msgTagsBusca" class="dica" aria-live="polite"></p>
+        <details id="detTagsSugeridas" style="margin-top:8px">
+          <summary>✨ Escolher entre tags prontas (opcional)</summary>
+          <div id="chipsTagsSugeridas" class="chips" style="margin-top:8px"></div>
+        </details>
+      </div>
+
       <div id="boxConviteMusico" class="caixa-aviso convite-musico" hidden>
         <p><strong>🎸 Você também toca e aceita free-lances?</strong></p>
         <p>O seu cadastro de músico é separado deste, com o mesmo WhatsApp. Depois de enviar este, toque em <strong>Criar meu cadastro de músico</strong>: lá você escolhe os instrumentos e marca o selo <strong>Membro ABC</strong>.</p>
@@ -693,6 +720,25 @@
       <div id="chipsCidades" class="chips"></div>
       <p class="dica">Escolha a cidade e o estado e toque em Adicionar. Se mora em mais de uma cidade (trabalha numa e mora em outra, tem casa de praia…), adicione todas (até 5). A localização serve só para achar a cidade: ela não fica guardada.</p>
       <p id="msgCidade" class="dica" aria-live="polite"></p>
+
+      <div id="blocoEnderecoEnm" hidden style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--line)">
+        <label class="campo" for="fEnderecoEnm" style="margin-top:0">Endereço físico completo da empresa <span>(opcional)</span></label>
+        <input id="fEnderecoEnm" class="entrada" type="text" maxlength="240" autocomplete="street-address" placeholder="Ex.: Av. Presidente Vargas, 1234 — Centro">
+        <p class="dica">Primeiro informe a cidade acima. O endereço completo só aparece se alguém clicar em 📍 no cartão (com botão pronto para o Google Maps). Se a empresa não tiver endereço físico fixo, deixe vazio.</p>
+        <div class="acoes" style="margin-top:8px">
+          <button id="buscarCoordEnm" class="btn pequeno" type="button">📍 Buscar coordenada pelo endereço</button>
+          <button id="gpsCoordEnm" class="btn pequeno" type="button">🎯 Cravar minha localização atual (GPS)</button>
+          <button id="limparCoordEnm" class="btn pequeno" type="button" hidden>✕ Limpar coordenada</button>
+        </div>
+        <p id="stCoordEnm" class="dica" aria-live="polite"></p>
+        <details id="detCoordEnm" style="margin-top:6px">
+          <summary>ou colar link / coordenadas do Google Maps</summary>
+          <div class="linha" style="margin-top:6px">
+            <input id="fCoordEnm" class="entrada" type="text" autocomplete="off" placeholder="Ex.: -20.5386, -47.4008 ou link do Google Maps">
+            <button id="aplicarCoordEnm" class="btn pequeno" type="button">Aplicar</button>
+          </div>
+        </details>
+      </div>
     </section>
 
     <section class="passo" aria-labelledby="t3">
@@ -935,7 +981,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v19.1
+    Cadastro de Músicos · Lista de Contatos de Músicos · v20.0
   </footer>
 </div>
 
@@ -951,7 +997,7 @@ const norm = s => String(s == null ? "" : s).toLowerCase().normalize("NFD").repl
    mexa só na tabela CATALOGO abaixo: [nome, emoji, matiz, tom, aparece no cadastro (1/0), apelidos].
    Matiz = cor (0 a 360). Tom: 0 = vivo, 1 = pastel, 2 = suave. */
 const AJ = (() => {
-  const LIM = {bio: 600, servicos: 8, servico: 80, hashtags: 8, hashtag: 30, videos: 5};
+  const LIM = {bio: 600, servicos: 8, servico: 80, hashtags: 8, hashtag: 30, videos: 5, categoriasEmpresa: 3, tagsBusca: 10, tagBusca: 40, endereco: 240};
 
   const semAcento = s => String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "");
   // "B. Vocal", "b-vocal" e "B.VOCAL" viram todos "b vocal": sem acento, sem pontuação, sem maiúsculas
@@ -1093,6 +1139,90 @@ const AJ = (() => {
     return {nome: limpo(nome), emoji: "✨", matiz: hashNome(nome) % 360, tom: 0, conhecido: false};
   }
 
+  /* ---------- v20.0: categorias de empresas (ENM) em ordem alfabética + tags invisíveis de busca + endereço/localização ---------- */
+  const CATEGORIAS_ENM = [
+    ["Agenciamento", "🤝", 28, ["agencia", "escritorio artistico", "booking", "empresario"]],
+    ["Audiovisual", "🎬", 285, ["video", "foto", "fotografia", "clipe", "filmagem", "midia fisica", "transmissao"]],
+    ["Bar / Casa de Shows", "🍻", 14, ["bar", "pub", "casa de show", "casa de shows", "espaco de eventos"]],
+    ["Buffet / Cerimonial", "🥂", 336, ["buffet", "cerimonial", "casamento", "festas"]],
+    ["Cases e Bags", "🧳", 42, ["case", "hard case", "bag", "capa"]],
+    ["Eletrônica / Falantes", "🔌", 196, ["eletronica", "falante", "falantes", "alto falante", "reforma de falantes", "conserto", "amplificador"]],
+    ["Escola de Música", "🎓", 132, ["escola", "curso", "aulas", "conservatorio"]],
+    ["Estúdio / Produção", "🎛️", 252, ["estudio", "gravacao", "ensaio", "producao musical", "mix", "master", "mixagem", "masterizacao", "acustica"]],
+    ["Iluminação / Palco", "💡", 52, ["iluminacao", "luz", "palco", "estrutura", "trelica", "painel de led", "led"]],
+    ["Loja de Música", "🏪", 214, ["loja", "instrumentos", "audio pro", "equipamentos", "acessorios"]],
+    ["Luthieria", "🛠️", 84, ["luthier", "acordeon", "acordeons", "sanfona", "piano", "pianos", "afinacao", "manutencao", "fabricacao"]],
+    ["Produtora de Eventos", "🎪", 312, ["produtora", "eventos", "producao de eventos", "shows"]],
+    ["Selo / Rádio / Mídia", "📻", 168, ["gravadora", "selo", "radio", "marketing", "marketing musical", "imprensa"]],
+    ["Sonorização", "🔊", 232, ["som", "pa", "backline", "locacao de som", "aluguel de som", "audio"]],
+    ["Transporte", "🚐", 108, ["van", "onibus", "frete", "logistica"]]
+  ].map(([nome, emoji, matiz, apelidos]) => ({nome, emoji, matiz, apelidos}));
+  const TAGS_BUSCA_SUGERIDAS = [
+    "acordeons", "acústica", "afinação de acordeon", "afinação de piano", "aluguel de equipamentos",
+    "aluguel de som", "amplificadores", "áudio pro", "backline", "bar", "buffet", "casamento",
+    "cases sob medida", "clipe musical", "conserto de áudio", "ensaio", "estrutura de palco",
+    "falantes", "filmagem", "formatura", "fotografia", "gerador", "gravação", "gravadora",
+    "hard case", "iluminação", "instrumentos musicais", "locação", "luthieria", "manutenção",
+    "marketing musical", "masterização", "mídia física", "mixagem", "painel de LED", "palco",
+    "pianos", "produção de eventos", "produção musical", "pub", "rádio", "reforma de falantes",
+    "selo musical", "sonorização", "transmissão ao vivo", "transporte de equipamentos", "van / ônibus", "venda de instrumentos"
+  ];
+  const MAPA_ENM = new Map();
+  function montarMapaEnm(){
+    MAPA_ENM.clear();
+    CATEGORIAS_ENM.forEach(reg => {
+      [reg.nome, ...(Array.isArray(reg.apelidos) ? reg.apelidos : [])].forEach(a => {
+        const k = chave(a);
+        if(k && !MAPA_ENM.has(k)) MAPA_ENM.set(k, reg);
+      });
+    });
+  }
+  montarMapaEnm();
+  const categoriasEmpresa = () => CATEGORIAS_ENM.map(x => ({...x, apelidos: Array.isArray(x.apelidos) ? x.apelidos.slice() : []}))
+    .sort((a, b) => a.nome.localeCompare(b.nome, PT, {sensitivity: "base"}));
+  const categoriaEmpresaConhecida = nome => !!chave(nome) && CATEGORIAS_ENM.some(x => chave(x.nome) === chave(nome));
+  function categoriaEmpresa(s){
+    let t = limpo(s).replace(/\|/g, " ").trim();
+    if(!t) return "";
+    const reg = MAPA_ENM.get(chave(t));
+    if(reg) return reg.nome;
+    if(t.length > 3 && t === alto(t)) t = baixo(t);
+    return primeira(t).slice(0, 50);
+  }
+  function categoriasEmpresaLista(lista){
+    const vistos = new Set(), saida = [];
+    (Array.isArray(lista) ? lista : []).forEach(x => {
+      const n = categoriaEmpresa(x), k = chave(n) || baixo(n);
+      if(n && !vistos.has(k) && saida.length < LIM.categoriasEmpresa){ vistos.add(k); saida.push(n); }
+    });
+    return saida;
+  }
+  function infoCategoriaEmpresa(nome){
+    const reg = MAPA_ENM.get(chave(nome));
+    if(reg) return {nome: reg.nome, emoji: reg.emoji, matiz: reg.matiz, tom: 0, conhecido: true};
+    return {nome: categoriaEmpresa(nome), emoji: "🏢", matiz: hashNome(nome) % 360, tom: 0, conhecido: false};
+  }
+  function tagsBusca(entrada){
+    const itens = Array.isArray(entrada) ? entrada : String(entrada == null ? "" : entrada).split(/[,;\r\n]+/);
+    const vistos = new Set(), saida = [];
+    for(const bruto of itens){
+      let t = limpo(bruto).replace(/\|/g, " ").replace(/^#+/, "").trim();
+      if(t.length > LIM.tagBusca) t = t.slice(0, LIM.tagBusca).trim();
+      const k = chave(t) || baixo(t);
+      if(!t || vistos.has(k)) continue;
+      vistos.add(k); saida.push(t);
+      if(saida.length >= LIM.tagsBusca) break;
+    }
+    return saida;
+  }
+  function endereco(s){ return limpo(s).slice(0, LIM.endereco).trim(); }
+  function localizacao(loc){
+    if(!loc || typeof loc !== "object") return null;
+    const lat = Number(loc.lat), lon = Number(loc.lon);
+    if(!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+    return {lat: Number(lat.toFixed(6)), lon: Number(lon.toFixed(6))};
+  }
+
   /* ---------- catálogo do site: Lista_Contatos_Musicos_atuacoes.json ----------
      Quando o site tem esse arquivo, ele manda: instrumentos, funções e tipos de artista saem dele (as tabelas acima ficam só de reserva).
      O painel acrescenta nele, ao publicar, o que as pessoas escreveram em "Não achou?" (como faz com as cidades novas). */
@@ -1121,6 +1251,10 @@ const AJ = (() => {
     const tipos = (Array.isArray(j.tiposArtista) ? j.tiposArtista : []).slice(0, 100)
       .map(x => x && txtJ(x.nome, 50) ? {nome: txtJ(x.nome, 50), emoji: txtJ(x.emoji, 8) || "✨", matiz: matizJ(x.matiz, x.nome)} : null).filter(Boolean);
     if(tipos.length) TIPOS.splice(0, TIPOS.length, ...tipos);
+    const catsEnm = (Array.isArray(j.categoriasEmpresa) ? j.categoriasEmpresa : []).slice(0, 100)
+      .map(x => x && txtJ(x.nome, 50) ? {nome: txtJ(x.nome, 50), emoji: txtJ(x.emoji, 8) || "🏢", matiz: matizJ(x.matiz, x.nome),
+        apelidos: Array.isArray(x.apelidos) ? x.apelidos.map(a => txtJ(a, 40)).filter(Boolean).slice(0, 40) : []} : null).filter(Boolean);
+    if(catsEnm.length){ CATEGORIAS_ENM.splice(0, CATEGORIAS_ENM.length, ...catsEnm); montarMapaEnm(); }
     return true;
   }
   async function carregarCatalogo(url){
@@ -1279,12 +1413,19 @@ const AJ = (() => {
     if("servicos" in r){ const v = servicos(r.servicos); col("servicos", v, !v.length); }
     if("bio" in r){ const v = bio(r.bio); col("bio", v, !v); }
     if("videos" in r){ const v = videos(r.videos).map(x => x.url); col("videos", v, !v.length); }
+    if("categoriasEmpresa" in r){ const v = categoriasEmpresaLista(r.categoriasEmpresa); col("categoriasEmpresa", v, !v.length); }
+    if("tagsBusca" in r){ const v = tagsBusca(r.tagsBusca); col("tagsBusca", v, !v.length); }
+    if("endereco" in r){ const v = endereco(r.endereco); col("endereco", v, !v); }
+    if("localizacao" in r){ const v = localizacao(r.localizacao); col("localizacao", v, !v); }
     return r;
   }
 
   return {LIM, chave, formatarNome, instrumento, instrumentos, infoInstrumento, oferecidos, hashtags, servicos, bio, video, videos,
           digitos, telefonesDe, acharPorTelefone, limparContato, CATALOGO,
-          ehFuncao, tiposArtista, tipoConhecido, infoTipo, ARQ_ATUACOES, usarCatalogo, carregarCatalogo, adicionarAtuacao, catalogoJson,
+          ehFuncao, tiposArtista, tipoConhecido, infoTipo,
+          categoriasEmpresa, categoriaEmpresaConhecida, categoriaEmpresa, categoriasEmpresaLista, infoCategoriaEmpresa,
+          tagsBusca, TAGS_BUSCA_SUGERIDAS, endereco, localizacao,
+          ARQ_ATUACOES, usarCatalogo, carregarCatalogo, adicionarAtuacao, catalogoJson,
           nomeCompleto};
 })();
 
@@ -1295,7 +1436,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v19.1";
+const VERSAO = "v20.0";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -1355,6 +1496,10 @@ const ICONE_WPP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2
 
 /* ---------- estado ---------- */
 let instr = [];                  // instrumentos e funções marcados, na ordem em que foram marcados
+let catsEmpresa = [];            // v20.0: categorias de empresa ENM (até 3)
+let tagsBusca = [];              // v20.0: tags invisíveis de busca ENM (até 10)
+let localizacaoEnm = null;       // v20.0: coordenada exata {lat, lon} do endereço físico ENM
+let catEnmOutroAberto = false;
 let abcDisponibilidade = "", ifcDisponibilidade = "";   // v16.0: abcDisponibilidade é a do Membro ABC (músico)
 let numeroOcupado = null;        // v16.0: os outros cadastros do WhatsApp digitado (da última conferência)
 let pedirOutroCadastro = false;  // v16.0: "Criar meu cadastro de músico": a caixinha de outro cadastro já vem marcada
@@ -2015,7 +2160,7 @@ async function carregarAtuacoesDoSite(){
   if(!(await AJ.carregarCatalogo(ARQ_ATUACOES))) return;
   INSTRUMENTOS.splice(0, INSTRUMENTOS.length, ...AJ.oferecidos());
   TIPOS_PROJETO_ARTISTA.splice(0, TIPOS_PROJETO_ARTISTA.length, ...AJ.tiposArtista().map(x => [x.nome, x.emoji, x.matiz]));
-  desenharInstrumentos(); desenharTiposArtista(); atualizarPrevia();
+  desenharInstrumentos(); desenharTiposArtista(); desenharCategoriasEmpresa(); atualizarPrevia();
 }
 
 // lê o que está nos campos de cidade: {cidade: "Franca/SP"} ou {erro}
@@ -2677,6 +2822,7 @@ function coletar(){
   const categoria = $("fCategoria").value || "musico";
   const referencia = semControle($("fReferencia").value).replace(/\s+/g, " ").trim().slice(0, 60);
   if(categoria === "musico" && !instr.length) falha("chipsInstr", "Escolha pelo menos um instrumento ou serviço.");
+  if(categoria === "empresa" && !catsEmpresa.length) falha("chipsCatEnm", "Escolha pelo menos uma categoria para a empresa.");
   if(categoria === "musico" && $("fIfc").checked && !["sim","raramente","nao"].includes(ifcDisponibilidade)) falha("opcoesIfc", "Marque se aceita free-lances como integrante fixo.");
   if(categoria === "musico" && $("fMembroAbc").checked && !["sim","raramente","nao"].includes(abcDisponibilidade)) falha("opcoesMembroAbc", "Marque se aceita free-lances como membro de um artista, banda ou cantor.");
   const c = {};
@@ -2684,6 +2830,16 @@ function coletar(){
   definir(c, "referencia", referencia);
   c.categoria = categoria;
   if(categoria === "artista") definir(c, "tipoArtista", $("fTipoArtista").value);
+  if(categoria === "empresa"){
+    const catsLimpas = AJ.categoriasEmpresaLista(catsEmpresa);
+    const tagsLimpas = AJ.tagsBusca(tagsBusca);
+    const endLimpo = AJ.endereco($("fEnderecoEnm") ? $("fEnderecoEnm").value : "");
+    const locLimpa = AJ.localizacao(localizacaoEnm);
+    definir(c, "categoriasEmpresa", catsLimpas.length ? catsLimpas : null);
+    definir(c, "tagsBusca", tagsLimpas.length ? tagsLimpas : null);
+    definir(c, "endereco", endLimpo);
+    definir(c, "localizacao", locLimpa);
+  }
   c.cidades = [...cidades];
   c.instrumentos = categoria === "musico" ? AJ.instrumentos(instr) : [];   // v16.0: só o músico oferece instrumentos (o free-lance do artista é o cadastro de músico, à parte)
   const selos = [];
@@ -2987,7 +3143,8 @@ function agendarRascunho(){
 }
 function estadoVazio(e){
   return !String(e.nome || "").trim() && !String(e.apelido || "").trim() && !String(e.referencia || "").trim() && (e.categoria || "musico") === "musico" &&
-    !(e.instr || []).length && !(e.cidades || []).length && !String(e.whats || "").trim() &&
+    !(e.instr || []).length && !(e.catsEmpresa || []).length && !(e.tagsBusca || []).length && !String(e.enderecoEnm || "").trim() && !e.localizacaoEnm &&
+    !(e.cidades || []).length && !String(e.whats || "").trim() &&
     !String(e.insta || "").trim() && !String(e.email || "").trim() && !String(e.youtube || "").trim() && !(e.tels || []).length &&
     !(e.links || []).length && !String(e.obs || "").trim() && !e.ifc && !e.membroAbc && !e.foto && !e.logo &&
     !String(e.hash || "").trim() && !String(e.bio || "").trim() && !String(e.servicos || "").trim() &&
@@ -2997,7 +3154,8 @@ function estadoAtual(){
   return {
     v: 2, salvoEm: Date.now(),
     nome: $("fNome").value, apelido: $("fApelido").value, referencia: $("fReferencia").value, categoria: $("fCategoria").value,
-    tipoArtista: $("fTipoArtista").value, instr, cidades, ifc: $("fIfc").checked,
+    tipoArtista: $("fTipoArtista").value, instr, catsEmpresa, tagsBusca, enderecoEnm: $("fEnderecoEnm") ? $("fEnderecoEnm").value : "", localizacaoEnm,
+    cidades, ifc: $("fIfc").checked,
     ifcDisponibilidade, abcDisponibilidade, membroAbc: $("fMembroAbc").checked, outroCadastro: $("fOutroCadastro").checked, funcoes: [...funcoesDigitadas],
     whats: $("fWhats").value, tipoWhats: $("fTipoWhats").value, tipoWhatsOutro: $("fTipoWhatsOutro").value, tipoWhatsOriginalVazio,
     contatoWhats: $("fContatoWhats").value, ocultarWhats: $("fOcultarWhats").checked, insta: $("fInsta").value, email: $("fEmail").value, youtube: $("fYoutube").value,
@@ -3053,7 +3211,14 @@ function restaurarRascunho(){
     $("fReferencia").value = cortar(e.referencia, 60);
     $("fCategoria").value = ["musico","artista","empresa"].includes(e.categoria) ? e.categoria : "musico";
     $("fTipoArtista").value = cortar(e.tipoArtista, 50);
+    catsEmpresa = AJ.categoriasEmpresaLista(e.catsEmpresa);
+    tagsBusca = AJ.tagsBusca(e.tagsBusca);
+    if($("fEnderecoEnm")) $("fEnderecoEnm").value = AJ.endereco(e.enderecoEnm);
+    localizacaoEnm = AJ.localizacao(e.localizacaoEnm);
     desenharTiposArtista();
+    desenharCategoriasEmpresa();
+    desenharTagsBusca();
+    renderCoordEnm();
     ifcDisponibilidade = ["sim","raramente","nao"].includes(e.ifcDisponibilidade) ? e.ifcDisponibilidade : (e.ifc ? "sim" : "");
     $("fMembroAbc").checked = e.membroAbc === true && $("fCategoria").value === "musico";   // v16.0
     abcDisponibilidade = $("fMembroAbc").checked && ["sim","raramente","nao"].includes(e.abcDisponibilidade) ? e.abcDisponibilidade : "";
@@ -3391,6 +3556,16 @@ function contatoDeFora(b){
   c.referencia = semControle(texto(b.referencia)).replace(/\s+/g, " ").trim().slice(0, 60);
   c.categoria = ["musico","artista","empresa"].includes(b.categoria) ? b.categoria : (lista(b.selos).includes("ABC") ? "artista" : lista(b.selos).includes("ENM") ? "empresa" : "musico");
   c.tipoArtista = texto(b.tipoArtista);
+  if(c.categoria === "empresa"){
+    const catsE = AJ.categoriasEmpresaLista(lista(b.categoriasEmpresa).filter(x => typeof x === "string"));
+    if(catsE.length) c.categoriasEmpresa = catsE;
+    const tgs = AJ.tagsBusca(lista(b.tagsBusca).filter(x => typeof x === "string"));
+    if(tgs.length) c.tagsBusca = tgs;
+    const end = AJ.endereco(texto(b.endereco));
+    if(end) c.endereco = end;
+    const loc = AJ.localizacao(b.localizacao);
+    if(loc) c.localizacao = loc;
+  }
   c.ifcDisponibilidade = ["sim","raramente","nao"].includes(b.ifcDisponibilidade) ? b.ifcDisponibilidade
     : (c.categoria === "musico" && lista(b.selos).includes("IFC") ? "sim" : "");
   c.abcDisponibilidade = ["sim","raramente","nao"].includes(b.abcDisponibilidade) ? b.abcDisponibilidade : (c.categoria === "musico" && lista(b.selos).includes("ABC") ? "sim" : "nao");
@@ -3455,7 +3630,14 @@ function preencherContato(c){
   $("fReferencia").value = c.referencia || "";
   $("fCategoria").value = ["musico","artista","empresa"].includes(c.categoria) ? c.categoria : ((c.selos || []).includes("ABC") ? "artista" : (c.selos || []).includes("ENM") ? "empresa" : "musico");
   $("fTipoArtista").value = c.tipoArtista || "";
+  catsEmpresa = c.categoria === "empresa" ? AJ.categoriasEmpresaLista(c.categoriasEmpresa) : [];
+  tagsBusca = c.categoria === "empresa" ? AJ.tagsBusca(c.tagsBusca) : [];
+  if($("fEnderecoEnm")) $("fEnderecoEnm").value = c.categoria === "empresa" ? AJ.endereco(c.endereco) : "";
+  localizacaoEnm = c.categoria === "empresa" ? AJ.localizacao(c.localizacao) : null;
   desenharTiposArtista();
+  desenharCategoriasEmpresa();
+  desenharTagsBusca();
+  renderCoordEnm();
   const membroAbc = c.categoria === "musico" && (c.selos || []).includes("ABC");   // v16.0: Membro ABC
   abcDisponibilidade = membroAbc ? (["sim","raramente","nao"].includes(c.abcDisponibilidade) ? c.abcDisponibilidade : "sim") : "";
   ifcDisponibilidade = c.ifcDisponibilidade || ((c.selos || []).includes("IFC") ? "sim" : "");
@@ -4253,6 +4435,8 @@ function novasAtuacoesDe(c){
   if(instrumentos.length) r.instrumentos = instrumentos;
   if(funcoes.length) r.funcoes = funcoes;
   if(c.tipoArtista && !AJ.tipoConhecido(c.tipoArtista)) r.tiposArtista = [c.tipoArtista];
+  const catsFora = (c.categoriasEmpresa || []).filter(n => !AJ.categoriaEmpresaConhecida(n));
+  if(catsFora.length) r.categoriasEmpresa = catsFora;
   return Object.keys(r).length ? r : null;
 }
 
@@ -4419,6 +4603,12 @@ async function enviar(){
     pend.push({campo: "fOutraFuncao", texto: "A função que você escreveu ainda não foi adicionada. " + $("msgInstr").textContent});
   if($("fCidade").value.trim() && !adicionarCidade())
     pend.push({campo: "fCidade", texto: "A cidade que você escreveu ainda não foi adicionada. " + $("msgCidade").textContent});
+  if($("fCategoria").value === "empresa"){
+    if($("fCatEnmOutro") && $("fCatEnmOutro").value.trim() && !adicionarCatEnmDigitada())
+      pend.push({campo: "fCatEnmOutro", texto: "A categoria digitada ainda não foi adicionada. " + ($("msgCatEnm") ? $("msgCatEnm").textContent : "")});
+    if($("fTagBusca") && $("fTagBusca").value.trim() && !adicionarTagBuscaDigitada())
+      pend.push({campo: "fTagBusca", texto: "A tag de busca digitada ainda não foi adicionada. " + ($("msgTagsBusca") ? $("msgTagsBusca").textContent : "")});
+  }
 
   const {c, erros} = coletar();
   let todos = [...pend, ...erros];
@@ -4531,11 +4721,17 @@ function concluir(payload){
 function zerarTudo(){
   clearTimeout(temporizadorRascunho);
   instr = []; cidades = []; telefones = []; links = []; videos = [];
+  catsEmpresa = []; tagsBusca = []; localizacaoEnm = null; catEnmOutroAberto = false;
   edit = null; fotoLista = ""; fotoRemovida = false; tipoWhatsOriginalVazio = false;
   logoNova = ""; logoLista = ""; logoRemovida = false; atualizarLogoUI();
   previaFoneAberto = false; previaPerfilAberto = false;
   funcoesDigitadas = new Set(); tipoOutroAberto = false;
-  ["fNome", "fApelido", "fCidade", "fOutroInstr", "fOutraFuncao", "fTipoOutro", "fWhats", "fInsta", "fEmail", "fYoutube", "fObs", "fHashtags", "fBio", "fServicos", "campoIsca"].forEach(id => { $(id).value = ""; });
+  ["fNome", "fApelido", "fCidade", "fOutroInstr", "fOutraFuncao", "fTipoOutro", "fCatEnmOutro", "fTagBusca", "fEnderecoEnm", "fCoordEnm", "fWhats", "fInsta", "fEmail", "fYoutube", "fObs", "fHashtags", "fBio", "fServicos", "campoIsca"].forEach(id => { if($(id)) $(id).value = ""; });
+  if($("boxCatEnmOutro")) $("boxCatEnmOutro").hidden = true;
+  if($("detTagsSugeridas")) $("detTagsSugeridas").open = false;
+  if($("detCoordEnm")) $("detCoordEnm").open = false;
+  ["msgCatEnm", "msgTagsBusca", "stCoordEnm"].forEach(id => { if($(id)) avisar(id, ""); });
+  desenharCategoriasEmpresa(); desenharTagsBusca(); renderCoordEnm();
   $("fUf").value = ""; $("fRegiao").value = ""; $("fFora").checked = false; $("boxPais").hidden = true; $("fPais").value = "BR"; aoTrocarPais();
   $("confirmaLocal").hidden = true; cidadeDaLocal = "";
   $("fIfc").checked = false;
@@ -4594,6 +4790,9 @@ $("formulario").addEventListener("keydown", e => {
   if(e.target.id === "fCidade") adicionarCidade();
   else if(e.target.id === "fOutroInstr") adicionarInstrumentoDigitado("fOutroInstr");
   else if(e.target.id === "fOutraFuncao") adicionarInstrumentoDigitado("fOutraFuncao");
+  else if(e.target.id === "fCatEnmOutro") adicionarCatEnmDigitada();
+  else if(e.target.id === "fTagBusca") adicionarTagBuscaDigitada();
+  else if(e.target.id === "fCoordEnm") aplicarCoordEnmTexto();
 });
 $("formulario").addEventListener("input", e => limparErro(e.target.id));
 $("formulario").addEventListener("change", e => limparErro(e.target.id));
@@ -4608,7 +4807,7 @@ $("fApelido").addEventListener("blur", () => {               // v14.0: sem parê
 $("fReferencia").addEventListener("input", mudou);
 function atualizarCamposCategoria(){
   const categoria = $("fCategoria").value || "musico";
-  const musico = categoria === "musico", artista = categoria === "artista";
+  const musico = categoria === "musico", artista = categoria === "artista", empresa = categoria === "empresa";
   if(!musico){
     $("fIfc").checked = false; ifcDisponibilidade = "";
     document.querySelectorAll('input[name="ifcDisponibilidade"]').forEach(x => x.checked = false);
@@ -4616,6 +4815,8 @@ function atualizarCamposCategoria(){
     document.querySelectorAll('input[name="abcDisponibilidade"]').forEach(x => x.checked = false);
   }
   $("blocoTipoArtista").hidden = !artista;
+  if($("blocoEmpresa")) $("blocoEmpresa").hidden = !empresa;
+  if($("blocoEnderecoEnm")) $("blocoEnderecoEnm").hidden = !empresa;
   $("boxConviteMusico").hidden = !artista;  // v16.0: no lugar da pergunta do free-lance (o músico é outro cadastro, com o mesmo número)
   $("boxOcultarWhats").hidden = !artista;   // "Ocultar número de cadastro" é só para artista/banda (ABC)
   $("boxAtuacoes").hidden = !musico;        // v16.0: instrumentos e funções só no cadastro de músico
@@ -4624,6 +4825,7 @@ function atualizarCamposCategoria(){
   $("boxMembroAbc").hidden = !musico;
   $("opcoesIfc").hidden = !musico || !$("fIfc").checked;
   $("opcoesMembroAbc").hidden = !musico || !$("fMembroAbc").checked;
+  if($("t2")) $("t2").textContent = empresa ? "Onde fica a empresa" : "Onde você mora";
 }
 const apelidoDe = n => { const m = String(n || "").match(/^(.*?)\s*(\([^()]*\))$/); return m ? [m[1], " " + m[2]] : [String(n || ""), ""]; };
 function classeDisponibilidade(valor){ return valor === "sim" ? "selo-verde" : valor === "nao" ? "selo-vermelho" : "selo-amarelo"; }
@@ -5044,6 +5246,235 @@ const funilCadastro = (() => {
 })();
 
 /* ---------- início ---------- */
+/* ---------- v20.0: Categorias ENM, Tags invisíveis de busca e Endereço / Coordenada exata ---------- */
+function desenharCategoriasEmpresa(){
+  const box = $("chipsCatEnm");
+  if(!box) return;
+  box.textContent = "";
+  const listaBase = AJ.categoriasEmpresa();
+  const extras = catsEmpresa.filter(n => !listaBase.some(x => AJ.chave(x.nome) === AJ.chave(n)))
+    .map(n => { const info = AJ.infoCategoriaEmpresa(n); return {nome: n, emoji: info.emoji, matiz: info.matiz}; });
+  const todas = [...listaBase, ...extras].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", {sensitivity: "base"}));
+  todas.forEach(item => {
+    const marcado = catsEmpresa.some(x => AJ.chave(x) === AJ.chave(item.nome));
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip";
+    b.setAttribute("aria-pressed", String(marcado));
+    b.style.setProperty("--h", item.matiz);
+    b.textContent = item.emoji + " " + item.nome;
+    b.addEventListener("click", () => {
+      const idx = catsEmpresa.findIndex(x => AJ.chave(x) === AJ.chave(item.nome));
+      if(idx >= 0){
+        catsEmpresa.splice(idx, 1);
+        avisar("msgCatEnm", "");
+      }else{
+        if(catsEmpresa.length >= AJ.LIM.categoriasEmpresa){
+          avisar("msgCatEnm", "Você pode escolher no máximo " + AJ.LIM.categoriasEmpresa + " categorias por empresa.", "aviso");
+          return;
+        }
+        catsEmpresa.push(item.nome);
+        avisar("msgCatEnm", "");
+      }
+      limparErro("chipsCatEnm");
+      desenharCategoriasEmpresa();
+      mudou();
+    });
+    box.appendChild(b);
+  });
+  const btOutro = document.createElement("button");
+  btOutro.type = "button"; btOutro.className = "chip";
+  btOutro.setAttribute("aria-pressed", String(catEnmOutroAberto));
+  btOutro.style.setProperty("--h", 48);
+  btOutro.textContent = "✏️ Outro (digitar)";
+  btOutro.addEventListener("click", () => {
+    catEnmOutroAberto = !catEnmOutroAberto;
+    $("boxCatEnmOutro").hidden = !catEnmOutroAberto;
+    desenharCategoriasEmpresa();
+    if(catEnmOutroAberto) $("fCatEnmOutro").focus();
+  });
+  box.appendChild(btOutro);
+  if($("qtdCatEnm")) $("qtdCatEnm").textContent = "(" + catsEmpresa.length + "/" + AJ.LIM.categoriasEmpresa + ")";
+}
+function adicionarCatEnmDigitada(){
+  const inp = $("fCatEnmOutro");
+  if(!inp) return false;
+  const nome = AJ.categoriaEmpresa(inp.value);
+  if(!nome){ avisar("msgCatEnm", "Escreva o nome da categoria antes de adicionar.", "erro"); return false; }
+  if(catsEmpresa.some(x => AJ.chave(x) === AJ.chave(nome))){
+    avisar("msgCatEnm", "“" + nome + "” já está marcada.", "aviso");
+    inp.value = ""; return true;
+  }
+  if(catsEmpresa.length >= AJ.LIM.categoriasEmpresa){
+    avisar("msgCatEnm", "Você pode escolher no máximo " + AJ.LIM.categoriasEmpresa + " categorias.", "erro");
+    return false;
+  }
+  catsEmpresa.push(nome);
+  inp.value = "";
+  catEnmOutroAberto = false;
+  $("boxCatEnmOutro").hidden = true;
+  avisar("msgCatEnm", "Categoria “" + nome + "” adicionada.");
+  limparErro("chipsCatEnm");
+  desenharCategoriasEmpresa();
+  mudou();
+  return true;
+}
+function desenharTagsBusca(){
+  const ativas = $("chipsTagsBuscaAtivas"), sug = $("chipsTagsSugeridas");
+  if($("qtdTagsBusca")) $("qtdTagsBusca").textContent = tagsBusca.length + "/" + AJ.LIM.tagsBusca;
+  if(ativas){
+    ativas.textContent = "";
+    tagsBusca.forEach((tag, idx) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip";
+      b.setAttribute("aria-pressed", "true");
+      b.title = "Toque para remover esta tag de busca";
+      b.textContent = tag + " ✕";
+      b.addEventListener("click", () => {
+        tagsBusca.splice(idx, 1);
+        avisar("msgTagsBusca", "");
+        desenharTagsBusca(); mudou();
+      });
+      ativas.appendChild(b);
+    });
+  }
+  if(sug){
+    sug.textContent = "";
+    AJ.TAGS_BUSCA_SUGERIDAS.forEach(tag => {
+      const marcada = tagsBusca.some(x => AJ.chave(x) === AJ.chave(tag));
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip";
+      b.setAttribute("aria-pressed", String(marcada));
+      b.textContent = tag;
+      b.addEventListener("click", () => {
+        const i = tagsBusca.findIndex(x => AJ.chave(x) === AJ.chave(tag));
+        if(i >= 0){ tagsBusca.splice(i, 1); avisar("msgTagsBusca", ""); }
+        else{
+          if(tagsBusca.length >= AJ.LIM.tagsBusca){
+            avisar("msgTagsBusca", "Limite de " + AJ.LIM.tagsBusca + " tags atingido. Remova uma para trocar.", "aviso");
+            return;
+          }
+          tagsBusca.push(tag); avisar("msgTagsBusca", "");
+        }
+        desenharTagsBusca(); mudou();
+      });
+      sug.appendChild(b);
+    });
+  }
+}
+function adicionarTagBuscaDigitada(){
+  const inp = $("fTagBusca");
+  if(!inp) return false;
+  const novas = AJ.tagsBusca(inp.value);
+  if(!novas.length){ avisar("msgTagsBusca", "Digite uma tag para adicionar.", "erro"); return false; }
+  let adicionou = 0;
+  for(const t of novas){
+    if(tagsBusca.some(x => AJ.chave(x) === AJ.chave(t))) continue;
+    if(tagsBusca.length >= AJ.LIM.tagsBusca){
+      avisar("msgTagsBusca", "Limite máximo de " + AJ.LIM.tagsBusca + " tags atingido.", "aviso");
+      break;
+    }
+    tagsBusca.push(t); adicionou++;
+  }
+  inp.value = "";
+  if(adicionou) avisar("msgTagsBusca", "");
+  desenharTagsBusca(); mudou();
+  return true;
+}
+function lerCoordGoogleMaps(texto){
+  const s = String(texto || "").trim();
+  if(!s) return null;
+  let m = s.match(/@(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/) ||
+          s.match(/[?&](?:q|query|ll)=(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/i) ||
+          s.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) ||
+          s.match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/);
+  if(!m) return null;
+  return AJ.localizacao({lat: Number(m[1]), lon: Number(m[2])});
+}
+function renderCoordEnm(){
+  const st = $("stCoordEnm"), btLimpar = $("limparCoordEnm");
+  if(btLimpar) btLimpar.hidden = !localizacaoEnm;
+  if(!st) return;
+  st.textContent = "";
+  st.className = "dica";
+  if(!localizacaoEnm) return;
+  st.className = "dica";
+  st.append("✓ Coordenada exata cravada (" + localizacaoEnm.lat + ", " + localizacaoEnm.lon + ") — na lista aparecerá a distância exata. ");
+  const a = document.createElement("a");
+  a.href = "https://www.google.com/maps/search/?api=1&query=" + localizacaoEnm.lat + "," + localizacaoEnm.lon;
+  a.target = "_blank"; a.rel = "noopener"; a.textContent = "Conferir no Google Maps ↗";
+  st.appendChild(a);
+}
+function aplicarCoordEnmTexto(){
+  const inp = $("fCoordEnm");
+  if(!inp) return;
+  const loc = lerCoordGoogleMaps(inp.value);
+  if(!loc){ avisar("stCoordEnm", "Não reconheci as coordenadas. Cole ex.: -20.5386, -47.4008 ou um link do Google Maps.", "erro"); return; }
+  localizacaoEnm = loc;
+  inp.value = "";
+  renderCoordEnm(); mudou();
+}
+async function buscarCoordPeloEnderecoEnm(){
+  const end = AJ.endereco($("fEnderecoEnm") ? $("fEnderecoEnm").value : "");
+  const cid = cidades[0] ? cidadeSemPais(cidades[0]) : "";
+  if(!end){ avisar("stCoordEnm", "Digite o endereço físico completo acima antes de buscar a coordenada.", "aviso"); $("fEnderecoEnm").focus(); return; }
+  const bt = $("buscarCoordEnm");
+  bt.disabled = true; bt.textContent = "📍 Buscando…";
+  avisar("stCoordEnm", "Procurando a coordenada exata no mapa…");
+  try{
+    const q = end + (cid ? ", " + cid : "") + ", Brasil";
+    const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q), {headers: {"Accept-Language": "pt-BR"}});
+    const arr = r.ok ? await r.json() : [];
+    const primeiro = Array.isArray(arr) && arr[0] ? AJ.localizacao({lat: arr[0].lat, lon: arr[0].lon}) : null;
+    if(!primeiro){
+      avisar("stCoordEnm", "Não achei esse endereço exato no mapa. Tente usar “🎯 Cravar minha localização atual (GPS)” ou colar o link do Google Maps.", "aviso");
+      return;
+    }
+    localizacaoEnm = primeiro;
+    renderCoordEnm(); mudou();
+  }catch(e){
+    avisar("stCoordEnm", "Não consegui consultar o mapa agora. Tente usar o GPS ou colar o link do Google Maps.", "aviso");
+  }finally{
+    bt.disabled = false; bt.textContent = "📍 Buscar coordenada pelo endereço";
+  }
+}
+function cravarGpsEnm(){
+  if(!navigator.geolocation){ avisar("stCoordEnm", "Este aparelho não informa GPS. Use a busca pelo endereço ou cole do Google Maps.", "aviso"); return; }
+  const bt = $("gpsCoordEnm");
+  bt.disabled = true; bt.textContent = "🎯 Obtendo GPS…";
+  avisar("stCoordEnm", "Obtendo sua localização exata…");
+  navigator.geolocation.getCurrentPosition(async pos => {
+    bt.disabled = false; bt.textContent = "🎯 Cravar minha localização atual (GPS)";
+    const loc = AJ.localizacao({lat: pos.coords.latitude, lon: pos.coords.longitude});
+    if(!loc){ avisar("stCoordEnm", "Não consegui ler a coordenada.", "erro"); return; }
+    localizacaoEnm = loc;
+    // se ainda não digitou endereço, tenta sugerir a rua/bairro pelo mapa
+    if($("fEnderecoEnm") && !$("fEnderecoEnm").value.trim()){
+      try{
+        const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + loc.lat + "&lon=" + loc.lon, {headers: {"Accept-Language": "pt-BR"}});
+        const j = r.ok ? await r.json() : null;
+        const a = j && j.address ? j.address : null;
+        if(a){
+          const rua = [a.road, a.house_number].filter(Boolean).join(", ");
+          const bairro = a.suburb || a.neighbourhood || a.quarter || "";
+          const sug = [rua, bairro].filter(Boolean).join(" — ");
+          if(sug) $("fEnderecoEnm").value = AJ.endereco(sug);
+        }
+      }catch(e){}
+    }
+    renderCoordEnm(); mudou();
+  }, err => {
+    bt.disabled = false; bt.textContent = "🎯 Cravar minha localização atual (GPS)";
+    avisar("stCoordEnm", err && err.code === 1 ? "Sem permissão de localização. Busque pelo endereço ou cole do Google Maps." : "Não consegui obter o GPS agora.", "aviso");
+  }, {enableHighAccuracy: true, timeout: TEMPO_BUSCA_MS, maximumAge: 60000});
+}
+if($("addCatEnm")) $("addCatEnm").addEventListener("click", adicionarCatEnmDigitada);
+if($("addTagBusca")) $("addTagBusca").addEventListener("click", adicionarTagBuscaDigitada);
+if($("fEnderecoEnm")) $("fEnderecoEnm").addEventListener("input", mudou);
+if($("buscarCoordEnm")) $("buscarCoordEnm").addEventListener("click", buscarCoordPeloEnderecoEnm);
+if($("gpsCoordEnm")) $("gpsCoordEnm").addEventListener("click", cravarGpsEnm);
+if($("aplicarCoordEnm")) $("aplicarCoordEnm").addEventListener("click", aplicarCoordEnmTexto);
+if($("limparCoordEnm")) $("limparCoordEnm").addEventListener("click", () => { localizacaoEnm = null; renderCoordEnm(); mudou(); });
+
 function iniciar(){
   $("avisoDemo").hidden = !DEMO;
   $("textoAutoriza").textContent = TEXTO_AUTORIZACAO;
@@ -5052,6 +5483,9 @@ function iniciar(){
   $("fPais").insertBefore(new Option("Escolha o país…", ""), $("fPais").firstChild);
   desenharSugestoes();
   desenharTiposArtista();
+  desenharCategoriasEmpresa();
+  desenharTagsBusca();
+  renderCoordEnm();
   desenharInstrumentos(); desenharCidades(); desenharTelefones(); desenharLinks(); desenharVideos();
   dicaObs(); dicaBio(); dicaServicos();
   if(restaurarRascunho()) $("avisoRascunho").hidden = false;
@@ -5090,7 +5524,7 @@ funilCadastro.iniciar();
 <!--
 ================================================================
  CADASTRO DE MÚSICOS — LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Cadastro_Musicos_v19.1.html
+ Arquivo: Cadastro_Musicos_v20.0.html
  Dados:   cada cadastro vira um documento na pasta "cadastros" do
           Firestore (Firebase) do projeto, com o WhatsApp (só dígitos)
           como nome e status "pendente",
@@ -5102,6 +5536,18 @@ funilCadastro.iniciar();
           FIREBASE vazio (ou ?demo=1 no endereço) a página não envia
           nada: fica em modo demonstração, como na v1.
 ================================================================
+
+v20.0 — 2026-12-09
+  - Empresas (ENM): categorias, tags invisíveis de busca e endereço físico
+    com coordenada exata (regras Firestore v17.0):
+      * 15 categorias ENM em ordem alfabética (de 1 a 3 por empresa +
+        "Outro (digitar)", que entra em novasAtuacoes.categoriasEmpresa).
+      * Tags invisíveis de busca (tagsBusca, opcionais, até 10 por empresa,
+        com sugestões prontas ou digitação livre — não aparecem no perfil,
+        servem só para melhorar a busca na lista).
+      * Endereço físico completo (opcional, logo abaixo de cidade/estado)
+        com 3 formas de cravar a coordenada exata (localizacao: {lat, lon}):
+        busca automática pelo endereço, GPS atual ou link do Google Maps.
 
 v19.1 — 2026-12-08
   - Filtro anti-prévia e anti-prefetch no funil ("abriu_cadastro"):

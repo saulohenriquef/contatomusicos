@@ -765,6 +765,21 @@
   .mp-btn-sec{background:transparent; color:var(--text); border:1px solid var(--line); padding:0 14px}
   button.btn.wpp{cursor:pointer; font:inherit}
   .fones[data-modo="wpp"] .so-tel{display:none}
+  /* ---------- v32.0: endereço físico clicável (ENM) e botões no balão (Google Maps + copiar) ---------- */
+  .btn-endereco{
+    display:inline; padding:0; border:0; background:none; color:inherit; font:inherit;
+    text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  }
+  .btn-endereco:hover .end-dica, .btn-endereco:focus-visible .end-dica{text-decoration:underline; color:var(--accent)}
+  .btn-endereco:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px}
+  .end-dica{font-size:.76rem; color:var(--accent); font-weight:600; margin-left:4px; white-space:nowrap}
+  .balao-acoes{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+  .balao-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    padding:6px 11px; border-radius:9px; font:inherit; font-size:.8rem; font-weight:700;
+    text-decoration:none; cursor:pointer; border:1px solid var(--line); background:var(--bg); color:var(--text);
+  }
+  .balao-btn.maps{background:var(--accent); border-color:var(--accent); color:#fff}
 </style>
 </head>
 <body>
@@ -961,7 +976,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v31.1
+    Lista de Contatos de Músicos · v32.0
   </footer>
 </div>
 
@@ -969,6 +984,7 @@
   <div id="balao-titulo" class="balao-titulo"></div>
   <div id="balao-cor" class="balao-cor" hidden></div>
   <div id="balao-texto"></div>
+  <div id="balao-acoes" class="balao-acoes" hidden></div>
   <span class="balao-seta"></span>
 </div>
 
@@ -1086,7 +1102,7 @@ if(VISTA){
    mexa só na tabela CATALOGO abaixo: [nome, emoji, matiz, tom, aparece no cadastro (1/0), apelidos].
    Matiz = cor (0 a 360). Tom: 0 = vivo, 1 = pastel, 2 = suave. */
 const AJ = (() => {
-  const LIM = {bio: 600, servicos: 8, servico: 80, hashtags: 8, hashtag: 30, videos: 5};
+  const LIM = {bio: 600, servicos: 8, servico: 80, hashtags: 8, hashtag: 30, videos: 5, categoriasEmpresa: 3, tagsBusca: 10, tagBusca: 40, endereco: 240};
 
   const semAcento = s => String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "");
   // "B. Vocal", "b-vocal" e "B.VOCAL" viram todos "b vocal": sem acento, sem pontuação, sem maiúsculas
@@ -1228,6 +1244,92 @@ const AJ = (() => {
     return {nome: limpo(nome), emoji: "✨", matiz: hashNome(nome) % 360, tom: 0, conhecido: false, emojiNaLista: false};
   }
 
+  /* ---------- v32.0: categorias de empresas (ENM) em ordem alfabética + tags invisíveis de busca + endereço/localização ---------- */
+  const CATEGORIAS_ENM = [
+    ["Agenciamento", "🤝", 28, ["agencia", "escritorio artistico", "booking", "empresario"]],
+    ["Audiovisual", "🎬", 285, ["video", "foto", "fotografia", "clipe", "filmagem", "midia fisica", "transmissao"]],
+    ["Bar / Casa de Shows", "🍻", 14, ["bar", "pub", "casa de show", "casa de shows", "espaco de eventos"]],
+    ["Buffet / Cerimonial", "🥂", 336, ["buffet", "cerimonial", "casamento", "festas"]],
+    ["Cases e Bags", "🧳", 42, ["case", "hard case", "bag", "capa"]],
+    ["Eletrônica / Falantes", "🔌", 196, ["eletronica", "falante", "falantes", "alto falante", "reforma de falantes", "conserto", "amplificador"]],
+    ["Escola de Música", "🎓", 132, ["escola", "curso", "aulas", "conservatorio"]],
+    ["Estúdio / Produção", "🎛️", 252, ["estudio", "gravacao", "ensaio", "producao musical", "mix", "master", "mixagem", "masterizacao", "acustica"]],
+    ["Iluminação / Palco", "💡", 52, ["iluminacao", "luz", "palco", "estrutura", "trelica", "painel de led", "led"]],
+    ["Loja de Música", "🏪", 214, ["loja", "instrumentos", "audio pro", "equipamentos", "acessorios"]],
+    ["Luthieria", "🛠️", 84, ["luthier", "acordeon", "acordeons", "sanfona", "piano", "pianos", "afinacao", "manutencao", "fabricacao"]],
+    ["Produtora de Eventos", "🎪", 312, ["produtora", "eventos", "producao de eventos", "shows"]],
+    ["Selo / Rádio / Mídia", "📻", 168, ["gravadora", "selo", "radio", "marketing", "marketing musical", "imprensa"]],
+    ["Sonorização", "🔊", 232, ["som", "pa", "backline", "locacao de som", "aluguel de som", "audio"]],
+    ["Transporte", "🚐", 108, ["van", "onibus", "frete", "logistica"]]
+  ].map(([nome, emoji, matiz, apelidos]) => ({nome, emoji, matiz, apelidos}));
+  const TAGS_BUSCA_SUGERIDAS = [
+    "acordeons", "acústica", "afinação de acordeon", "afinação de piano", "aluguel de equipamentos",
+    "aluguel de som", "amplificadores", "áudio pro", "backline", "bar", "buffet", "casamento",
+    "cases sob medida", "clipe musical", "conserto de áudio", "ensaio", "estrutura de palco",
+    "falantes", "filmagem", "formatura", "fotografia", "gerador", "gravação", "gravadora",
+    "hard case", "iluminação", "instrumentos musicais", "locação", "luthieria", "manutenção",
+    "marketing musical", "masterização", "mídia física", "mixagem", "painel de LED", "palco",
+    "pianos", "produção de eventos", "produção musical", "pub", "rádio", "reforma de falantes",
+    "selo musical", "sonorização", "transmissão ao vivo", "transporte de equipamentos", "van / ônibus", "venda de instrumentos"
+  ];
+  const MAPA_ENM = new Map();
+  function montarMapaEnm(){
+    MAPA_ENM.clear();
+    CATEGORIAS_ENM.forEach(reg => {
+      [reg.nome, ...(Array.isArray(reg.apelidos) ? reg.apelidos : [])].forEach(a => {
+        const k = chave(a);
+        if(k && !MAPA_ENM.has(k)) MAPA_ENM.set(k, reg);
+      });
+    });
+  }
+  montarMapaEnm();
+  const categoriasEmpresa = () => CATEGORIAS_ENM.map(x => ({...x, apelidos: Array.isArray(x.apelidos) ? x.apelidos.slice() : []}))
+    .sort((a, b) => a.nome.localeCompare(b.nome, PT, {sensitivity: "base"}));
+  const categoriaEmpresaConhecida = nome => !!chave(nome) && CATEGORIAS_ENM.some(x => chave(x.nome) === chave(nome));
+  function categoriaEmpresa(s){
+    let t = limpo(s).replace(/\|/g, " ").trim();
+    if(!t) return "";
+    const reg = MAPA_ENM.get(chave(t));
+    if(reg) return reg.nome;
+    if(t.length > 3 && t === alto(t)) t = baixo(t);
+    return primeira(t).slice(0, 50);
+  }
+  function categoriasEmpresaLista(lista){
+    const vistos = new Set(), saida = [];
+    (Array.isArray(lista) ? lista : []).forEach(x => {
+      const n = categoriaEmpresa(x), k = chave(n) || baixo(n);
+      if(n && !vistos.has(k) && saida.length < LIM.categoriasEmpresa){ vistos.add(k); saida.push(n); }
+    });
+    return saida;
+  }
+  function infoCategoriaEmpresa(nome){
+    const reg = MAPA_ENM.get(chave(nome));
+    if(reg) return {nome: reg.nome, emoji: reg.emoji, matiz: reg.matiz, tom: 0, conhecido: true, emojiNaLista: !!reg.emojiNaLista, apelidos: reg.apelidos || []};
+    return {nome: categoriaEmpresa(nome), emoji: "🏢", matiz: hashNome(nome) % 360, tom: 0, conhecido: false, emojiNaLista: false, apelidos: []};
+  }
+  function tagsBusca(entrada){
+    const itens = Array.isArray(entrada) ? entrada : String(entrada == null ? "" : entrada).split(/[,;\r\n]+/);
+    const vistos = new Set(), saida = [];
+    for(const bruto of itens){
+      let t = limpo(bruto).replace(/\|/g, " ").replace(/^#+/, "").trim();
+      if(t.length > LIM.tagBusca) t = t.slice(0, LIM.tagBusca).trim();
+      const k = chave(t) || baixo(t);
+      if(!t || vistos.has(k)) continue;
+      vistos.add(k); saida.push(t);
+      if(saida.length >= LIM.tagsBusca) break;
+    }
+    return saida;
+  }
+  function endereco(s){
+    return limpo(s).slice(0, LIM.endereco).trim();
+  }
+  function localizacao(loc){
+    if(!loc || typeof loc !== "object") return null;
+    const lat = Number(loc.lat), lon = Number(loc.lon);
+    if(!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+    return {lat: Number(lat.toFixed(6)), lon: Number(lon.toFixed(6))};
+  }
+
   /* ---------- catálogo do site: Lista_Contatos_Musicos_atuacoes.json ----------
      Quando o site tem esse arquivo, ele manda: instrumentos, funções e tipos de artista saem dele (as tabelas acima ficam só de reserva).
      O painel acrescenta nele, ao publicar, o que as pessoas escreveram em "Não achou?" (como faz com as cidades novas). */
@@ -1256,6 +1358,10 @@ const AJ = (() => {
     const tipos = (Array.isArray(j.tiposArtista) ? j.tiposArtista : []).slice(0, 100)
       .map(x => x && txtJ(x.nome, 50) ? {nome: txtJ(x.nome, 50), emoji: txtJ(x.emoji, 8) || "✨", matiz: matizJ(x.matiz, x.nome), emojiNaLista: x.emojiNaLista === true} : null).filter(Boolean);
     if(tipos.length) TIPOS.splice(0, TIPOS.length, ...tipos);
+    const catsEnm = (Array.isArray(j.categoriasEmpresa) ? j.categoriasEmpresa : []).slice(0, 100)
+      .map(x => x && txtJ(x.nome, 50) ? {nome: txtJ(x.nome, 50), emoji: txtJ(x.emoji, 8) || "🏢", matiz: matizJ(x.matiz, x.nome), emojiNaLista: x.emojiNaLista === true,
+        apelidos: Array.isArray(x.apelidos) ? x.apelidos.map(a => txtJ(a, 40)).filter(Boolean).slice(0, 40) : []} : null).filter(Boolean);
+    if(catsEnm.length){ CATEGORIAS_ENM.splice(0, CATEGORIAS_ENM.length, ...catsEnm); montarMapaEnm(); }
     return true;
   }
   async function carregarCatalogo(url){
@@ -1264,12 +1370,19 @@ const AJ = (() => {
       return r.ok ? usarCatalogo(await r.json()) : false;
     }catch(e){ return false; }
   }
-  // inclui um nome novo no catálogo desta página (grupo "i", "f" ou "t" = tipo de artista); devolve false se já existia
+  // inclui um nome novo no catálogo desta página (grupo "i", "f", "t" = tipo de artista ou "e" = categoria ENM); devolve false se já existia
   function adicionarAtuacao(nome, grupo){
     if(grupo === "t"){
       const n = txtJ(nome, 50);
       if(!n || tipoConhecido(n)) return false;
       TIPOS.push({nome: n, emoji: "✨", matiz: hashNome(n) % 360});
+      return true;
+    }
+    if(grupo === "e"){
+      const n = txtJ(nome, 50);
+      if(!n || categoriaEmpresaConhecida(n)) return false;
+      CATEGORIAS_ENM.push({nome: n, emoji: "🏢", matiz: hashNome(n) % 360, apelidos: []});
+      montarMapaEnm();
       return true;
     }
     const n = instrumento(nome);
@@ -1293,7 +1406,8 @@ const AJ = (() => {
     return {formato: "atuacoes-musica", versao: 1, ajuda: AJUDA_ATUACOES,
       instrumentos: CATALOGO.filter(l => grupoDe(l) === "i").map(item),
       funcoes: CATALOGO.filter(l => grupoDe(l) === "f").map(item),
-      tiposArtista: TIPOS.map(x => { const o = {nome: x.nome, emoji: x.emoji, matiz: x.matiz}; if(x.emojiNaLista) o.emojiNaLista = true; return o; })};
+      tiposArtista: TIPOS.map(x => { const o = {nome: x.nome, emoji: x.emoji, matiz: x.matiz}; if(x.emojiNaLista) o.emojiNaLista = true; return o; }),
+      categoriasEmpresa: CATEGORIAS_ENM.map(x => { const o = {nome: x.nome, emoji: x.emoji, matiz: x.matiz}; if(x.emojiNaLista) o.emojiNaLista = true; if(Array.isArray(x.apelidos) && x.apelidos.length) o.apelidos = x.apelidos.slice(); return o; })};
   }
 
   /* ---------- hashtags: #rock #sertanejo #pontualidade ---------- */
@@ -1415,12 +1529,19 @@ const AJ = (() => {
     if("servicos" in r){ const v = servicos(r.servicos); col("servicos", v, !v.length); }
     if("bio" in r){ const v = bio(r.bio); col("bio", v, !v); }
     if("videos" in r){ const v = videos(r.videos).map(x => x.url); col("videos", v, !v.length); }
+    if("categoriasEmpresa" in r){ const v = categoriasEmpresaLista(r.categoriasEmpresa); col("categoriasEmpresa", v, !v.length); }
+    if("tagsBusca" in r){ const v = tagsBusca(r.tagsBusca); col("tagsBusca", v, !v.length); }
+    if("endereco" in r){ const v = endereco(r.endereco); col("endereco", v, !v); }
+    if("localizacao" in r){ const v = localizacao(r.localizacao); col("localizacao", v, !v); }
     return r;
   }
 
   return {LIM, chave, formatarNome, instrumento, instrumentos, infoInstrumento, oferecidos, hashtags, servicos, bio, video, videos,
           digitos, telefonesDe, acharPorTelefone, limparContato, CATALOGO,
-          ehFuncao, tiposArtista, tipoConhecido, infoTipo, ARQ_ATUACOES, usarCatalogo, carregarCatalogo, adicionarAtuacao, catalogoJson,
+          ehFuncao, tiposArtista, tipoConhecido, infoTipo,
+          categoriasEmpresa, categoriaEmpresaConhecida, categoriaEmpresa, categoriasEmpresaLista, infoCategoriaEmpresa,
+          tagsBusca, TAGS_BUSCA_SUGERIDAS, endereco, localizacao,
+          ARQ_ATUACOES, usarCatalogo, carregarCatalogo, adicionarAtuacao, catalogoJson,
           nomeCompleto};
 })();
 
@@ -1479,8 +1600,14 @@ function ordenar(){
   });
 }
 
-// a cidade inteira vale como um ponto: perto disso, "5 km" não diz nada
-function textoDist(d){
+// a cidade inteira vale como um ponto: perto disso, "5 km" não diz nada.
+// v32.0: quando o ENM tem endereço/coordenada exata, exibe a distância exata (sem "na sua região").
+function textoDist(d, exato){
+  if(exato){
+    if(d < 1) return Math.max(50, Math.round(d * 1000 / 50) * 50) + " m";
+    if(d < 10) return (Math.round(d * 10) / 10).toFixed(1).replace(".", ",") + " km";
+    return Math.round(d) + " km";
+  }
   const ref = pontoRef();
   if(d < 15) return ref && ref.origem === "cidade" ? "mesma região" : "na sua região";
   return "≈ " + Math.round(d) + " km";
@@ -1578,6 +1705,7 @@ let balaoDe = null;   // botão do selo que está com o balão aberto
 function fecharBalao(){
   $("balao").hidden = true;
   $("balao").classList.remove("balao-verde", "balao-amarelo", "balao-vermelho", "balao-roxo", "balao-azul");
+  if($("balao-acoes")){ $("balao-acoes").textContent = ""; $("balao-acoes").hidden = true; }
   if(balaoDe){ balaoDe.setAttribute("aria-expanded", "false"); balaoDe = null; }
 }
 
@@ -1586,15 +1714,39 @@ function alternarBalao(btn, selo){
   fecharBalao();
   const bal = $("balao");
   if(selo.tom) bal.classList.add("balao-" + selo.tom);
-  $("balao-titulo").textContent = selo.sigla + " · " + selo.nome;
+  $("balao-titulo").textContent = selo.sigla + (selo.nome ? " · " + selo.nome : "");
   const cor = $("balao-cor");   // "Selo VERDE", com a cor em negrito
   cor.textContent = "";
   cor.hidden = !selo.cor;
   if(selo.cor){ const forte = document.createElement("strong"); forte.textContent = selo.cor.toUpperCase(); cor.append("Selo ", forte); }
   $("balao-texto").textContent = selo.texto;
   if(selo.destaque){ const d = document.createElement("strong"); d.textContent = selo.destaque; $("balao-texto").append(" ", d); }   // em negrito, na cor do selo
+  const acoes = $("balao-acoes");
+  if(acoes){
+    acoes.textContent = "";
+    if(Array.isArray(selo.acoes) && selo.acoes.length){
+      selo.acoes.forEach(item => {
+        if(item.href){
+          const a = document.createElement("a");
+          a.className = "balao-btn " + (item.classe || "");
+          a.href = item.href; a.target = "_blank"; a.rel = "noopener noreferrer";
+          a.textContent = item.rotulo;
+          acoes.appendChild(a);
+        }else if(item.onClick){
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "balao-btn " + (item.classe || "");
+          b.textContent = item.rotulo;
+          b.addEventListener("click", () => item.onClick(b));
+          acoes.appendChild(b);
+        }
+      });
+      acoes.hidden = false;
+    }else{
+      acoes.hidden = true;
+    }
+  }
 
-  const largura = Math.min(290, window.innerWidth - 16);
+  const largura = Math.min(310, window.innerWidth - 16);
   bal.style.width = largura + "px";
   bal.style.visibility = "hidden";
   bal.hidden = false;
@@ -1618,7 +1770,7 @@ function alternarBalao(btn, selo){
 }
 
 document.addEventListener("click", e => {
-  if(!e.target.closest(".selo, .tag-abrev") && !e.target.closest(".balao")) fecharBalao();
+  if(!e.target.closest(".selo, .tag-abrev, .btn-endereco") && !e.target.closest(".balao")) fecharBalao();
 });
 document.addEventListener("keydown", e => { if(e.key === "Escape"){ fecharBalao(); fecharFoto(); } });
 let larguraAnterior = window.innerWidth;
@@ -2121,7 +2273,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v31.1";
+const VERSAO_LISTA = "v32.0";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -3132,7 +3284,9 @@ const ehNaoFixo = c => !c.selos.includes("IFC") && !c.selos.includes("ABC") && c
 const passaNaoFixo = c => !soNaoFixos || categoriaAtiva !== "musico" || ehNaoFixo(c);
 const passaInstr = c => !filtroInstr.size || (categoriaAtiva === "artista"
   ? filtroInstr.has(chaveInstr(c.tipoArtista))
-  : (c.instrumentos || []).some(i => filtroInstr.has(chaveInstr(i))));
+  : categoriaAtiva === "empresa"
+    ? (c.categoriasEmpresa || []).some(k => filtroInstr.has(chaveInstr(k)))
+    : (c.instrumentos || []).some(i => filtroInstr.has(chaveInstr(i))));
 let chavesVista = null;                          // v23: os instrumentos da lista travada (?so=...)
 const passaVista = c => {
   if(!VISTA) return true;
@@ -3234,7 +3388,7 @@ function sincronizarSeletor(){
   btn.hidden = $("filtros").hidden;
   if(btn.hidden) fecharSeletor();
   const nomes = [...filtroInstr].map(k => nomesInstr.get(k) || k);
-  const padrao = categoriaAtiva === "artista" ? "Escolher tipo de projeto" : "Escolher instrumento ou função";
+  const padrao = categoriaAtiva === "artista" ? "Escolher tipo de projeto" : categoriaAtiva === "empresa" ? "Escolher categoria" : "Escolher instrumento ou função";
   $("abrirFiltrosTexto").textContent = nomes.length ? nomes.join(", ") : padrao;
   btn.classList.toggle("com-filtro", nomes.length > 0);
   atualizarSugestoes();
@@ -3254,9 +3408,10 @@ function atualizarSugestoes(){
   const bruto = $("busca").value.trim(), q = norm(bruto);
   if(q.length < 2 || $("filtros").hidden){ box.hidden = true; return; }
   const ehArtista = categoriaAtiva === "artista";
-  const canon = ehArtista ? chaveInstr(bruto) : chaveInstr(AJ.instrumento(bruto));   // "baterista" -> Bateria, "técnico de som" -> T. Som
+  const ehEmpresa = categoriaAtiva === "empresa";
+  const canon = ehArtista ? chaveInstr(bruto) : ehEmpresa ? chaveInstr(AJ.categoriaEmpresa(bruto)) : chaveInstr(AJ.instrumento(bruto));
   const achados = [...infoFiltros].map(([k, v]) => {
-    const n = norm(v.nome), cpl = ehArtista ? "" : norm(AJ.nomeCompleto(v.nome));
+    const n = norm(v.nome), cpl = (ehArtista || ehEmpresa) ? "" : norm(AJ.nomeCompleto(v.nome));
     const nota = k === canon ? 0 : (n.startsWith(q) || (cpl && cpl.startsWith(q))) ? 1 : (n.includes(q) || (cpl && cpl.includes(q))) ? 2 : 9;
     return {k, v, nota};
   }).filter(x => x.nota < 9)
@@ -3266,10 +3421,10 @@ function atualizarSugestoes(){
   rotulo.className = "sugestoes-rotulo"; rotulo.textContent = "Filtrar por:";
   box.appendChild(rotulo);
   achados.forEach(({k, v}) => {
-    const info = ehArtista ? AJ.infoTipo(v.nome) : AJ.infoInstrumento(v.nome);
+    const info = ehArtista ? AJ.infoTipo(v.nome) : ehEmpresa ? AJ.infoCategoriaEmpresa(v.nome) : AJ.infoInstrumento(v.nome);
     const b = criarChip(v.nome, v.qtd, info.matiz, USAR_EMOJI_NOS_BOTOES ? info.emoji : "", info.tom);
     b.setAttribute("aria-pressed", String(filtroInstr.has(k)));
-    const completo = ehArtista ? "" : AJ.nomeCompleto(v.nome);
+    const completo = (ehArtista || ehEmpresa) ? "" : AJ.nomeCompleto(v.nome);
     if(completo){ b.title = completo; b.querySelector(".chip-nome").textContent = v.nome + " · " + completo; }
     b.addEventListener("click", () => {     // vira filtro e a busca é limpa
       filtroInstr.add(k);
@@ -3372,6 +3527,36 @@ function montarFiltros(){
     rail.appendChild(todos);
     [...mapa].sort((a, b) => a[1].nome.localeCompare(b[1].nome, "pt-BR", {sensitivity: "base"})).forEach(([k, v]) => {
       const info = AJ.infoTipo(v.nome);
+      const b = criarChip(v.nome, v.qtd, info.matiz, USAR_EMOJI_NOS_BOTOES ? info.emoji : "", info.tom);
+      b.dataset.k = k;
+      b.addEventListener("click", () => alternarInstr(k));
+      rail.appendChild(b);
+    });
+  }else if(categoriaAtiva === "empresa"){
+    // v32.0: chips alfabéticos das categorias ENM (Empresas e Negócios da Música)
+    contatos.forEach(c => {
+      const vistos = new Set();
+      (c.categoriasEmpresa || []).forEach(cat => {
+        const nome = String(cat || "").trim(), k = chaveInstr(nome);
+        if(!k || vistos.has(k)) return;
+        vistos.add(k);
+        const e = mapa.get(k);
+        if(e) e.qtd++; else mapa.set(k, {nome, qtd: 1});
+      });
+    });
+    nomesInstr = new Map([...mapa].map(([k, v]) => [k, v.nome]));
+    infoFiltros = mapa;
+    filtroInstr.clear();
+    if(topoSpan) topoSpan.textContent = "Categorias de empresas";
+    if(mapa.size < 2){ $("filtros").hidden = true; atualizarChips(); return; }
+    $("filtros").hidden = false;
+
+    const todos = criarChip("Todos", contatos.length, null, "", 1);
+    todos.classList.add("chip-todos"); todos.dataset.k = "";
+    todos.addEventListener("click", limparInstr);
+    rail.appendChild(todos);
+    [...mapa].sort((a, b) => a[1].nome.localeCompare(b[1].nome, "pt-BR", {sensitivity: "base"})).forEach(([k, v]) => {
+      const info = AJ.infoCategoriaEmpresa(v.nome);
       const b = criarChip(v.nome, v.qtd, info.matiz, USAR_EMOJI_NOS_BOTOES ? info.emoji : "", info.tom);
       b.dataset.k = k;
       b.addEventListener("click", () => alternarInstr(k));
@@ -3523,23 +3708,76 @@ function criarCartao(c, estado = abertos, noBalao = false){
   const local = document.createElement("div");
   local.className = "line";
   const d = distanciaDe(c);
-  local.append("📍 ");
-  (c.cidades||[]).forEach((k, i) => {
-    if(i) local.append(" e ");
-    const p = partesCidade(k);
-    local.append(cidadeSemPais(k));
-    if(p.pais){ local.append(" "); local.appendChild(bandeira(p.pais)); }
-  });
+  const temEnderecoEnm = c.categoria === "empresa" && !!(c.endereco || c.localizacao);
+  const preencherCidades = alvo => {
+    alvo.append("📍 ");
+    (c.cidades||[]).forEach((k, i) => {
+      if(i) alvo.append(" e ");
+      const p = partesCidade(k);
+      alvo.append(cidadeSemPais(k));
+      if(p.pais){ alvo.append(" "); alvo.appendChild(bandeira(p.pais)); }
+    });
+  };
+  if(temEnderecoEnm){
+    const bEnd = document.createElement("button");
+    bEnd.type = "button"; bEnd.className = "btn-endereco";
+    bEnd.setAttribute("aria-expanded", "false");
+    bEnd.title = "Clique para ver o endereço completo e abrir no Google Maps";
+    preencherCidades(bEnd);
+    const dicaEnd = document.createElement("span");
+    dicaEnd.className = "end-dica";
+    dicaEnd.textContent = "(clique para endereço completo)";
+    bEnd.appendChild(dicaEnd);
+    bEnd.addEventListener("click", () => {
+      const cidTxt = (c.cidades || []).map(cidadeSemPais).join(" · ");
+      const endCompleto = c.endereco
+        ? (cidTxt && !norm(c.endereco).includes(norm(cidTxt.split("/")[0])) ? c.endereco + " — " + cidTxt : c.endereco)
+        : (cidTxt || "Localização exata cadastrada");
+      const queryMaps = c.localizacao
+        ? (c.localizacao.lat + "," + c.localizacao.lon)
+        : encodeURIComponent(endCompleto);
+      const urlMaps = "https://www.google.com/maps/search/?api=1&query=" + queryMaps;
+      const acoesBal = [{rotulo: "🗺️ Abrir no Google Maps", href: urlMaps, classe: "maps"}];
+      if(c.endereco){
+        acoesBal.push({
+          rotulo: "📋 Copiar endereço",
+          onClick: async bt => {
+            const ok = await copiarTexto(endCompleto);
+            if(ok){ bt.textContent = "Copiado ✓"; setTimeout(() => { bt.textContent = "📋 Copiar endereço"; }, 1800); }
+          }
+        });
+      }
+      alternarBalao(bEnd, {
+        sigla: "📍 Endereço",
+        nome: c.nome,
+        texto: endCompleto,
+        tom: "azul",
+        acoes: acoesBal
+      });
+    });
+    local.appendChild(bEnd);
+  }else{
+    preencherCidades(local);
+  }
   if(isFinite(d)){
     local.append(" · ");
     if(d > ALCANCE_KM) local.appendChild(selosOOR());
-    else local.append(textoDist(d));
+    else local.append(textoDist(d, !!c.coordsExatas));
   }
 
   const tags = document.createElement("div");
   tags.className = "tags";
   const tagsVisiveis = [...(c.instrumentos || [])];
   if(mostraTipo && c.tipoArtista) tagsVisiveis.unshift(c.tipoArtista);
+  const catsEnmCard = c.categoria === "empresa" ? (c.categoriasEmpresa || []) : [];
+  catsEnmCard.forEach(cat => {
+    const info = AJ.infoCategoriaEmpresa(cat);
+    const t = document.createElement("span");
+    t.className = "tag";
+    t.style.setProperty("--h", info.matiz);
+    t.textContent = (info.emojiNaLista && info.emoji) ? (info.emoji + " " + cat) : cat;
+    tags.appendChild(t);
+  });
   tagsVisiveis.forEach(inst => {
     const info = (mostraTipo && inst === c.tipoArtista) ? AJ.infoTipo(inst) : AJ.infoInstrumento(inst);
     const completo = info.completo || "";                 // abreviação (T. Som): o nome completo aparece ao passar o mouse ou tocar
@@ -4086,7 +4324,7 @@ function render(){
         if(!passaVista(c) || !naAba(c, categoriaAtiva)) return false;   // v23: travada (?so=acordeonistas): só eles
         if(categoriaAtiva === "musico" && !areasSelecionadas.some(area => tagsDaArea(c, area).length)) return false;
         if(!passaNaoFixo(c)) return false;
-        if((categoriaAtiva === "musico" || categoriaAtiva === "artista") && !passaInstr(c)) return false;
+        if((categoriaAtiva === "musico" || categoriaAtiva === "artista" || categoriaAtiva === "empresa") && !passaInstr(c)) return false;
         if(!passaLocal(c)) return false;
         return bateBusca(c, buscaObj);
       });
@@ -4395,12 +4633,21 @@ function prepararContato(c){
   const tipoArtista = String(c.tipoArtista || "");
   const cidades = Array.isArray(c.cidades) ? c.cidades : [];
   const instrs = AJ.instrumentos(c.instrumentos);
+  const categoriasEmpresa = categoria === "empresa" ? AJ.categoriasEmpresaLista(c.categoriasEmpresa) : [];
+  const tagsBusca = categoria === "empresa" ? AJ.tagsBusca(c.tagsBusca) : [];
+  const endereco = categoria === "empresa" ? AJ.endereco(c.endereco) : "";
+  const localizacao = categoria === "empresa" ? AJ.localizacao(c.localizacao) : null;
+  const coordsExatas = localizacao ? [localizacao.lat, localizacao.lon] : null;
   const hashtags = AJ.hashtags(c.hashtags);
   const servicos = AJ.servicos(c.servicos);
   const bio = AJ.bio(c.bio);
   const igU = usuarioInstagram(c.instagram);
   const buscaNorm = norm([
     nome, referencia, tipoArtista,
+    categoriasEmpresa.join(" "),
+    categoriasEmpresa.flatMap(k => AJ.infoCategoriaEmpresa(k).apelidos || []).join(" "),
+    tagsBusca.join(" "),
+    endereco,
     cidades.map(k => { const p = partesCidade(k); return cidadeSemPais(k) + (p.pais ? " " + nomePais(p.pais) + " " + siglaPais(p.pais) : ""); }).join(" "),
     instrs.join(" "),
     instrs.map(i => AJ.nomeCompleto(i)).filter(Boolean).join(" "),
@@ -4412,11 +4659,12 @@ function prepararContato(c){
   return {
     ...c,
     nome, referencia, categoria, tipoArtista,
+    categoriasEmpresa, tagsBusca, endereco, localizacao, coordsExatas,
     ifcDisponibilidade: ["sim","raramente","nao"].includes(c.ifcDisponibilidade) ? c.ifcDisponibilidade : (categoria === "musico" && selos.includes("IFC") ? "sim" : ""),
     abcDisponibilidade: ["sim","raramente","nao"].includes(c.abcDisponibilidade) ? c.abcDisponibilidade : (membroAbc ? "sim" : "nao"),
     selos, cidades, instrumentos: instrs, hashtags, servicos, bio,
     videos: AJ.videos(c.videos),                       // só YouTube e Instagram; o resto é ignorado
-    coords: cidades.map(n => MAPA_CIDADES.get(chaveCidade(n))).filter(Boolean),
+    coords: coordsExatas ? [coordsExatas] : cidades.map(n => MAPA_CIDADES.get(chaveCidade(n))).filter(Boolean),
     _buscaNorm: buscaNorm
   };
 }
@@ -4565,7 +4813,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v31.1.html
+ Arquivo: Lista_Contatos_Musicos_v32.0.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -5467,6 +5715,22 @@ v31.1 — 2026-12-08
       * Modo logo pequena embaixo da foto: tamanhoLogoPequena (60%–180%,
         padrão 100% via --logo-escala), ajustando automaticamente a coluna
         da foto quando ampliada para nunca sobrepor o texto do cartão.
+
+v32.0 — 2026-12-09
+  - Empresas (ENM): categorias, tags invisíveis de busca e endereço físico
+    com coordenada exata:
+      * 15 categorias ENM em ordem alfabética (até 3 por empresa, também
+        sincronizadas via Lista_Contatos_Musicos_atuacoes.json), exibidas
+        como etiquetas coloridas no cartão e com barra de filtros + sugestões
+        na aba Empresas.
+      * Tags invisíveis de busca (tagsBusca, até 10 por empresa): indexadas
+        exclusivamente na busca (_buscaNorm) e nunca exibidas no cartão.
+      * Endereço físico completo (endereco) e coordenada exata (localizacao):
+        nos ENM com coordenada exata, a distância é exibida de forma exata
+        (ex.: 850 m, 2,4 km, 18 km), sem "na sua região".
+      * Clicar em "📍 Cidade/UF (clique para endereço completo)" abre o
+        balão com o endereço completo, botão "🗺️ Abrir no Google Maps" (já
+        apontando para a localização exata) e botão "📋 Copiar endereço".
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
