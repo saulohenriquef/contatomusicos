@@ -7,14 +7,16 @@
   "tamanhoMarcaDagua": 100,
   "tamanhoLogoPequena": 100,
   "corPorNome": true,
+  "seloVinculoModo": "integrado",
   "padraoOriginal": {
     "logoMarcaDagua": true,
     "opacidadeMarcaDagua": 10,
     "opacidadeMarcaDaguaEscuro": 13,
     "tamanhoMarcaDagua": 100,
     "tamanhoLogoPequena": 100,
-    "corPorNome": true
+    "corPorNome": true,
+    "seloVinculoModo": "integrado"
   },
-  "atualizadoEm": "2026-12-08T19:07:05-03:00",
-  "atualizadoPor": "Painel_Contatos_v35.2"
+  "atualizadoEm": "2026-12-09T20:02:07-03:00",
+  "atualizadoPor": "Painel_Contatos_v43.0"
 }
