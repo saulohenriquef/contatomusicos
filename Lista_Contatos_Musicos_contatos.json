@@ -1041,5 +1041,16 @@
     "abcDisponibilidade": "nao",
     "instagram": "lucasematheusofc_",
     "whatsapp": ""
+  },
+  {
+    "nome": "Antero's",
+    "categoria": "artista",
+    "foto": "antero-s.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "antero_cantor_oficial",
+    "whatsapp": ""
   }
 ]
