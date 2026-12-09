@@ -723,9 +723,10 @@
       <p id="msgCidade" class="dica" aria-live="polite"></p>
 
       <div id="blocoEnderecoEnm" hidden style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--line)">
-        <label class="campo" for="fEnderecoEnm" style="margin-top:0">Endereço físico completo da empresa <span>(opcional)</span></label>
-        <input id="fEnderecoEnm" class="entrada" type="text" maxlength="240" autocomplete="street-address" placeholder="Ex.: Av. Presidente Vargas, 1234 — Centro">
-        <p class="dica">Primeiro informe a cidade acima. O endereço completo só aparece se alguém clicar em 📍 no cartão (com botão pronto para o Google Maps). Se a empresa não tiver endereço físico fixo, deixe vazio.</p>
+        <label class="campo" for="fEnderecoEnm" style="margin-top:0">Endereço físico da empresa — rua, número e bairro <span>(opcional)</span></label>
+        <input id="fEnderecoEnm" class="entrada" type="text" maxlength="240" autocomplete="street-address" placeholder="Ex.: Av. Presidente Vargas, 1234 — Centro (a cidade já entra sozinha)">
+        <p id="avisoCidadeEndEnm" class="dica aviso" aria-live="polite" hidden></p>
+        <p class="dica">Primeiro informe a cidade acima — <strong>ela é adicionada automaticamente ao endereço</strong>, então basta colocar rua, número e bairro. O endereço completo aparece ao clicar no link da cidade ou no botão de telefone (com Google Maps e cartão .vcf).</p>
         <div class="acoes" style="margin-top:8px">
           <button id="buscarCoordEnm" class="btn pequeno" type="button">📍 Buscar coordenada pelo endereço</button>
           <button id="gpsCoordEnm" class="btn pequeno" type="button">🎯 Cravar minha localização atual (GPS)</button>
@@ -983,7 +984,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v21.0
+    Cadastro de Músicos · Lista de Contatos de Músicos · v22.0
   </footer>
 </div>
 
@@ -1438,7 +1439,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v21.0";
+const VERSAO = "v22.0";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -2219,6 +2220,7 @@ function desenharCidades(){
     box.appendChild(b);
   });
   atualizarNotaWhatsFora();
+  if(typeof checarCidadeRepetidaEndereco === "function") checarCidadeRepetidaEndereco();
 }
 
 // v10.0: outro país: some a UF e aparece o estado/região (opcional); as sugestões passam a ser as cidades desse país
@@ -2230,6 +2232,7 @@ function aoTrocarPais(){
   document.querySelector(".linha-cidade").classList.toggle("fora", fora);
   desenharSugestoes();
   atualizarNotaWhatsFora();
+  if(typeof checarCidadeRepetidaEndereco === "function") checarCidadeRepetidaEndereco();
 }
 // a dica do WhatsApp de outro país aparece para quem escolheu outro país ou já pôs uma cidade de fora
 function atualizarNotaWhatsFora(){
@@ -4776,6 +4779,7 @@ function zerarTudo(){
   if($("detTagsSugeridas")) $("detTagsSugeridas").open = false;
   if($("detCoordEnm")) $("detCoordEnm").open = false;
   ["msgCatEnm", "msgTagsBusca", "stCoordEnm"].forEach(id => { if($(id)) avisar(id, ""); });
+  if($("avisoCidadeEndEnm")){ $("avisoCidadeEndEnm").textContent = ""; $("avisoCidadeEndEnm").hidden = true; }
   desenharCategoriasEmpresa(); desenharTagsBusca(); renderCoordEnm();
   $("fUf").value = ""; $("fRegiao").value = ""; $("fFora").checked = false; $("boxPais").hidden = true; $("fPais").value = "BR"; aoTrocarPais();
   $("confirmaLocal").hidden = true; cidadeDaLocal = "";
@@ -5497,6 +5501,7 @@ async function sugerirEnderecoPorCoord(loc, opcoes){
   }
   if(!atualEnd || opt.forcar){
     if($("fEnderecoEnm")) $("fEnderecoEnm").value = melhor;
+    if(typeof checarCidadeRepetidaEndereco === "function") checarCidadeRepetidaEndereco();
     renderCoordEnm("endereço extraído" + avisoAprox + ": " + melhor);
     mudou();
   }else if(norm(atualEnd) === norm(melhor)){
@@ -5603,9 +5608,61 @@ function cravarGpsEnm(){
     avisar("stCoordEnm", err && err.code === 1 ? "Sem permissão de localização. Busque pelo endereço ou cole do Google Maps." : "Não consegui obter o GPS agora.", "aviso");
   }, {enableHighAccuracy: true, timeout: TEMPO_BUSCA_MS, maximumAge: 60000});
 }
+// v22.0: detecta se a pessoa repetiu a cidade no campo de endereço (a cidade já entra automaticamente na lista)
+const MAPA_ACENTO_END = {a:"[aáàâãä]", e:"[eéèêë]", i:"[iíìîï]", o:"[oóòôõö]", u:"[uúùûü]", c:"[cç]", n:"[nñ]"};
+function padraoCidadeAcento(s){
+  return norm(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[aeioucn ]/g, ch => ch === " " ? "\\s+" : (MAPA_ACENTO_END[ch] || ch));
+}
+function temCidadeNoEndereco(endTxt, cidCanon){
+  const endN = norm(endTxt || ""), cidRaw = cidadeSemPais(cidCanon || "");
+  if(!endN || !cidRaw) return false;
+  const [cidPuro, ufPuro] = cidRaw.split("/").map(s => norm(s || ""));
+  if(!cidPuro || cidPuro.length < 3) return false;
+  const cidRe = cidPuro.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if(ufPuro && new RegExp("(^|[,;\\s\\-–—])" + cidRe + "\\s*[/,\\-–—]\\s*" + ufPuro.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?=$|[,;\\s\\-–—.]|\\d)", "i").test(endN)) return true;
+  if(new RegExp("(^|[,;\\s\\-–—])" + cidRe + "\\s*,\\s*(?:brasil|brazil)(?=$|[,;\\s\\-–—.]|\\d)", "i").test(endN)) return true;
+  if(new RegExp("(?:,|\\s[-–—]\\s)\\s*" + cidRe + "(?:\\s*[,\\-–—]?\\s*(?:cep\\s*[:\\-]?\\s*)?\\d{5}-?\\d{3})?\\s*$", "i").test(endN)) return true;
+  return false;
+}
+function removerCidadeDoEndereco(endTxt, cidCanon){
+  let s = String(endTxt || "").trim();
+  const cidRaw = cidadeSemPais(cidCanon || "");
+  const [cidPuro, ufPuro] = cidRaw.split("/").map(x => x.trim());
+  if(!s || !cidPuro) return s;
+  const cidRe = padraoCidadeAcento(cidPuro);
+  if(ufPuro){
+    const ufRe = ufPuro.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    s = s.replace(new RegExp("(?:\\s*[,\\-–—]\\s*|\\s+)" + cidRe + "\\s*[/,\\-–—]\\s*" + ufRe + "(?=$|[,;\\s\\-–—.]|\\d)", "gi"), "");
+  }
+  s = s.replace(new RegExp("(?:\\s*[,\\-–—]\\s*|\\s+)" + cidRe + "\\s*,\\s*(?:brasil|brazil)(?=$|[,;\\s\\-–—.]|\\d)", "gi"), "");
+  s = s.replace(new RegExp("(?:,|\\s[-–—]\\s)\\s*" + cidRe + "(?=(?:\\s*[,\\-–—]?\\s*(?:cep\\s*[:\\-]?\\s*)?\\d{5}-?\\d{3})?\\s*$)", "gi"), "");
+  return s.replace(/\s+/g, " ").replace(/^[,\s\-–—]+|[,\s\-–—]+$/g, "").trim();
+}
+function checarCidadeRepetidaEndereco(){
+  const p = $("avisoCidadeEndEnm"), inp = $("fEnderecoEnm");
+  if(!p || !inp) return;
+  const val = inp.value.trim();
+  const repetida = val ? cidades.find(c => temCidadeNoEndereco(val, c)) : "";
+  p.textContent = "";
+  if(!repetida){ p.hidden = true; return; }
+  const limpo = removerCidadeDoEndereco(val, repetida);
+  p.append("💡 A cidade " + cidadeSemPais(repetida) + " já é colocada automaticamente no endereço — não precisa repetir aqui. ");
+  if(limpo && limpo !== val){
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn pequeno";
+    b.textContent = "Limpar cidade repetida";
+    b.addEventListener("click", () => {
+      inp.value = limpo;
+      checarCidadeRepetidaEndereco();
+      mudou();
+    });
+    p.append(b);
+  }
+  p.hidden = false;
+}
 if($("addCatEnm")) $("addCatEnm").addEventListener("click", adicionarCatEnmDigitada);
 if($("addTagBusca")) $("addTagBusca").addEventListener("click", adicionarTagBuscaDigitada);
-if($("fEnderecoEnm")) $("fEnderecoEnm").addEventListener("input", mudou);
+if($("fEnderecoEnm")) $("fEnderecoEnm").addEventListener("input", () => { checarCidadeRepetidaEndereco(); mudou(); });
 if($("buscarCoordEnm")) $("buscarCoordEnm").addEventListener("click", buscarCoordPeloEnderecoEnm);
 if($("gpsCoordEnm")) $("gpsCoordEnm").addEventListener("click", cravarGpsEnm);
 if($("extrairEndCoordEnm")) $("extrairEndCoordEnm").addEventListener("click", async () => {
@@ -5672,7 +5729,7 @@ funilCadastro.iniciar();
 <!--
 ================================================================
  CADASTRO DE MÚSICOS — LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Cadastro_Musicos_v21.0.html
+ Arquivo: Cadastro_Musicos_v22.0.html
  Dados:   cada cadastro vira um documento na pasta "cadastros" do
           Firestore (Firebase) do projeto, com o WhatsApp (só dígitos)
           como nome e status "pendente",
@@ -5684,6 +5741,16 @@ funilCadastro.iniciar();
           FIREBASE vazio (ou ?demo=1 no endereço) a página não envia
           nada: fica em modo demonstração, como na v1.
 ================================================================
+
+v22.0 — 2026-12-09
+  - Lembrete de cidade repetida no campo de endereço da empresa (ENM):
+      * Orienta a informar só rua, número e bairro, pois a cidade escolhida
+        acima entra automaticamente no endereço exibido na lista e no .vcf.
+      * Se a pessoa repetir o nome da cidade no campo de endereço (ex.:
+        ", Franca - SP" ou ", Passos/MG"), mostra um lembrete amigável com
+        botão de 1 clique "Limpar cidade repetida" (sem dar falso aviso
+        quando o nome da cidade faz parte do nome da rua, como "Rua
+        Voluntários da Franca").
 
 v21.0 — 2026-12-09
   - Lembrete para duplas usarem "&" em vez de "e" comum (#dicaDuplaE):
