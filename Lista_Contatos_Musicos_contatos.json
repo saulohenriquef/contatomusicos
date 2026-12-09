@@ -1098,5 +1098,17 @@
     "instagram": "smfogos",
     "whatsapp": "",
     "observacoes": "Fogos e efeitos para eventos · Artigos para sua comemoração ·"
+  },
+  {
+    "nome": "Grupo Black's",
+    "categoria": "artista",
+    "foto": "grupo-black-s.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "blacks.oficiall",
+    "whatsapp": "35991167077",
+    "tipoWhatsapp": "Comercial"
   }
 ]
