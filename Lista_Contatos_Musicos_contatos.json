@@ -915,5 +915,17 @@
     "whatsapp": "3535216019",
     "tipoWhatsapp": "Comercial",
     "observacoes": "Conserto de eletrônicos e venda de componentes e acessórios."
+  },
+  {
+    "nome": "Só Alto Falante",
+    "categoria": "empresa",
+    "foto": "so-alto-falante.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ENM"],
+    "instagram": "",
+    "whatsapp": "35984023514",
+    "tipoWhatsapp": "Comercial",
+    "telefones": [{ "numero": "3535217128", "rotulo": "Comercial" }]
   }
 ]
