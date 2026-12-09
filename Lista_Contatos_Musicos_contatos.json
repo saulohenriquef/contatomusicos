@@ -903,5 +903,17 @@
     "abcDisponibilidade": "nao",
     "instagram": "kethyoliveiraa",
     "whatsapp": ""
+  },
+  {
+    "nome": "Rádio Técnica Passos",
+    "categoria": "empresa",
+    "foto": "radio-tecnica-passos.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ENM"],
+    "instagram": "radiotecnicapassos1",
+    "whatsapp": "3535216019",
+    "tipoWhatsapp": "Comercial",
+    "observacoes": "Conserto de eletrônicos e venda de componentes e acessórios."
   }
 ]
