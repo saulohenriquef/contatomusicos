@@ -778,6 +778,7 @@
   .btn-endereco:hover, .btn-endereco:focus-visible{color:#10326e; text-decoration-color:currentColor}
   .btn-endereco:focus-visible{outline:2px solid #1a4b9c; outline-offset:2px; border-radius:4px}
   .btn-endereco .end-seta{font-size:.72em; opacity:.82; text-decoration:none; display:inline-block; transition:transform .15s}
+  .btn-endereco .end-pin-link{width:15px; height:15px; flex:none; color:currentColor; margin-right:1px}
   .btn-endereco[aria-expanded="true"] .end-seta{transform:rotate(180deg)}
   @media (prefers-color-scheme: dark){
     .btn-endereco{color:#7eb3ff; text-decoration-color:rgba(126,179,255,.42)}
@@ -1057,7 +1058,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v34.0
+    Lista de Contatos de Músicos · v34.1
   </footer>
 </div>
 
@@ -2379,7 +2380,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v34.0";
+const VERSAO_LISTA = "v34.1";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -3924,8 +3925,14 @@ function criarCartao(c, estado = abertos, noBalao = false){
   local.className = "line";
   const d = distanciaDe(c);
   const temEnderecoEnm = c.categoria === "empresa" && !!(c.endereco || c.localizacao);
-  const preencherCidades = alvo => {
-    alvo.append("📍 ");
+  const preencherCidades = (alvo, usarPinEnd) => {
+    if(usarPinEnd){
+      const ic = criarIcone("i-end-pin");
+      ic.classList.add("end-pin-link");
+      alvo.appendChild(ic);
+    }else{
+      alvo.append("📍 ");
+    }
     (c.cidades||[]).forEach((k, i) => {
       if(i) alvo.append(" e ");
       const p = partesCidade(k);
@@ -3939,8 +3946,12 @@ function criarCartao(c, estado = abertos, noBalao = false){
     bEnd.setAttribute("aria-expanded", "false");
     bEnd.title = "Clique para ver o endereço completo e abrir no Google Maps";
     bEnd.setAttribute("aria-label", ((c.cidades || []).length ? (c.cidades || []).map(cidadeSemPais).join(" e ") : "Endereço") + " — ver endereço completo e abrir no Google Maps");
-    if((c.cidades || []).length) preencherCidades(bEnd);
-    else bEnd.append("📍 Ver endereço");
+    if((c.cidades || []).length) preencherCidades(bEnd, true);
+    else{
+      const ic = criarIcone("i-end-pin");
+      ic.classList.add("end-pin-link");
+      bEnd.append(ic, "Ver endereço");
+    }
     const setaEnd = document.createElement("span");
     setaEnd.className = "end-seta";
     setaEnd.setAttribute("aria-hidden", "true");
@@ -5232,7 +5243,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v34.0.html
+ Arquivo: Lista_Contatos_Musicos_v34.1.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -6212,6 +6223,11 @@ v34.0 — 2026-12-09
         recuperação), Instagram (@usuario), E-mail, YouTube, links externos
         ou no link azul de endereço copia o conteúdo diretamente com aviso
         discreto (#toastCopia) e vibração leve, sem abrir o link.
+
+v34.1 — 2026-12-09
+  - Link azul de localização com endereço (.btn-endereco) passa a usar o
+    novo símbolo de pino de mapa (#i-end-pin) no lugar do emoji comum 📍,
+    mantendo 📍 para contatos sem endereço físico.
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
