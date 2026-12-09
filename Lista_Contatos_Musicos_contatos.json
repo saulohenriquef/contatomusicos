@@ -254,10 +254,13 @@
   },
   {
     "nome": "Samu silva",
+    "categoria": "musico",
     "foto": "samu-silva.jpg",
     "cidades": ["Passos/MG"],
     "instrumentos": ["Roadie", "Produtor geral", "Fogueteiro"],
     "selos": ["IFC"],
+    "ifcDisponibilidade": "sim",
+    "ifcBandas": ["luanerafael"],
     "instagram": "_samu.silva",
     "email": "samul.silva97@gmail.com",
     "whatsapp": "35984423730"
