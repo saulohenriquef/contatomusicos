@@ -927,5 +927,17 @@
     "whatsapp": "35984023514",
     "tipoWhatsapp": "Comercial",
     "telefones": [{ "numero": "3535217128", "rotulo": "Comercial" }]
+  },
+  {
+    "nome": "Cássio Som",
+    "categoria": "empresa",
+    "foto": "cassio-som.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ENM"],
+    "instagram": "cassinhosom",
+    "whatsapp": "35999558434",
+    "tipoWhatsapp": "Comercial",
+    "observacoes": "Autorizada Antera"
   }
 ]
