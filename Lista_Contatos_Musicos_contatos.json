@@ -581,6 +581,7 @@
   {
     "nome": "M2 Eventos",
     "categoria": "empresa",
+    "categoriasEmpresa": ["Sonorização", "Iluminação / Palco"],
     "foto": "m2-eventos.jpg",
     "cidades": ["Passos/MG"],
     "instrumentos": [],
@@ -591,6 +592,7 @@
   {
     "nome": "Clesinho Som e Luz (CSL)",
     "categoria": "empresa",
+    "categoriasEmpresa": ["Sonorização", "Iluminação / Palco"],
     "cidades": ["Passos/MG"],
     "instrumentos": [],
     "selos": ["ENM"],
@@ -600,6 +602,7 @@
   {
     "nome": "JP Som e Luz",
     "categoria": "empresa",
+    "categoriasEmpresa": ["Sonorização", "Iluminação / Palco"],
     "foto": "jp-som-e-luz.jpg",
     "cidades": ["Itaú de Minas/MG"],
     "instrumentos": [],
@@ -938,6 +941,7 @@
   {
     "nome": "Cássio Som",
     "categoria": "empresa",
+    "categoriasEmpresa": ["Eletrônica / Falantes", "Sonorização"],
     "foto": "cassio-som.jpg",
     "cidades": ["Passos/MG"],
     "instrumentos": [],
