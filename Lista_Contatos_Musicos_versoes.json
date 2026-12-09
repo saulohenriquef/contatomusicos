@@ -1,21 +1,21 @@
 {
   "formato": "versoes-plataforma",
   "versao": 1,
-  "atualizadoEm": "2026-12-09T20:07:25-03:00",
-  "atualizadoPor": "Painel_Contatos_v44.0",
+  "atualizadoEm": "2026-12-09T20:12:04-03:00",
+  "atualizadoPor": "Painel_Contatos_v44.1",
   "painel": {
     "base": "Painel_Contatos",
     "nome": "Painel de Contatos",
-    "versao": "v44.0",
-    "arquivo": "Painel_Contatos_v44.0.html",
+    "versao": "v44.1",
+    "arquivo": "Painel_Contatos_v44.1.html",
     "atualizadoEm": "2026-12-09"
   },
   "paginas": {
     "Lista_Contatos_Musicos": {
       "caminho": "index.html",
       "nome": "Lista",
-      "versao": "v37.0",
-      "arquivo": "Lista_Contatos_Musicos_v37.0.html",
+      "versao": "v37.1",
+      "arquivo": "Lista_Contatos_Musicos_v37.1.html",
       "atualizadoEm": "2026-12-09"
     },
     "Cadastro_Musicos": {
