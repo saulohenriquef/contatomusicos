@@ -907,8 +907,10 @@
   {
     "nome": "Rádio Técnica Passos",
     "categoria": "empresa",
+    "categoriasEmpresa": ["Eletrônica / Falantes"],
     "foto": "radio-tecnica-passos.jpg",
     "cidades": ["Passos/MG"],
+    "localizacao": {"lat":-20.710432,"lon":-46.611843},
     "instrumentos": [],
     "selos": ["ENM"],
     "instagram": "radiotecnicapassos1",
