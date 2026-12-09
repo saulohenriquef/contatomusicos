@@ -791,6 +791,38 @@
     text-decoration:none; cursor:pointer; border:1px solid var(--line); background:var(--bg); color:var(--text);
   }
   .balao-btn.maps{background:var(--accent); border-color:var(--accent); color:#fff}
+  /* ---------- v34.0: endereço dentro do painel do telefone + toque longo (hold) para copiar ---------- */
+  .fone.end-linha{
+    margin-top:10px; padding-top:10px; border-top:1px dashed var(--line);
+    align-items:flex-start; gap:8px;
+  }
+  .fone.end-linha:first-child{margin-top:8px; padding-top:0; border-top:0}
+  .end-texto{
+    display:inline-flex; align-items:flex-start; gap:6px; flex:1 1 180px; min-width:0;
+    color:var(--text); font-size:.9rem; font-weight:600; line-height:1.4; overflow-wrap:anywhere;
+  }
+  .end-pin-ic{width:17px; height:17px; flex:none; margin-top:2px; color:#1a56b0}
+  @media (prefers-color-scheme: dark){ .end-pin-ic{color:#7eb3ff} }
+  .end-acoes{display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px}
+  .end-maps-btn{
+    display:inline-flex; align-items:center; gap:4px; text-decoration:none;
+    font:inherit; font-size:.8rem; font-weight:650; color:#fff; background:#1a56b0;
+    border:1px solid #1a56b0; border-radius:999px; padding:5px 11px; min-height:30px;
+  }
+  .end-maps-btn:active{filter:brightness(.92)}
+  @media (prefers-color-scheme: dark){ .end-maps-btn{background:#2d6cdf; border-color:#2d6cdf} }
+  .btn.segurando, .btn-endereco.segurando{transform:scale(.95); box-shadow:0 0 0 3px var(--accent-soft)}
+  .toast-copia{
+    position:fixed; left:50%; bottom:max(20px, env(safe-area-inset-bottom, 0px) + 14px);
+    transform:translateX(-50%) translateY(16px); opacity:0; pointer-events:none; z-index:9999;
+    max-width:min(92vw, 420px); padding:10px 16px; border-radius:999px;
+    background:rgba(29,27,22,.94); color:#fff; font-size:.86rem; font-weight:600;
+    box-shadow:0 8px 24px rgba(0,0,0,.28); text-align:center;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    transition:opacity .18s ease, transform .18s ease;
+  }
+  .toast-copia.visivel{opacity:1; transform:translateX(-50%) translateY(0)}
+  @media (prefers-color-scheme: dark){ .toast-copia{background:rgba(241,236,225,.96); color:#14120f} }
   /* ---------- v33.0: S Order (Smart Order em seções alfabéticas) ---------- */
   #lista.modo-smart{display:grid; grid-template-columns:1fr; gap:20px}
   .secao-smart{list-style:none; display:grid; gap:10px}
@@ -908,6 +940,10 @@
     <circle cx="9.5" cy="10.5" r="2.2"/>
     <path d="M6.2 16.2c.7-1.6 2-2.2 3.3-2.2s2.6.6 3.3 2.2M14.5 9.5h3.8M14.5 13h3.2"/>
   </symbol>
+  <symbol id="i-end-pin" viewBox="0 0 24 24">
+    <path fill="currentColor" fill-rule="evenodd" d="M12 2.2c-3.9 0-7 3-7 6.8 0 4.6 5.4 9.7 6.5 10.7a.75.75 0 0 0 1 0C13.6 18.7 19 13.6 19 9c0-3.8-3.1-6.8-7-6.8zm0 9.6a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/>
+    <ellipse cx="12" cy="21" rx="6.5" ry="1.6" fill="currentColor" opacity=".28"/>
+  </symbol>
 </svg>
 <div class="wrap">
   <div class="lateral">
@@ -1021,7 +1057,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v33.1
+    Lista de Contatos de Músicos · v34.0
   </footer>
 </div>
 
@@ -2343,7 +2379,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v33.1";
+const VERSAO_LISTA = "v34.0";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -2565,7 +2601,100 @@ function registrarVisitaLista(){
 }
 registrarVisitaLista();
 
-/* ---------- v27: salvar na agenda (.vcf / vCard 3.0) ---------- */
+/* ---------- v34.0: endereço completo com cidade automática + toast + toque longo (hold) para copiar ---------- */
+function temCidadeNoEndereco(endTxt, cidCanon){
+  const endN = norm(endTxt || ""), cidRaw = cidadeSemPais(cidCanon || "");
+  if(!endN || !cidRaw) return false;
+  const [cidPuro, ufPuro] = cidRaw.split("/").map(s => norm(s || ""));
+  if(!cidPuro || cidPuro.length < 3) return false;
+  const cidRe = cidPuro.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if(ufPuro && new RegExp("(^|[,;\\s\\-–—])" + cidRe + "\\s*[/,\\-–—]\\s*" + ufPuro.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?=$|[,;\\s\\-–—.]|\\d)", "i").test(endN)) return true;
+  if(new RegExp("(^|[,;\\s\\-–—])" + cidRe + "\\s*,\\s*(?:brasil|brazil)(?=$|[,;\\s\\-–—.]|\\d)", "i").test(endN)) return true;
+  if(new RegExp("(?:,|\\s[-–—]\\s)\\s*" + cidRe + "(?:\\s*[,\\-–—]?\\s*(?:cep\\s*[:\\-]?\\s*)?\\d{5}-?\\d{3})?\\s*$", "i").test(endN)) return true;
+  return false;
+}
+function enderecoCompleto(c){
+  const cids = c && Array.isArray(c.cidades) ? c.cidades.map(cidadeSemPais).filter(Boolean) : [];
+  const primeira = cids[0] || "";
+  const end = c && c.endereco ? String(c.endereco).trim() : "";
+  if(end){
+    if(primeira && !temCidadeNoEndereco(end, primeira)){
+      return end + " — " + primeira;
+    }
+    return end;
+  }
+  return cids.join(" · ") || (c && c.localizacao ? "Localização exata cadastrada" : "");
+}
+function urlMapsEndereco(c){
+  if(c && c.localizacao) return "https://www.google.com/maps/search/?api=1&query=" + c.localizacao.lat + "," + c.localizacao.lon;
+  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(enderecoCompleto(c));
+}
+let toastCopiaEl = null, toastCopiaTimer = null;
+function mostrarToastCopia(msg){
+  if(!toastCopiaEl){
+    toastCopiaEl = document.createElement("div");
+    toastCopiaEl.id = "toastCopia";
+    toastCopiaEl.className = "toast-copia";
+    toastCopiaEl.setAttribute("role", "status");
+    toastCopiaEl.setAttribute("aria-live", "polite");
+    document.body.appendChild(toastCopiaEl);
+  }
+  toastCopiaEl.textContent = msg;
+  toastCopiaEl.classList.add("visivel");
+  clearTimeout(toastCopiaTimer);
+  toastCopiaTimer = setTimeout(() => { if(toastCopiaEl) toastCopiaEl.classList.remove("visivel"); }, 2200);
+}
+function ligarToqueLongoCopiar(el, textoOuFn, rotulo){
+  if(!el) return el;
+  const TEMPO_HOLD_MS = 500;
+  let timer = null, x0 = 0, y0 = 0, disparou = false, bloqueiaClickAte = 0;
+  const cancelar = () => {
+    clearTimeout(timer); timer = null;
+    el.classList.remove("segurando");
+  };
+  el.addEventListener("pointerdown", e => {
+    if(e.pointerType === "mouse" && e.button !== 0) return;
+    const val = typeof textoOuFn === "function" ? textoOuFn() : textoOuFn;
+    if(!val) return;
+    disparou = false;
+    x0 = e.clientX; y0 = e.clientY;
+    el.classList.add("segurando");
+    timer = setTimeout(async () => {
+      timer = null;
+      disparou = true;
+      bloqueiaClickAte = Date.now() + 700;
+      el.classList.remove("segurando");
+      const ok = await copiarTexto(val);
+      if(ok){
+        try{ if(navigator.vibrate) navigator.vibrate(25); }catch(_){}
+        const curto = val.length > 48 ? val.slice(0, 45) + "…" : val;
+        mostrarToastCopia("📋 Copiado" + (rotulo ? " (" + rotulo + ")" : "") + ": " + curto);
+      }else{
+        mostrarToastCopia("Não consegui copiar automaticamente.");
+      }
+    }, TEMPO_HOLD_MS);
+  });
+  el.addEventListener("pointermove", e => {
+    if(!timer) return;
+    if(Math.hypot(e.clientX - x0, e.clientY - y0) > 10) cancelar();
+  });
+  el.addEventListener("pointerup", cancelar);
+  el.addEventListener("pointercancel", cancelar);
+  el.addEventListener("pointerleave", e => { if(e.pointerType === "mouse") cancelar(); });
+  el.addEventListener("contextmenu", e => {
+    if(timer || disparou || Date.now() < bloqueiaClickAte){ e.preventDefault(); }
+  });
+  el.addEventListener("click", e => {
+    if(disparou || Date.now() < bloqueiaClickAte){
+      disparou = false;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+  return el;
+}
+
+/* ---------- v27 / v34.0: salvar na agenda (.vcf / vCard 3.0 — agora com endereço físico completo + GEO) ---------- */
 const escVCard = s => String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/;/g, "\\;").replace(/,/g, "\\,");
 function baixarVCard(c){
   const fones = fonesDoCartao(c).filter(t => !t.restrito && !t.recuperacao && t.numero);
@@ -2576,7 +2705,11 @@ function baixarVCard(c){
     "FN:" + escVCard(nome),
     "N:;" + escVCard(nome) + ";;;"
   ];
-  const papel = [c.tipoArtista, ...(c.instrumentos || [])].filter(Boolean).join(", ");
+  const papel = [
+    c.tipoArtista,
+    ...(c.categoria === "empresa" ? (c.categoriasEmpresa || []) : []),
+    ...(c.instrumentos || [])
+  ].filter(Boolean).join(", ");
   if(papel) linhas.push("TITLE:" + escVCard(papel));
   fones.forEach(t => {
     const e164 = doExterior(t.numero) ? t.numero : "+55" + t.numero;
@@ -2588,9 +2721,19 @@ function baixarVCard(c){
   if(ig) linhas.push("URL:" + escVCard(ig));
   const links = listaLinks(c);
   if(links.length) linhas.push("URL:" + escVCard(links[0].url));
-  if((c.cidades || []).length) linhas.push("ADR;TYPE=WORK:;;;" + escVCard(textoCidade(c.cidades[0])) + ";;;");
+  const ruaEnd = c.categoria === "empresa" && c.endereco ? String(c.endereco).trim() : "";
+  const temCid = (c.cidades || []).length > 0;
+  if(ruaEnd || temCid){
+    const pc = temCid ? partesCidade(c.cidades[0]) : {cidade: "", regiao: "", pais: ""};
+    const paisTxt = pc.pais ? nomePais(pc.pais) : (temCid || ruaEnd ? "Brasil" : "");
+    linhas.push("ADR;TYPE=WORK:;;" + escVCard(ruaEnd) + ";" + escVCard(pc.cidade) + ";" + escVCard(pc.regiao) + ";;" + escVCard(paisTxt));
+  }
+  if(c.categoria === "empresa" && c.localizacao && isFinite(c.localizacao.lat) && isFinite(c.localizacao.lon)){
+    linhas.push("GEO:" + c.localizacao.lat + ";" + c.localizacao.lon);
+  }
+  const endNota = c.categoria === "empresa" && c.endereco ? ("Endereço: " + enderecoCompleto(c)) : "";
   const nota = [
-    (c.cidades || []).map(textoCidade).join(" / "),
+    endNota || (c.cidades || []).map(textoCidade).join(" / "),
     papel,
     usuarioInstagram(c.instagram) ? "@" + usuarioInstagram(c.instagram) : "",
     "Contatos dos Músicos"
@@ -3804,14 +3947,8 @@ function criarCartao(c, estado = abertos, noBalao = false){
     setaEnd.textContent = "▾";
     bEnd.appendChild(setaEnd);
     bEnd.addEventListener("click", () => {
-      const cidTxt = (c.cidades || []).map(cidadeSemPais).join(" · ");
-      const endCompleto = c.endereco
-        ? (cidTxt && !norm(c.endereco).includes(norm(cidTxt.split("/")[0])) ? c.endereco + " — " + cidTxt : c.endereco)
-        : (cidTxt || "Localização exata cadastrada");
-      const queryMaps = c.localizacao
-        ? (c.localizacao.lat + "," + c.localizacao.lon)
-        : encodeURIComponent(endCompleto);
-      const urlMaps = "https://www.google.com/maps/search/?api=1&query=" + queryMaps;
+      const endCompleto = enderecoCompleto(c);
+      const urlMaps = urlMapsEndereco(c);
       const acoesBal = [{rotulo: "🗺️ Abrir no Google Maps", href: urlMaps, classe: "maps"}];
       if(c.endereco){
         acoesBal.push({
@@ -3830,6 +3967,7 @@ function criarCartao(c, estado = abertos, noBalao = false){
         acoes: acoesBal
       });
     });
+    if(c.endereco) ligarToqueLongoCopiar(bEnd, () => enderecoCompleto(c), "Endereço");
     local.appendChild(bEnd);
   }else{
     preencherCidades(local);
@@ -3947,7 +4085,7 @@ function criarCartao(c, estado = abertos, noBalao = false){
   const acoes = document.createElement("div");
   acoes.className = "actions";
 
-  // v30.0 / v30.1 / v30.2: telefones + WhatsApp inteligente + restritos ocultos atrás de cadeado discreto ao lado do .vcf
+  // v30.0 / v30.1 / v30.2 / v34.0: telefones + WhatsApp inteligente + endereço junto no botão vermelho + toque longo para copiar
   const fones = fonesDoCartao(c);
   const fonesPublicos = fones.filter(t => !t.restrito && !t.recuperacao);
   const fonesRestr = fones.filter(t => t.restrito && !t.recuperacao);
@@ -3956,10 +4094,52 @@ function criarCartao(c, estado = abertos, noBalao = false){
   let painelFones = null;
   let alternarFones = null;
   let btTel = null, btWpp = null;
-  if(fones.length){
+  if(fones.length || temEnderecoEnm){
     painelFones = document.createElement("div");
     painelFones.className = "fones"; painelFones.id = "fones-" + idCard;
     fonesPublicos.forEach(t => painelFones.appendChild(linhaTelefone(c, t, expandirWpp)));
+    // v34.0: endereço físico completo dentro do painel do botão vermelho de telefone (com pino, Copiar e Abrir no Maps)
+    if(temEnderecoEnm){
+      const endLinha = document.createElement("div");
+      endLinha.className = "fone end-linha so-tel";
+      const rotEnd = document.createElement("span");
+      rotEnd.className = "rotulo";
+      rotEnd.textContent = "Endereço";
+      const endTxt = document.createElement("span");
+      endTxt.className = "end-texto";
+      const icEnd = criarIcone("i-end-pin");
+      icEnd.classList.add("end-pin-ic");
+      const endCompleto = enderecoCompleto(c);
+      endTxt.append(icEnd, document.createTextNode(endCompleto));
+      const endAc = document.createElement("div");
+      endAc.className = "end-acoes";
+      if(c.endereco){
+        const btCopEnd = document.createElement("button");
+        btCopEnd.type = "button"; btCopEnd.className = "copiar";
+        btCopEnd.textContent = "Copiar";
+        btCopEnd.setAttribute("aria-label", "Copiar endereço de " + c.nome);
+        btCopEnd.addEventListener("click", async () => {
+          const ok = await copiarTexto(endCompleto);
+          btCopEnd.textContent = ok ? "Copiado ✓" : "Não copiou";
+          if(ok) mostrarToastCopia("📋 Endereço copiado!");
+          clearTimeout(btCopEnd._t);
+          btCopEnd._t = setTimeout(() => { btCopEnd.textContent = "Copiar"; }, 1800);
+          registrarClique(c, "copiar");
+        });
+        endAc.appendChild(btCopEnd);
+      }
+      const aMaps = document.createElement("a");
+      aMaps.className = "end-maps-btn";
+      aMaps.href = urlMapsEndereco(c);
+      aMaps.target = "_blank"; aMaps.rel = "noopener";
+      aMaps.textContent = "🗺️ Maps";
+      aMaps.title = "Abrir endereço no Google Maps";
+      aMaps.setAttribute("aria-label", "Abrir endereço de " + c.nome + " no Google Maps");
+      contado(aMaps, c, "link", "Google Maps");
+      endAc.appendChild(aMaps);
+      endLinha.append(rotEnd, endTxt, endAc);
+      painelFones.appendChild(endLinha);
+    }
     // Telefones de Recuperação aparecem separados abaixo (somente no botão vermelho de telefone: .so-tel)
     fonesRec.forEach(t => {
       const wrapRec = document.createElement("div");
@@ -3984,7 +4164,7 @@ function criarCartao(c, estado = abertos, noBalao = false){
       desenharRec();
       painelFones.appendChild(wrapRec);
     });
-    const temVcf = fonesPublicos.some(t => !!t.numero);
+    const temVcf = fonesPublicos.some(t => !!t.numero) || temEnderecoEnm;
     let restritosBox = null;
     if(temVcf || fonesRestr.length){
       const rodape = document.createElement("div");
@@ -4035,8 +4215,8 @@ function criarCartao(c, estado = abertos, noBalao = false){
       painelFones.dataset.modo = m;
       bt.setAttribute("aria-expanded", String(aberto && m === "tel"));
       if(btWpp) btWpp.setAttribute("aria-expanded", String(aberto && m === "wpp"));
-      const rot = (aberto && m === "tel" ? "Esconder o telefone de " : "Ver o telefone de ") + c.nome;
-      bt.title = rot; bt.setAttribute("aria-label", rot);
+      const rot = (aberto && m === "tel" ? "Esconder o telefone" : "Ver o telefone") + (temEnderecoEnm ? " e endereço" : "") + " de " + c.nome;
+      bt.title = rot + " (segure para copiar)"; bt.setAttribute("aria-label", rot);
     };
     alternarFones = (modo) => {
       const m = modo === "wpp" ? "wpp" : "tel";
@@ -4049,10 +4229,14 @@ function criarCartao(c, estado = abertos, noBalao = false){
     };
     aplicarFone(estado.fone.has(c), estado.foneModo.get(c) || "tel");
     bt.addEventListener("click", () => alternarFones("tel"));
+    const primeiroFonePub = fonesPublicos.find(t => !!t.numero);
+    if(primeiroFonePub) ligarToqueLongoCopiar(bt, () => formatarTel(primeiroFonePub.numero), "Telefone");
+    else if(temEnderecoEnm && c.endereco) ligarToqueLongoCopiar(bt, () => enderecoCompleto(c), "Endereço");
     acoes.appendChild(bt);
   }
 
-  const w = linkWhatsapp(whatsDoCartao(c));
+  const wNum = whatsDoCartao(c);
+  const w = linkWhatsapp(wNum);
   if(w){
     if(expandirWpp && painelFones && alternarFones){
       const bw = document.createElement("button");
@@ -4061,26 +4245,46 @@ function criarCartao(c, estado = abertos, noBalao = false){
       bw.setAttribute("aria-expanded", String(!painelFones.hidden && painelFones.dataset.modo === "wpp"));
       bw.innerHTML = ICONE_WPP + "<span></span>";
       bw.querySelector("span").textContent = "WhatsApp";
-      bw.title = "Ver os telefones e WhatsApp de " + c.nome;
+      bw.title = "Ver os telefones e WhatsApp de " + c.nome + " (segure para copiar)";
       btWpp = bw;
       bw.addEventListener("click", () => alternarFones("wpp"));
+      ligarToqueLongoCopiar(bw, () => formatarTel(wNum), "WhatsApp");
       acoes.appendChild(bw);
     }else{
       const a = document.createElement("a");
       a.className = "btn wpp"; a.href = w; a.target = "_blank"; a.rel = "noopener";
+      a.title = "WhatsApp de " + c.nome + " (segure para copiar)";
       contado(a, c, "whatsapp");
       a.innerHTML = ICONE_WPP + "<span></span>";
       a.querySelector("span").textContent = "WhatsApp";
+      ligarToqueLongoCopiar(a, () => formatarTel(wNum), "WhatsApp");
       acoes.appendChild(a);
     }
   }
   const ig = linkInstagram(c.instagram);
-  if(ig) acoes.appendChild(contado(botaoLink(ig, "Instagram de " + c.nome, "i-ig", BOTOES_SO_ICONE), c, "instagram"));
+  if(ig){
+    const bIg = contado(botaoLink(ig, "Instagram de " + c.nome, "i-ig", BOTOES_SO_ICONE), c, "instagram");
+    const uIg = usuarioInstagram(c.instagram);
+    ligarToqueLongoCopiar(bIg, uIg ? "@" + uIg : ig, "Instagram");
+    acoes.appendChild(bIg);
+  }
   const yt = linkYoutube(c.youtube);
-  if(yt) acoes.appendChild(contado(botaoLink(yt, "YouTube de " + c.nome, "i-yt", BOTOES_SO_ICONE), c, "youtube"));
+  if(yt){
+    const bYt = contado(botaoLink(yt, "YouTube de " + c.nome, "i-yt", BOTOES_SO_ICONE), c, "youtube");
+    ligarToqueLongoCopiar(bYt, yt, "YouTube");
+    acoes.appendChild(bYt);
+  }
   const em = linkEmail(c.email);
-  if(em) acoes.appendChild(contado(botaoLink(em, "E-mail de " + c.nome, "i-mail", BOTOES_SO_ICONE), c, "email"));
-  listaLinks(c).forEach(l => acoes.appendChild(contado(botaoLink(l.url, l.rotulo, iconeDoLink(l.url, l.rotulo)), c, "link", l.rotulo)));
+  if(em){
+    const bEm = contado(botaoLink(em, "E-mail de " + c.nome, "i-mail", BOTOES_SO_ICONE), c, "email");
+    ligarToqueLongoCopiar(bEm, String(c.email || "").trim(), "E-mail");
+    acoes.appendChild(bEm);
+  }
+  listaLinks(c).forEach(l => {
+    const bLk = contado(botaoLink(l.url, l.rotulo, iconeDoLink(l.url, l.rotulo)), c, "link", l.rotulo);
+    ligarToqueLongoCopiar(bLk, l.url, l.rotulo || "Link");
+    acoes.appendChild(bLk);
+  });
 
   if(acoes.children.length) corpo.append(acoes);
   if(painelFones) corpo.append(painelFones);
@@ -5028,7 +5232,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v33.1.html
+ Arquivo: Lista_Contatos_Musicos_v34.0.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -5988,6 +6192,26 @@ v33.1 — 2026-12-09
     clássico (#i-fone); ao abrir a lista de telefones, fixo usa #i-fone-fixo,
     celular usa #i-fone-cel, e telefones restritos e de recuperação
     reaproveitam o símbolo vermelho clássico "📞" que era usado antes.
+
+v34.0 — 2026-12-09
+  - Endereço físico completo na exportação do cartão .vcf (vCard 3.0):
+      * Inclui rua/número/bairro + cidade + estado + país em ADR;TYPE=WORK,
+        coordenadas exatas em GEO:<lat>;<lon> quando cadastradas, categorias
+        ENM em TITLE e o endereço completo em NOTE.
+  - Cidade automática no texto do endereço (enderecoCompleto):
+      * Sempre acrescenta a cidade cadastrada (ex.: "— Franca/SP") ao texto
+        do endereço quando ela ainda não estiver escrita nele, evitando
+        duplicação.
+  - Endereço também dentro do painel do botão vermelho de telefone (para
+    testar junto com o balão azul da cidade, que continua ativo):
+      * Abre junto com os telefones (ícone de pino #i-end-pin + endereço
+        completo + botão "Copiar" + botão "🗺️ Maps"), sem criar outro botão
+        extra na barra de ações.
+  - Toque longo (press-and-hold ~500 ms) para copiar conteúdo:
+      * Segurar o toque/clique em WhatsApp, Telefone (nunca vaza restrito/
+        recuperação), Instagram (@usuario), E-mail, YouTube, links externos
+        ou no link azul de endereço copia o conteúdo diretamente com aviso
+        discreto (#toastCopia) e vibração leve, sem abrir o link.
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
