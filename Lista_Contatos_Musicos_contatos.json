@@ -273,6 +273,7 @@
     "instrumentos": ["Teclado", "VS Player"],
     "selos": ["IFC"],
     "ifcDisponibilidade": "sim",
+    "ifcBandas": ["luanerafael"],
     "instagram": "jonielson.thiago",
     "whatsapp": "35999445102"
   },
@@ -287,10 +288,13 @@
   },
   {
     "nome": "Marquinho",
+    "categoria": "musico",
     "foto": "marquinho.jpg",
     "cidades": ["Passos/MG"],
     "instrumentos": ["Baixo"],
     "selos": ["IFC"],
+    "ifcDisponibilidade": "sim",
+    "ifcBandas": ["luanerafael"],
     "instagram": "marquinh_oss",
     "whatsapp": "35999600035"
   },
