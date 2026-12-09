@@ -919,14 +919,18 @@
   {
     "nome": "Só Alto Falante",
     "categoria": "empresa",
+    "categoriasEmpresa": ["Eletrônica / Falantes"],
     "foto": "so-alto-falante.jpg",
     "cidades": ["Passos/MG"],
+    "endereco": "Rua Buenos Aires, 200",
+    "localizacao": {"lat":-20.705654,"lon":-46.618792},
     "instrumentos": [],
     "selos": ["ENM"],
     "instagram": "",
     "whatsapp": "35984023514",
     "tipoWhatsapp": "Comercial",
-    "telefones": [{ "numero": "3535217128", "rotulo": "Comercial" }]
+    "telefones": [{ "numero": "3535217128", "rotulo": "Comercial" }],
+    "tagsBusca": ["falante"]
   },
   {
     "nome": "Cássio Som",
