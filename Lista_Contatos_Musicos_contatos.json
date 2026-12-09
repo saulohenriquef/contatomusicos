@@ -1052,5 +1052,19 @@
     "abcDisponibilidade": "nao",
     "instagram": "antero_cantor_oficial",
     "whatsapp": ""
+  },
+  {
+    "nome": "Natan Natalino",
+    "categoria": "artista",
+    "foto": "natan-natalino.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "natan_e_natalino_",
+    "whatsapp": "35999316875",
+    "tipoWhatsapp": "Membro",
+    "contatoWhatsapp": "Natalino",
+    "telefones": [{ "numero": "35999936875", "rotulo": "Membro", "contato": "Natan" }, { "numero": "35984219860", "rotulo": "Comercial", "contato": "Pitter" }]
   }
 ]
