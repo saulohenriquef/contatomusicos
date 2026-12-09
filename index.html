@@ -811,6 +811,7 @@
     font-size:.76rem; font-weight:750; font-variant-numeric:tabular-nums;
   }
   .secao-smart-grid{list-style:none; margin:0; padding:0; display:grid; gap:12px; align-items:start}
+  .secao-smart-sep{border:0; border-top:2px dashed var(--line); margin:4px 0 6px}
   @media (min-width:900px){
     .secao-smart-grid{grid-template-columns:repeat(auto-fill, minmax(min(100%, 340px), 1fr))}
   }
@@ -1020,7 +1021,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v33.0
+    Lista de Contatos de Músicos · v33.1
   </footer>
 </div>
 
@@ -2342,7 +2343,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v33.0";
+const VERSAO_LISTA = "v33.1";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -3259,17 +3260,13 @@ function linhaTelefone(c, t, mostrarWppPrincipal){
       const ja = telefonesDesbloqueados.get(chave);
       const r = document.createElement("span");
       r.className = "rotulo";
-      const icProt = criarIcone("i-fone");
-      icProt.classList.add("fone-prot-ic");
-      r.append(icProt, (t.recuperacao ? "🆘 " : "🔒 Restrito · ") + (rotulo || (t.recuperacao ? "Telefone de Recuperação" : "Número restrito")));
+      r.textContent = (t.recuperacao ? "🆘 " : "🔒 Restrito · ") + (rotulo || (t.recuperacao ? "Telefone de Recuperação" : "Número restrito"));
       linha.appendChild(r);
       if(ja){
         const tel = formatarTel(ja) || ja;
         const numSp = document.createElement("span");
         numSp.className = "fone-so-copia";
-        const icNum = criarIcone("i-fone");
-        icNum.classList.add("fone-prot-ic");
-        numSp.append(icNum, tel);
+        numSp.textContent = "📞 " + tel;
         const cp = document.createElement("button");
         cp.type = "button"; cp.className = "copiar"; cp.textContent = "Copiar";
         cp.addEventListener("click", async () => {
@@ -3281,7 +3278,7 @@ function linhaTelefone(c, t, mostrarWppPrincipal){
       }else{
         const pix = document.createElement("span");
         pix.className = "fone-pixelado"; pix.setAttribute("aria-hidden", "true");
-        pix.textContent = "(••) •••••-••••";
+        pix.textContent = "📞 (••) •••••-••••";
         const btDes = document.createElement("button");
         btDes.type = "button"; btDes.className = "btn-desbloquear";
         btDes.textContent = "🔓 Desbloquear";
@@ -3977,9 +3974,7 @@ function criarCartao(c, estado = abertos, noBalao = false){
         const bRec = document.createElement("button");
         bRec.type = "button"; bRec.className = "btn-recuperacao";
         const esq = document.createElement("span");
-        const icRec = criarIcone("i-fone");
-        icRec.classList.add("fone-prot-ic");
-        esq.append(icRec, "🆘 Telefone de Recuperação" + (t.contato ? " (" + t.contato + ")" : ""));
+        esq.textContent = "🆘 Telefone de Recuperação" + (t.contato ? " (" + t.contato + ")" : "");
         const dir = document.createElement("small");
         dir.textContent = "Ver →";
         bRec.append(esq, dir);
@@ -4031,7 +4026,7 @@ function criarCartao(c, estado = abertos, noBalao = false){
     const bt = document.createElement("button");
     bt.type = "button"; bt.className = "btn tel so-icone";
     bt.setAttribute("aria-controls", painelFones.id);
-    bt.appendChild(criarIcone(iconeBotaoTelefone(fones)));
+    bt.appendChild(criarIcone("i-fone"));
     btTel = bt;
     if(!estado.foneModo) estado.foneModo = new WeakMap();
     const aplicarFone = (aberto, modo) => {
@@ -4340,7 +4335,7 @@ function secoesSmartOrder(contatosVisiveis, areasSelecionadas){
         const info = AJ.infoTipo(t);
         addGrupo("a:" + chaveInstr(info.nome), info.nome, info.emoji || "✨", info.matiz, false, c);
       }else{
-        addGrupo("z:art", "Outros artistas", "✨", 275, true, c);
+        addGrupo("z:art", "", "", 0, true, c);
       }
     }else if(cat === "empresa"){
       const cats = (c.categoriasEmpresa || []).filter(n => !usaFiltro || filtroInstr.has(chaveInstr(n)));
@@ -4350,7 +4345,7 @@ function secoesSmartOrder(contatosVisiveis, areasSelecionadas){
           addGrupo("e:" + chaveInstr(info.nome), info.nome, info.emoji || "🏢", info.matiz, false, c);
         });
       }else{
-        addGrupo("z:enm", "Outras empresas", "🏢", 214, true, c);
+        addGrupo("z:enm", "", "", 0, true, c);
       }
     }else{
       let itens = (c.instrumentos || []);
@@ -4365,7 +4360,7 @@ function secoesSmartOrder(contatosVisiveis, areasSelecionadas){
           addGrupo("i:" + chaveInstr(info.nome), info.nome, info.emoji || "🎵", info.matiz, false, c);
         });
       }else{
-        addGrupo("z:mus", "Outros", "🎵", 38, true, c);
+        addGrupo("z:mus", "", "", 0, true, c);
       }
     }
   });
@@ -4389,19 +4384,29 @@ function garantirSecaoSmartDom(secao){
   if(secao.grid) return secao.grid;
   const li = document.createElement("li");
   li.className = "secao-smart";
-  const cab = document.createElement("div");
-  cab.className = "secao-smart-cab";
-  cab.style.setProperty("--h", secao.matiz);
-  const em = document.createElement("span");
-  em.className = "secao-smart-emoji"; em.setAttribute("aria-hidden", "true"); em.textContent = secao.emoji;
-  const h = document.createElement("h3");
-  h.className = "secao-smart-nome"; h.textContent = secao.nome;
-  const qtd = document.createElement("span");
-  qtd.className = "secao-smart-qtd"; qtd.textContent = String(secao.contatos.length);
-  cab.append(em, h, qtd);
+  if(secao.fallback){
+    if(secoesSmartAtual.some(s => !s.fallback)){
+      const sep = document.createElement("hr");
+      sep.className = "secao-smart-sep";
+      sep.setAttribute("aria-hidden", "true");
+      li.appendChild(sep);
+    }
+  }else{
+    const cab = document.createElement("div");
+    cab.className = "secao-smart-cab";
+    cab.style.setProperty("--h", secao.matiz);
+    const em = document.createElement("span");
+    em.className = "secao-smart-emoji"; em.setAttribute("aria-hidden", "true"); em.textContent = secao.emoji;
+    const h = document.createElement("h3");
+    h.className = "secao-smart-nome"; h.textContent = secao.nome;
+    const qtd = document.createElement("span");
+    qtd.className = "secao-smart-qtd"; qtd.textContent = String(secao.contatos.length);
+    cab.append(em, h, qtd);
+    li.appendChild(cab);
+  }
   const ul = document.createElement("ul");
   ul.className = "secao-smart-grid";
-  li.append(cab, ul);
+  li.appendChild(ul);
   $("lista").appendChild(li);
   secao.grid = ul;
   return ul;
@@ -4564,7 +4569,8 @@ function render(){
   if(filtroCidade) extras.push(cidadeSemPais(filtroCidade));
   else if(filtroRegiao) extras.push(rotuloRegiao(filtroRegiao));
   if(Number(filtroRaio) > 0 && pontoRef()) extras.push("≤ " + filtroRaio + " km");
-  if(smartOrder && secoesSmartAtual.length) extras.push("S Order · " + secoesSmartAtual.length + (secoesSmartAtual.length === 1 ? " seção" : " seções"));
+  const qtdSecoesSmart = smartOrder ? secoesSmartAtual.filter(s => !s.fallback).length : 0;
+  if(smartOrder) extras.push(qtdSecoesSmart ? ("S Order · " + qtdSecoesSmart + (qtdSecoesSmart === 1 ? " seção" : " seções")) : "S Order");
   const sufixo = [...marcados, ...extras];
   $("contador").textContent = unicosVisiveisAtual + (unicosVisiveisAtual === 1 ? " contato" : " contatos") + (sufixo.length ? " · " + sufixo.join(", ") : "");
 }
@@ -4615,6 +4621,10 @@ $("limpar").addEventListener("click", limparTudo);
 function atualizarBotaoSmartOrder(){
   const b = $("smartOrder");
   if(!b) return;
+  b.textContent = smartOrder ? "🔀 Embaralhar" : "✨ S Order";
+  b.title = smartOrder
+    ? "Voltar ao normal embaralhado novamente"
+    : "Smart Order: organizar em seções por instrumento, tipo de artista ou categoria em ordem alfabética";
   b.setAttribute("aria-pressed", String(smartOrder));
   b.classList.toggle("ativo", smartOrder);
 }
@@ -5018,7 +5028,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v33.0.html
+ Arquivo: Lista_Contatos_Musicos_v33.1.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -5964,6 +5974,20 @@ v33.0 — 2026-12-09
       * Celular ganha ícone próprio de celular (#i-fone-cel).
       * Telefones restritos e de recuperação (e contatos mistos)
         reaproveitam o ícone clássico atual (#i-fone).
+
+v33.1 — 2026-12-09
+  - Ajustes no S Order:
+      * Contatos sem categoria, instrumento ou tipo de artista ficam no
+        final apenas após uma linha divisória discreta (.secao-smart-sep),
+        sem criar título/categoria "Outros".
+      * O botão alterna o rótulo como "Perto de mim / Só aleatório": ao
+        clicar em "✨ S Order" o botão passa a exibir "🔀 Embaralhar"; ao
+        clicar em "🔀 Embaralhar" volta ao modo normal embaralhado e o
+        botão volta para "✨ S Order".
+  - Botão vermelho de telefone do cartão volta a exibir sempre o ícone
+    clássico (#i-fone); ao abrir a lista de telefones, fixo usa #i-fone-fixo,
+    celular usa #i-fone-cel, e telefones restritos e de recuperação
+    reaproveitam o símbolo vermelho clássico "📞" que era usado antes.
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
