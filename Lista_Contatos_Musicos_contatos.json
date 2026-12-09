@@ -1077,5 +1077,17 @@
     "abcDisponibilidade": "nao",
     "instagram": "brunoborgesoficiall",
     "whatsapp": ""
+  },
+  {
+    "nome": "Samu Fogos",
+    "categoria": "empresa",
+    "categoriasEmpresa": ["Iluminação / Palco"],
+    "foto": "samu-fogos.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ENM"],
+    "instagram": "smfogos",
+    "whatsapp": "",
+    "observacoes": "Fogos e efeitos para eventos · Artigos para sua comemoração ·"
   }
 ]
