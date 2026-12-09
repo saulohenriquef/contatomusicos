@@ -943,5 +943,18 @@
     "whatsapp": "35999558434",
     "tipoWhatsapp": "Comercial",
     "observacoes": "Autorizada Antera"
+  },
+  {
+    "nome": "Alvin Bags",
+    "categoria": "empresa",
+    "categoriasEmpresa": ["Cases e Bags"],
+    "cidades": ["Passos/MG"],
+    "endereco": "R. Rio Grande do Sul, 895",
+    "localizacao": {"lat":-20.714414,"lon":-46.597127},
+    "instrumentos": [],
+    "selos": ["ENM"],
+    "instagram": "",
+    "whatsapp": "35991499500",
+    "tipoWhatsapp": "Comercial"
   }
 ]
