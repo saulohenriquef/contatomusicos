@@ -1066,5 +1066,16 @@
     "tipoWhatsapp": "Membro",
     "contatoWhatsapp": "Natalino",
     "telefones": [{ "numero": "35999936875", "rotulo": "Membro", "contato": "Natan" }, { "numero": "35984219860", "rotulo": "Comercial", "contato": "Pitter" }]
+  },
+  {
+    "nome": "Bruno Borges",
+    "categoria": "artista",
+    "foto": "bruno-borges.jpg",
+    "cidades": ["Fortaleza de Minas/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "brunoborgesoficiall",
+    "whatsapp": ""
   }
 ]
