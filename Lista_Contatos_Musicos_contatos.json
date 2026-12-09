@@ -988,5 +988,35 @@
     "whatsapp": "35988568393",
     "tipoWhatsapp": "Comercial",
     "observacoes": "Regulagem e concertos em geral de instrumentos musicais e cursos."
+  },
+  {
+    "nome": "Music Store Alpinópolis",
+    "categoria": "empresa",
+    "categoriasEmpresa": ["Loja de Música"],
+    "foto": "music-store-alpinopolis.jpg",
+    "cidades": ["Alpinópolis/MG"],
+    "endereco": "Rua Belo Horizonte, nº 1100 Centro",
+    "localizacao": {"lat":-20.869398,"lon":-46.395015},
+    "instrumentos": [],
+    "selos": ["ENM"],
+    "instagram": "musicstore.alpinopolis",
+    "whatsapp": "35998861268",
+    "sufixo": "a",
+    "tipoWhatsapp": "Comercial"
+  },
+  {
+    "nome": "R L Instrumentos Musicais",
+    "categoria": "empresa",
+    "categoriasEmpresa": ["Loja de Música"],
+    "foto": "r-l-instrumentos-musicais.jpg",
+    "cidades": ["Franca/SP"],
+    "endereco": "Rua Voluntários da Franca 1009",
+    "localizacao": {"lat":-20.535334,"lon":-47.406396},
+    "instrumentos": [],
+    "selos": ["ENM"],
+    "instagram": "rlinstrumentosmusicais",
+    "whatsapp": "16993053603",
+    "tipoWhatsapp": "Comercial",
+    "observacoes": "🎸Loja de Instrumentos Musicais. · Qualidade e Ótimos preços · 🚚 De Franca-SP para o Brasil · 📱ZAP (16)99305-3603 · Fale Conosco!"
   }
 ]
