@@ -1030,5 +1030,16 @@
     "email": "contato@brunocesareluciano.com.br",
     "whatsapp": "37999584675",
     "tipoWhatsapp": "Comercial"
+  },
+  {
+    "nome": "Lucas & Matheus",
+    "categoria": "artista",
+    "foto": "lucas-matheus.jpg",
+    "cidades": ["Cássia/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "lucasematheusofc_",
+    "whatsapp": ""
   }
 ]
