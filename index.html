@@ -765,14 +765,22 @@
   .mp-btn-sec{background:transparent; color:var(--text); border:1px solid var(--line); padding:0 14px}
   button.btn.wpp{cursor:pointer; font:inherit}
   .fones[data-modo="wpp"] .so-tel{display:none}
-  /* ---------- v32.0: endereço físico clicável (ENM) e botões no balão (Google Maps + copiar) ---------- */
+  /* ---------- v32.0 / v32.1: endereço físico clicável (ENM) em azul escuro com negrito leve + botões no balão ---------- */
   .btn-endereco{
-    display:inline; padding:0; border:0; background:none; color:inherit; font:inherit;
+    display:inline-flex; align-items:center; flex-wrap:wrap; gap:3px;
+    padding:0; border:0; background:none; color:#1a4b9c; font:inherit; font-weight:600;
     text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent;
+    text-decoration:underline; text-decoration-color:rgba(26,75,156,.38); text-underline-offset:2px; text-decoration-thickness:1.5px;
   }
-  .btn-endereco:hover .end-dica, .btn-endereco:focus-visible .end-dica{text-decoration:underline; color:var(--accent)}
-  .btn-endereco:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px}
-  .end-dica{font-size:.76rem; color:var(--accent); font-weight:600; margin-left:4px; white-space:nowrap}
+  .btn-endereco:hover, .btn-endereco:focus-visible{color:#10326e; text-decoration-color:currentColor}
+  .btn-endereco:focus-visible{outline:2px solid #1a4b9c; outline-offset:2px; border-radius:4px}
+  .btn-endereco .end-seta{font-size:.72em; opacity:.82; text-decoration:none; display:inline-block; transition:transform .15s}
+  .btn-endereco[aria-expanded="true"] .end-seta{transform:rotate(180deg)}
+  @media (prefers-color-scheme: dark){
+    .btn-endereco{color:#7eb3ff; text-decoration-color:rgba(126,179,255,.42)}
+    .btn-endereco:hover, .btn-endereco:focus-visible{color:#a8ceff}
+    .btn-endereco:focus-visible{outline-color:#7eb3ff}
+  }
   .balao-acoes{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
   .balao-btn{
     display:inline-flex; align-items:center; justify-content:center; gap:5px;
@@ -976,7 +984,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v32.0
+    Lista de Contatos de Músicos · v32.1
   </footer>
 </div>
 
@@ -1707,6 +1715,7 @@ function fecharBalao(){
   $("balao").classList.remove("balao-verde", "balao-amarelo", "balao-vermelho", "balao-roxo", "balao-azul");
   if($("balao-acoes")){ $("balao-acoes").textContent = ""; $("balao-acoes").hidden = true; }
   if(balaoDe){ balaoDe.setAttribute("aria-expanded", "false"); balaoDe = null; }
+  if(PREVIA) avisarAltura();
 }
 
 function alternarBalao(btn, selo){
@@ -1767,6 +1776,7 @@ function alternarBalao(btn, selo){
 
   btn.setAttribute("aria-expanded", "true");
   balaoDe = btn;
+  if(PREVIA) avisarAltura();
 }
 
 document.addEventListener("click", e => {
@@ -2273,7 +2283,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v32.0";
+const VERSAO_LISTA = "v32.1";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -3723,11 +3733,14 @@ function criarCartao(c, estado = abertos, noBalao = false){
     bEnd.type = "button"; bEnd.className = "btn-endereco";
     bEnd.setAttribute("aria-expanded", "false");
     bEnd.title = "Clique para ver o endereço completo e abrir no Google Maps";
-    preencherCidades(bEnd);
-    const dicaEnd = document.createElement("span");
-    dicaEnd.className = "end-dica";
-    dicaEnd.textContent = "(clique para endereço completo)";
-    bEnd.appendChild(dicaEnd);
+    bEnd.setAttribute("aria-label", ((c.cidades || []).length ? (c.cidades || []).map(cidadeSemPais).join(" e ") : "Endereço") + " — ver endereço completo e abrir no Google Maps");
+    if((c.cidades || []).length) preencherCidades(bEnd);
+    else bEnd.append("📍 Ver endereço");
+    const setaEnd = document.createElement("span");
+    setaEnd.className = "end-seta";
+    setaEnd.setAttribute("aria-hidden", "true");
+    setaEnd.textContent = "▾";
+    bEnd.appendChild(setaEnd);
     bEnd.addEventListener("click", () => {
       const cidTxt = (c.cidades || []).map(cidadeSemPais).join(" · ");
       const endCompleto = c.endereco
@@ -4813,7 +4826,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v32.0.html
+ Arquivo: Lista_Contatos_Musicos_v32.1.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -5731,6 +5744,17 @@ v32.0 — 2026-12-09
       * Clicar em "📍 Cidade/UF (clique para endereço completo)" abre o
         balão com o endereço completo, botão "🗺️ Abrir no Google Maps" (já
         apontando para a localização exata) e botão "📋 Copiar endereço".
+
+v32.1 — 2026-12-09
+  - Visual do endereço clicável nos cartões ENM refinado:
+      * Removido o texto longo "(clique para endereço completo)"; agora o
+        próprio botão "📍 Cidade/UF ▾" ganha aparência de link em azul
+        escuro com negrito leve (adaptado ao tema claro e escuro) e
+        sublinhado discreto indicando que é clicável.
+      * Quando a empresa tem endereço ou coordenada sem cidade preenchida,
+        exibe "📍 Ver endereço ▾".
+  - Modo prévia (?previa=1): expande/recolhe a altura do iframe
+    imediatamente ao abrir ou fechar o balão de endereço/selo.
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento

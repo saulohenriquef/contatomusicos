@@ -981,7 +981,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v20.0
+    Cadastro de Músicos · Lista de Contatos de Músicos · v20.1
   </footer>
 </div>
 
@@ -1436,7 +1436,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v20.0";
+const VERSAO = "v20.1";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -5381,16 +5381,17 @@ function adicionarTagBuscaDigitada(){
   return true;
 }
 function lerCoordGoogleMaps(texto){
-  const s = String(texto || "").trim();
+  const s = String(texto || "").replace(/\u2212/g, "-").trim();
   if(!s) return null;
-  let m = s.match(/@(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/) ||
-          s.match(/[?&](?:q|query|ll)=(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/i) ||
-          s.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) ||
-          s.match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/);
+  const m = s.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) ||
+            s.match(/[?&](?:q|query|ll)=(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/i) ||
+            s.match(/@(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/) ||
+            s.match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/) ||
+            s.match(/(-?\d+,\d+)\s*[;\s]\s*(-?\d+,\d+)/);
   if(!m) return null;
-  return AJ.localizacao({lat: Number(m[1]), lon: Number(m[2])});
+  return AJ.localizacao({lat: Number(m[1].replace(",", ".")), lon: Number(m[2].replace(",", "."))});
 }
-function renderCoordEnm(){
+function renderCoordEnm(nomeMapa){
   const st = $("stCoordEnm"), btLimpar = $("limparCoordEnm");
   if(btLimpar) btLimpar.hidden = !localizacaoEnm;
   if(!st) return;
@@ -5398,41 +5399,73 @@ function renderCoordEnm(){
   st.className = "dica";
   if(!localizacaoEnm) return;
   st.className = "dica";
-  st.append("✓ Coordenada exata cravada (" + localizacaoEnm.lat + ", " + localizacaoEnm.lon + ") — na lista aparecerá a distância exata. ");
+  st.append("✓ Coordenada exata cravada (" + localizacaoEnm.lat + ", " + localizacaoEnm.lon + ")" + (nomeMapa ? " — " + nomeMapa : " — na lista aparecerá a distância exata") + ". ");
   const a = document.createElement("a");
   a.href = "https://www.google.com/maps/search/?api=1&query=" + localizacaoEnm.lat + "," + localizacaoEnm.lon;
   a.target = "_blank"; a.rel = "noopener"; a.textContent = "Conferir no Google Maps ↗";
   st.appendChild(a);
 }
-function aplicarCoordEnmTexto(){
+function aplicarCoordEnmTexto(silencioso){
   const inp = $("fCoordEnm");
-  if(!inp) return;
-  const loc = lerCoordGoogleMaps(inp.value);
-  if(!loc){ avisar("stCoordEnm", "Não reconheci as coordenadas. Cole ex.: -20.5386, -47.4008 ou um link do Google Maps.", "erro"); return; }
+  if(!inp) return false;
+  const bruto = String(inp.value || "").trim();
+  if(!bruto) return false;
+  if(/(?:maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(bruto)){
+    if(!silencioso) avisar("stCoordEnm", "Links curtos (maps.app.goo.gl) não trazem os números no texto. Abra no Google Maps, toque e segure no pino para copiar as coordenadas (ex.: -20.5386, -47.4008).", "aviso");
+    return false;
+  }
+  const loc = lerCoordGoogleMaps(bruto);
+  if(!loc){
+    if(!silencioso) avisar("stCoordEnm", "Não reconheci as coordenadas. Cole ex.: -20.5386, -47.4008 ou o link completo do Google Maps.", "erro");
+    return false;
+  }
   localizacaoEnm = loc;
   inp.value = "";
   renderCoordEnm(); mudou();
+  return true;
+}
+function limparEnderecoParaMapa(end){
+  return String(end || "")
+    .replace(/\bcep\s*[:\-]?\s*\d{5}-?\d{3}\b/gi, "")
+    .replace(/\b(?:sala|sl|loja|lj|apto?|ap|bloco|bl|andar|conj|cj|fundos|sobreloja)\b[^,\-]*/gi, "")
+    .replace(/[,\s]+$/g, "")
+    .replace(/\s*[-–—]\s*[^,]+$/, "")
+    .replace(/\s+/g, " ").replace(/,\s*,+/g, ",").replace(/^[,\s-]+|[,\s-]+$/g, "").trim();
 }
 async function buscarCoordPeloEnderecoEnm(){
   const end = AJ.endereco($("fEnderecoEnm") ? $("fEnderecoEnm").value : "");
-  const cid = cidades[0] ? cidadeSemPais(cidades[0]) : "";
+  const cidRaw = cidades[0] ? cidadeSemPais(cidades[0]) : "";
+  const cidPartes = cidRaw.split("/").map(s => s.trim()).filter(Boolean);
+  const cidVirgula = cidPartes.join(", ");
   if(!end){ avisar("stCoordEnm", "Digite o endereço físico completo acima antes de buscar a coordenada.", "aviso"); $("fEnderecoEnm").focus(); return; }
   const bt = $("buscarCoordEnm");
   bt.disabled = true; bt.textContent = "📍 Buscando…";
   avisar("stCoordEnm", "Procurando a coordenada exata no mapa…");
+  const endLimpo = limparEnderecoParaMapa(end);
+  const semNumero = endLimpo.replace(/,?\s*\b(?:n[º°.]?\s*)?\d+[a-z]?\b/gi, "").replace(/\s+/g, " ").trim();
+  const baseUrl = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&accept-language=pt-BR&";
+  const tentativas = [baseUrl + "q=" + encodeURIComponent(end + (cidVirgula ? ", " + cidVirgula : "") + ", Brasil")];
+  if(endLimpo && endLimpo !== end) tentativas.push(baseUrl + "q=" + encodeURIComponent(endLimpo + (cidVirgula ? ", " + cidVirgula : "") + ", Brasil"));
+  if(cidPartes.length >= 2 && endLimpo) tentativas.push(baseUrl + "street=" + encodeURIComponent(endLimpo) + "&city=" + encodeURIComponent(cidPartes[0]) + "&state=" + encodeURIComponent(cidPartes[1]) + "&country=Brasil");
+  if(semNumero && semNumero !== endLimpo && cidVirgula) tentativas.push(baseUrl + "q=" + encodeURIComponent(semNumero + ", " + cidVirgula + ", Brasil"));
   try{
-    const q = end + (cid ? ", " + cid : "") + ", Brasil";
-    const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q), {headers: {"Accept-Language": "pt-BR"}});
-    const arr = r.ok ? await r.json() : [];
-    const primeiro = Array.isArray(arr) && arr[0] ? AJ.localizacao({lat: arr[0].lat, lon: arr[0].lon}) : null;
-    if(!primeiro){
-      avisar("stCoordEnm", "Não achei esse endereço exato no mapa. Tente usar “🎯 Cravar minha localização atual (GPS)” ou colar o link do Google Maps.", "aviso");
+    let achou = null;
+    for(const u of tentativas){
+      const r = await fetch(u);
+      const arr = r.ok ? await r.json() : [];
+      if(Array.isArray(arr) && arr[0]){
+        const loc = AJ.localizacao({lat: arr[0].lat, lon: arr[0].lon});
+        if(loc){ achou = {loc, nome: String(arr[0].display_name || "")}; break; }
+      }
+    }
+    if(!achou){
+      avisar("stCoordEnm", "Não achei esse endereço exato automaticamente. Tente usar “🎯 Cravar minha localização atual (GPS)” ou colar as coordenadas do Google Maps.", "aviso");
       return;
     }
-    localizacaoEnm = primeiro;
-    renderCoordEnm(); mudou();
+    localizacaoEnm = achou.loc;
+    renderCoordEnm(achou.nome); mudou();
   }catch(e){
-    avisar("stCoordEnm", "Não consegui consultar o mapa agora. Tente usar o GPS ou colar o link do Google Maps.", "aviso");
+    avisar("stCoordEnm", "Não consegui consultar o mapa agora. Tente usar o GPS ou colar as coordenadas do Google Maps.", "aviso");
   }finally{
     bt.disabled = false; bt.textContent = "📍 Buscar coordenada pelo endereço";
   }
@@ -5472,7 +5505,11 @@ if($("addTagBusca")) $("addTagBusca").addEventListener("click", adicionarTagBusc
 if($("fEnderecoEnm")) $("fEnderecoEnm").addEventListener("input", mudou);
 if($("buscarCoordEnm")) $("buscarCoordEnm").addEventListener("click", buscarCoordPeloEnderecoEnm);
 if($("gpsCoordEnm")) $("gpsCoordEnm").addEventListener("click", cravarGpsEnm);
-if($("aplicarCoordEnm")) $("aplicarCoordEnm").addEventListener("click", aplicarCoordEnmTexto);
+if($("aplicarCoordEnm")) $("aplicarCoordEnm").addEventListener("click", () => aplicarCoordEnmTexto(false));
+if($("fCoordEnm")){
+  $("fCoordEnm").addEventListener("paste", () => setTimeout(() => aplicarCoordEnmTexto(true), 20));
+  $("fCoordEnm").addEventListener("change", () => aplicarCoordEnmTexto(false));
+}
 if($("limparCoordEnm")) $("limparCoordEnm").addEventListener("click", () => { localizacaoEnm = null; renderCoordEnm(); mudou(); });
 
 function iniciar(){
@@ -5524,7 +5561,7 @@ funilCadastro.iniciar();
 <!--
 ================================================================
  CADASTRO DE MÚSICOS — LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Cadastro_Musicos_v20.0.html
+ Arquivo: Cadastro_Musicos_v20.1.html
  Dados:   cada cadastro vira um documento na pasta "cadastros" do
           Firestore (Firebase) do projeto, com o WhatsApp (só dígitos)
           como nome e status "pendente",
@@ -5536,6 +5573,13 @@ funilCadastro.iniciar();
           FIREBASE vazio (ou ?demo=1 no endereço) a página não envia
           nada: fica em modo demonstração, como na v1.
 ================================================================
+
+v20.1 — 2026-12-09
+  - Busca de coordenadas pelo endereço (ENM) aprimorada: converte
+    "Cidade/UF" para "Cidade, UF", tenta versões simplificadas caso o
+    bairro/complemento/CEP impeçam a busca exata, prioriza o pino exato
+    (!3d...!4d...) ao colar link do Google Maps, aplica automaticamente ao
+    colar/sair do campo e orienta quando o link é curto (maps.app.goo.gl).
 
 v20.0 — 2026-12-09
   - Empresas (ENM): categorias, tags invisíveis de busca e endereço físico
