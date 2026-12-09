@@ -559,6 +559,7 @@
         </div>
       </div>
       <p id="dicaNome" class="dica" aria-live="polite"></p>
+      <p id="dicaDuplaE" class="dica aviso" aria-live="polite" hidden></p>
       <div id="avisoNome" class="caixa-aviso" role="status" hidden>
         <p id="textoAvisoNome"></p>
         <div id="botoesNome" class="acoes" style="margin-top:6px"></div>
@@ -982,7 +983,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v20.2
+    Cadastro de Músicos · Lista de Contatos de Músicos · v21.0
   </footer>
 </div>
 
@@ -1437,7 +1438,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v20.2";
+const VERSAO = "v21.0";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -3308,10 +3309,53 @@ function separarApelidoDigitado(){
   return true;
 }
 
+// v21.0: lembrete para duplas usarem "&" em vez de "e" comum (ex.: "João e Maria" -> "João & Maria")
+const NAO_DUPLA_RE = /\b(?:banda|grupo|conjunto|orquestra|coral|trio|quarteto|quinteto|som|luz|iluminacao|audio|estrutura|estruturas|palco|eventos|producoes|producao|estudio|luthieria|loja|bar|pub|buffet|cerimonial|cases|bags|falantes|eletronica|escola|transporte|voz|violao|piano|acordeon|sanfona|bateria|guitarra|baixo|show|shows|cia|companhia|amigos|irmaos)\b/;
+function sugestaoDuplaComE(nome, categoria, tipoArtista){
+  const limpo = String(nome || "").replace(/\s+/g, " ").trim();
+  if(!limpo || /[&+]/.test(limpo)) return "";
+  const [base, ap] = separarApelido(limpo);
+  if(!/\s+e\s+/i.test(base)) return "";
+  const tipoNorm = norm(tipoArtista || "");
+  const ehTipoDupla = tipoNorm.includes("dupla") || /^dupla\b/i.test(base);
+  const cat = categoria || "musico";
+  if(cat !== "artista" && !ehTipoDupla) return "";
+  const partes = base.split(/\s+e\s+/i).map(s => s.trim()).filter(Boolean);
+  if(partes.length !== 2) return "";
+  if(partes.some(p => p.length < 2 || p.length > 35 || !/\p{L}/u.test(p))) return "";
+  if(!ehTipoDupla){
+    if(NAO_DUPLA_RE.test(norm(base))) return "";
+    if(partes.some(p => p.split(/\s+/).length > 3)) return "";
+  }
+  const sugeridoBase = partes[0] + " & " + partes[1];
+  const sugerido = ap ? (sugeridoBase + " (" + ap + ")") : sugeridoBase;
+  return sugerido === limpo ? "" : sugerido;
+}
+function atualizarDicaDupla(){
+  const p = $("dicaDuplaE");
+  if(!p) return;
+  const bruto = nomeDoFormulario();
+  const sug = bruto ? sugestaoDuplaComE(bruto, $("fCategoria").value, $("fTipoArtista").value) : "";
+  p.textContent = "";
+  if(!sug){ p.hidden = true; return; }
+  p.append("💡 Para duplas, prefira usar \"&\" em vez de \"e\" comum (ex.: João & Maria) → ");
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "btn pequeno";
+  b.textContent = "Trocar para: " + sug;
+  b.addEventListener("click", () => {
+    porNomeNosCampos(sug);
+    dicaNome();
+    mudou();
+  });
+  p.append(b);
+  p.hidden = false;
+}
+
 function dicaNome(){
   const bruto = nomeDoFormulario();                        // v14.0: com o apelido (entre parênteses, como na lista)
   const bonito = AJ.formatarNome(bruto);
   avisar("dicaNome", bonito && (bonito !== bruto || limparApelido($("fApelido").value)) ? "Vai aparecer assim na lista: " + bonito : "");
+  atualizarDicaDupla();                                   // v21.0: lembrete de dupla usar "&"
   atualizarMembros();                                     // v10.3: nome de dupla: os nomes no "Falar com"
   clearTimeout(relogioNome);
   relogioNome = setTimeout(conferirNome, 500);           // v10.2: tem alguém na lista com esse nome?
@@ -4745,6 +4789,7 @@ function zerarTudo(){
   $("fAutoriza").checked = false;
   $("maisPerfil").open = false;
   ["msgInstr", "msgCidade", "dicaWhats", "dicaInsta", "dicaNome", "dicaHashtags"].forEach(id => avisar(id, ""));
+  if($("dicaDuplaE")){ $("dicaDuplaE").textContent = ""; $("dicaDuplaE").hidden = true; }
   esconderAvisoNumero();
   conferenciaN++;                                              // uma conferência de WhatsApp que ainda esteja a caminho não vale mais
   dicaObs(); dicaBio(); dicaServicos();
@@ -4836,10 +4881,10 @@ $("fCategoria").addEventListener("change", () => {
     // v19.0: para ENM (empresas), pré-seleciona "Comercial" se ainda estava em "Pessoal"
     if($("fTipoWhats").value === TIPOS_FONE[0]){ $("fTipoWhats").value = "Comercial"; tipoWhatsOriginalVazio = false; }
   }
-  atualizarCamposCategoria(); mudou();
+  atualizarCamposCategoria(); atualizarDicaDupla(); mudou();
   if(numeroOcupado) conferirNumero();       // v16.0: a seção escolhida pode já estar ocupada neste número
 });
-$("fTipoArtista").addEventListener("change", mudou);
+$("fTipoArtista").addEventListener("change", () => { atualizarDicaDupla(); mudou(); });
 $("fIfc").addEventListener("change", () => {
   ifcDisponibilidade = document.querySelector('input[name="ifcDisponibilidade"]:checked')?.value || "";
   atualizarCamposCategoria(); mudou();
@@ -4856,6 +4901,7 @@ $("fNome").addEventListener("blur", () => {                  // ao sair do campo
   const bonito = AJ.formatarNome(limparNome($("fNome").value));
   if(bonito) $("fNome").value = bonito;
   atualizarMembros();
+  atualizarDicaDupla();
   // a dica "Vai aparecer assim…" NÃO some aqui: se sumisse, os balões de instrumento logo abaixo subiriam no meio do toque e o primeiro toque num balão se perderia
   mudou();
 });
@@ -5626,7 +5672,7 @@ funilCadastro.iniciar();
 <!--
 ================================================================
  CADASTRO DE MÚSICOS — LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Cadastro_Musicos_v20.2.html
+ Arquivo: Cadastro_Musicos_v21.0.html
  Dados:   cada cadastro vira um documento na pasta "cadastros" do
           Firestore (Firebase) do projeto, com o WhatsApp (só dígitos)
           como nome e status "pendente",
@@ -5638,6 +5684,13 @@ funilCadastro.iniciar();
           FIREBASE vazio (ou ?demo=1 no endereço) a página não envia
           nada: fica em modo demonstração, como na v1.
 ================================================================
+
+v21.0 — 2026-12-09
+  - Lembrete para duplas usarem "&" em vez de "e" comum (#dicaDuplaE):
+      * Ao preencher um cadastro de Artista/Banda (ABC) ou tipo "Dupla"
+        com " e " no nome (ex.: "João e Maria"), exibe um lembrete discreto
+        com botão de 1 clique "Trocar para: João & Maria", sem bloquear o
+        envio.
 
 v20.2 — 2026-12-09
   - Extração automática de endereço físico pelo link do Google Maps ou
