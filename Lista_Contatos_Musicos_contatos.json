@@ -900,7 +900,7 @@
     "nome": "Kethy Oliveira",
     "categoria": "artista",
     "foto": "kethy-oliveira.jpg",
-    "cidades": [],
+    "cidades": ["Guaxupé/MG"],
     "instrumentos": [],
     "selos": ["ABC"],
     "abcDisponibilidade": "nao",
