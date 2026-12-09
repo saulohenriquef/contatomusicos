@@ -186,9 +186,12 @@
   .btn.wpp:active{background:var(--wpp-dark)}
   .fone{display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:10px}
   .fone-num{
+    display:inline-flex; align-items:center; gap:5px;
     color:var(--text); font-weight:600; font-size:.97rem; font-variant-numeric:tabular-nums;
     text-decoration:underline; text-decoration-style:dotted; text-underline-offset:4px;
   }
+  .fone-ic{width:15px; height:15px; fill:currentColor; flex:none; opacity:.85}
+  .fone-prot-ic{width:14px; height:14px; fill:currentColor; flex:none; vertical-align:-2px; margin-right:4px; opacity:.85}
   .copiar{
     font:inherit; font-size:.8rem; color:var(--muted); background:transparent; cursor:pointer;
     border:1px solid var(--line); border-radius:999px; padding:5px 12px; min-height:30px;
@@ -788,6 +791,33 @@
     text-decoration:none; cursor:pointer; border:1px solid var(--line); background:var(--bg); color:var(--text);
   }
   .balao-btn.maps{background:var(--accent); border-color:var(--accent); color:#fff}
+  /* ---------- v33.0: S Order (Smart Order em seções alfabéticas) ---------- */
+  #lista.modo-smart{display:grid; grid-template-columns:1fr; gap:20px}
+  .secao-smart{list-style:none; display:grid; gap:10px}
+  .secao-smart-cab{
+    --h:38;
+    display:flex; align-items:center; gap:8px; padding:8px 13px; border-radius:12px;
+    background:hsl(var(--h) var(--bs) var(--bl));
+    border:1px solid hsl(var(--h) 45% 78%);
+    border-left:4px solid hsl(var(--h) 62% 42%);
+    color:hsl(var(--h) var(--ts) var(--tl));
+  }
+  .secao-smart-emoji{font-size:1.15rem; line-height:1; flex:none}
+  .secao-smart-nome{margin:0; font-size:.98rem; font-weight:750; letter-spacing:-.01em; flex:1 1 auto; min-width:0}
+  .secao-smart-qtd{
+    flex:none; display:inline-flex; align-items:center; justify-content:center;
+    min-width:24px; height:22px; padding:0 8px; border-radius:999px;
+    background:hsl(var(--h) 58% 36%); color:#fff;
+    font-size:.76rem; font-weight:750; font-variant-numeric:tabular-nums;
+  }
+  .secao-smart-grid{list-style:none; margin:0; padding:0; display:grid; gap:12px; align-items:start}
+  @media (min-width:900px){
+    .secao-smart-grid{grid-template-columns:repeat(auto-fill, minmax(min(100%, 340px), 1fr))}
+  }
+  @media (prefers-color-scheme: dark){
+    .secao-smart-cab{border-color:hsl(var(--h) 35% 32%); border-left-color:hsl(var(--h) 62% 58%)}
+    .secao-smart-qtd{background:hsl(var(--h) 58% 66%); color:hsl(var(--h) 40% 10%)}
+  }
 </style>
 </head>
 <body>
@@ -818,6 +848,12 @@
   </symbol>
   <symbol id="i-fone" viewBox="0 0 24 24">
     <path fill="currentColor" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+  </symbol>
+  <symbol id="i-fone-fixo" viewBox="0 0 24 24">
+    <path fill="currentColor" fill-rule="evenodd" d="M20.5 7.4C18.3 5.5 15.3 4.5 12 4.5S5.7 5.5 3.5 7.4C2.4 8.3 2 9.4 2 10.4c0 .9.7 1.6 1.6 1.6h2.8c.8 0 1.4-.6 1.5-1.3l.2-1.4c1.2-.3 2.5-.5 3.9-.5s2.7.2 3.9.5l.2 1.4c.1.7.7 1.3 1.5 1.3h2.8c.9 0 1.6-.7 1.6-1.6 0-1-.4-2.1-1.5-3zM8.5 11.2v1.6L5.8 16c-.5.6-.8 1.3-.8 2.1V19c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2v-.9c0-.8-.3-1.5-.8-2.1l-2.7-3.2v-1.6c-1.1-.3-2.3-.4-3.5-.4s-2.4.1-3.5.4zm3.5 2.3a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 1 0 0-5.4z"/>
+  </symbol>
+  <symbol id="i-fone-cel" viewBox="0 0 24 24">
+    <path fill="currentColor" fill-rule="evenodd" d="M8 2h8a2.5 2.5 0 0 1 2.5 2.5v15A2.5 2.5 0 0 1 16 22H8a2.5 2.5 0 0 1-2.5-2.5v-15A2.5 2.5 0 0 1 8 2zm0 2.2a.5.5 0 0 0-.5.5v12.6a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5V4.7a.5.5 0 0 0-.5-.5H8zm4 14.7a1 1 0 1 0 0 2 1 1 0 1 0 0-2z"/>
   </symbol>
   <symbol id="i-link" viewBox="0 0 24 24">
     <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -899,7 +935,7 @@
       <span class="botoes">
         <button id="perto" class="shuffle" type="button">📍 Perto de mim</button>
         <button id="btnLocal" class="shuffle" type="button" aria-expanded="false" aria-controls="painelLocal">🏙️ Cidade / Raio</button>
-        <button id="embaralhar" class="shuffle" type="button">🔀 Embaralhar</button>
+        <button id="smartOrder" class="shuffle" type="button" aria-pressed="false" title="Smart Order: organizar em seções por instrumento, tipo de artista ou categoria em ordem alfabética (toque de novo para voltar embaralhado)">✨ S Order</button>
         <button id="btnFavs" class="shuffle" type="button" aria-pressed="false" hidden>⭐ Favoritos</button>
       </span>
     </div>
@@ -984,7 +1020,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v32.1
+    Lista de Contatos de Músicos · v33.0
   </footer>
 </div>
 
@@ -2158,6 +2194,29 @@ async function copiarTexto(t){
 
 /* ---------- campos opcionais: só aparecem quando o contato tem ---------- */
 const ehCelular = n => doExterior(n) || (n.length === 11 && n[2] === "9");   // de outro país: não dá para saber; conta como celular
+// v33.0: detecta telefone fixo (10 dígitos BR, 0800/400x ou rótulo Fixo/Residencial) e escolhe o ícone certo
+function ehFixo(n, rotulo){
+  const d = nacional(n);
+  const r = norm(rotulo || "");
+  if(d && !doExterior(d)){
+    if(d.length === 11 && d[2] === "9") return false;
+    if(d.length === 10) return true;
+    if(/^(?:0800|0300|400\d)/.test(d)) return true;
+  }
+  return /\b(?:fixo|residencial|telefone fixo)\b/.test(r);
+}
+function iconeDoTelefone(t){
+  if(!t || t.restrito || t.recuperacao) return "i-fone";              // restrito e recuperação reaproveitam o símbolo clássico atual
+  if(ehFixo(t.numero, t.rotulo)) return "i-fone-fixo";                // telefone fixo
+  if(t.numero && ehCelular(nacional(t.numero))) return "i-fone-cel";  // celular
+  return "i-fone";
+}
+function iconeBotaoTelefone(fones){
+  const publicos = (fones || []).filter(t => !t.restrito && !t.recuperacao && t.numero);
+  if(!publicos.length) return "i-fone";
+  const tipos = new Set(publicos.map(iconeDoTelefone));
+  return tipos.size === 1 ? [...tipos][0] : "i-fone";
+}
 
 // aceita só endereços http(s); qualquer outro tipo (javascript:, data:...) é descartado
 function urlSegura(v){
@@ -2283,7 +2342,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v32.1";
+const VERSAO_LISTA = "v33.0";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -3200,13 +3259,17 @@ function linhaTelefone(c, t, mostrarWppPrincipal){
       const ja = telefonesDesbloqueados.get(chave);
       const r = document.createElement("span");
       r.className = "rotulo";
-      r.textContent = (t.recuperacao ? "🆘 " : "🔒 Restrito · ") + (rotulo || (t.recuperacao ? "Telefone de Recuperação" : "Número restrito"));
+      const icProt = criarIcone("i-fone");
+      icProt.classList.add("fone-prot-ic");
+      r.append(icProt, (t.recuperacao ? "🆘 " : "🔒 Restrito · ") + (rotulo || (t.recuperacao ? "Telefone de Recuperação" : "Número restrito")));
       linha.appendChild(r);
       if(ja){
         const tel = formatarTel(ja) || ja;
         const numSp = document.createElement("span");
         numSp.className = "fone-so-copia";
-        numSp.textContent = tel;
+        const icNum = criarIcone("i-fone");
+        icNum.classList.add("fone-prot-ic");
+        numSp.append(icNum, tel);
         const cp = document.createElement("button");
         cp.type = "button"; cp.className = "copiar"; cp.textContent = "Copiar";
         cp.addEventListener("click", async () => {
@@ -3239,7 +3302,9 @@ function linhaTelefone(c, t, mostrarWppPrincipal){
   const num = document.createElement("a");
   num.className = "fone-num"; num.href = linkTel(t.numero);
   contado(num, c, "ligar", t.rotulo);
-  num.textContent = "📞 " + tel;
+  const ic = criarIcone(iconeDoTelefone(t));
+  ic.classList.add("fone-ic");
+  num.append(ic, tel);
   num.setAttribute("aria-label", "Ligar para " + c.nome + (qual ? " (" + qual + ")" : "") + ": " + tel);
   const cp = document.createElement("button");
   cp.type = "button"; cp.className = "copiar"; cp.textContent = "Copiar";
@@ -3912,7 +3977,9 @@ function criarCartao(c, estado = abertos, noBalao = false){
         const bRec = document.createElement("button");
         bRec.type = "button"; bRec.className = "btn-recuperacao";
         const esq = document.createElement("span");
-        esq.textContent = "🆘 Telefone de Recuperação" + (t.contato ? " (" + t.contato + ")" : "");
+        const icRec = criarIcone("i-fone");
+        icRec.classList.add("fone-prot-ic");
+        esq.append(icRec, "🆘 Telefone de Recuperação" + (t.contato ? " (" + t.contato + ")" : ""));
         const dir = document.createElement("small");
         dir.textContent = "Ver →";
         bRec.append(esq, dir);
@@ -3964,7 +4031,7 @@ function criarCartao(c, estado = abertos, noBalao = false){
     const bt = document.createElement("button");
     bt.type = "button"; bt.className = "btn tel so-icone";
     bt.setAttribute("aria-controls", painelFones.id);
-    bt.appendChild(criarIcone("i-fone"));
+    bt.appendChild(criarIcone(iconeBotaoTelefone(fones)));
     btTel = bt;
     if(!estado.foneModo) estado.foneModo = new WeakMap();
     const aplicarFone = (aberto, modo) => {
@@ -4208,7 +4275,11 @@ window.addEventListener("resize", () => { if(window.innerWidth !== larguraBalaoC
 
 /* ---------- estado e renderização ---------- */
 let ordem = [];
-const LOTE_CARTOES = 40;       // v27: renderização incremental em lotes (evita travar em listas grandes)
+let smartOrder = false;          // v33.0: S Order (Smart Order) agrupa em seções alfabéticas; clicar de novo volta embaralhado
+let encaixeSuportado = false;
+let secoesSmartAtual = [];       // seções ativas no modo S Order: [{nome, emoji, matiz, contatos, grid}]
+let unicosVisiveisAtual = 0;     // contagem de contatos únicos (no S Order, quem tem 2+ itens entra nas 2 seções)
+const LOTE_CARTOES = 40;         // v27: renderização incremental em lotes (evita travar em listas grandes)
 let visiveisAtual = [];
 let renderizadosAtual = 0;
 
@@ -4253,6 +4324,89 @@ function bateBusca(c, busca){
 }
 const NOMES_ABAS = {musico: "Instrumentos e Funções", artista: "Artistas / Bandas / Cantores", empresa: "Empresas"};
 
+function secoesSmartOrder(contatosVisiveis, areasSelecionadas){
+  const grupos = new Map();   // chave -> {nome, emoji, matiz, fallback, contatos: [], vistos: Set}
+  const addGrupo = (chave, nome, emoji, matiz, fallback, c) => {
+    let g = grupos.get(chave);
+    if(!g){ g = {nome, emoji, matiz, fallback: !!fallback, contatos: [], vistos: new Set(), grid: null}; grupos.set(chave, g); }
+    if(!g.vistos.has(c)){ g.vistos.add(c); g.contatos.push(c); }
+  };
+  const usaFiltro = filtroInstr.size > 0 && !soFavoritos && !equipeCompartilhada;
+  contatosVisiveis.forEach(c => {
+    const cat = (soFavoritos || equipeCompartilhada) ? (c.categoria || "musico") : categoriaAtiva;
+    if(cat === "artista"){
+      const t = String(c.tipoArtista || "").trim();
+      if(t && (!usaFiltro || filtroInstr.has(chaveInstr(t)))){
+        const info = AJ.infoTipo(t);
+        addGrupo("a:" + chaveInstr(info.nome), info.nome, info.emoji || "✨", info.matiz, false, c);
+      }else{
+        addGrupo("z:art", "Outros artistas", "✨", 275, true, c);
+      }
+    }else if(cat === "empresa"){
+      const cats = (c.categoriasEmpresa || []).filter(n => !usaFiltro || filtroInstr.has(chaveInstr(n)));
+      if(cats.length){
+        cats.forEach(n => {
+          const info = AJ.infoCategoriaEmpresa(n);
+          addGrupo("e:" + chaveInstr(info.nome), info.nome, info.emoji || "🏢", info.matiz, false, c);
+        });
+      }else{
+        addGrupo("z:enm", "Outras empresas", "🏢", 214, true, c);
+      }
+    }else{
+      let itens = (c.instrumentos || []);
+      if(!soFavoritos && !equipeCompartilhada && areasSelecionadas && areasSelecionadas.length < AREAS_MUSICO.length){
+        const permitidos = new Set(areasSelecionadas.flatMap(a => tagsDaArea(c, a).map(chaveInstr)));
+        itens = itens.filter(n => permitidos.has(chaveInstr(n)));
+      }
+      if(usaFiltro) itens = itens.filter(n => filtroInstr.has(chaveInstr(n)));
+      if(itens.length){
+        itens.forEach(n => {
+          const info = AJ.infoInstrumento(n);
+          addGrupo("i:" + chaveInstr(info.nome), info.nome, info.emoji || "🎵", info.matiz, false, c);
+        });
+      }else{
+        addGrupo("z:mus", "Outros", "🎵", 38, true, c);
+      }
+    }
+  });
+  const temRefDist = !!pontoRef();
+  const listaSecoes = [...grupos.values()].sort((a, b) =>
+    (a.fallback - b.fallback) || a.nome.localeCompare(b.nome, "pt-BR", {sensitivity: "base"})
+  );
+  listaSecoes.forEach(g => {
+    if(!temRefDist){
+      g.contatos.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", {sensitivity: "base"}));
+    }
+    if(contatoDestacado){
+      const i = g.contatos.indexOf(contatoDestacado);
+      if(i > 0){ g.contatos.splice(i, 1); g.contatos.unshift(contatoDestacado); }
+    }
+  });
+  return listaSecoes;
+}
+
+function garantirSecaoSmartDom(secao){
+  if(secao.grid) return secao.grid;
+  const li = document.createElement("li");
+  li.className = "secao-smart";
+  const cab = document.createElement("div");
+  cab.className = "secao-smart-cab";
+  cab.style.setProperty("--h", secao.matiz);
+  const em = document.createElement("span");
+  em.className = "secao-smart-emoji"; em.setAttribute("aria-hidden", "true"); em.textContent = secao.emoji;
+  const h = document.createElement("h3");
+  h.className = "secao-smart-nome"; h.textContent = secao.nome;
+  const qtd = document.createElement("span");
+  qtd.className = "secao-smart-qtd"; qtd.textContent = String(secao.contatos.length);
+  cab.append(em, h, qtd);
+  const ul = document.createElement("ul");
+  ul.className = "secao-smart-grid";
+  li.append(cab, ul);
+  $("lista").appendChild(li);
+  secao.grid = ul;
+  return ul;
+}
+
 function renderizarProximoLote(){
   const lista = $("lista");
   const fim = Math.min(visiveisAtual.length, renderizadosAtual + LOTE_CARTOES);
@@ -4260,9 +4414,17 @@ function renderizarProximoLote(){
     $("maisBox").hidden = true;
     return;
   }
-  const frag = document.createDocumentFragment();
-  for(let i = renderizadosAtual; i < fim; i++) frag.appendChild(criarCartao(visiveisAtual[i].c));
-  lista.appendChild(frag);
+  if(smartOrder && secoesSmartAtual.length){
+    for(let i = renderizadosAtual; i < fim; i++){
+      const item = visiveisAtual[i];
+      const grid = garantirSecaoSmartDom(secoesSmartAtual[item.secaoIdx]);
+      grid.appendChild(criarCartao(item.c));
+    }
+  }else{
+    const frag = document.createDocumentFragment();
+    for(let i = renderizadosAtual; i < fim; i++) frag.appendChild(criarCartao(visiveisAtual[i].c));
+    lista.appendChild(frag);
+  }
   renderizadosAtual = fim;
   const faltam = visiveisAtual.length - renderizadosAtual;
   $("maisBox").hidden = faltam <= 0;
@@ -4308,6 +4470,8 @@ function render(){
     : "Buscar por nome, cidade, instrumento ou função…";
 
   if(contatoCompartilhado){
+    lista.classList.remove("modo-smart");
+    if(encaixeSuportado) lista.classList.add("encaixe");
     $("bannerCompartilhado").hidden = false;
     $("bannerCompartilhadoTexto").textContent = "🔗 Mostrando o contato compartilhado: " + contatoCompartilhado.nome;
     $("barraFavs").hidden = true;
@@ -4352,7 +4516,21 @@ function render(){
       contatosVisiveis.unshift(contatoDestacado);
     }
   }
-  visiveisAtual = contatosVisiveis.map(c => ({c, area: ""}));
+  unicosVisiveisAtual = contatosVisiveis.length;
+  secoesSmartAtual = [];
+  if(smartOrder && contatosVisiveis.length){
+    lista.classList.remove("encaixe");
+    lista.classList.add("modo-smart");
+    secoesSmartAtual = secoesSmartOrder(contatosVisiveis, areasSelecionadas);
+    visiveisAtual = [];
+    secoesSmartAtual.forEach((sec, secaoIdx) => {
+      sec.contatos.forEach(c => visiveisAtual.push({c, secaoIdx}));
+    });
+  }else{
+    lista.classList.remove("modo-smart");
+    if(encaixeSuportado) lista.classList.add("encaixe");
+    visiveisAtual = contatosVisiveis.map(c => ({c, area: ""}));
+  }
   renderizarProximoLote();
 
   $("vazio").hidden = visiveisAtual.length > 0;
@@ -4386,8 +4564,9 @@ function render(){
   if(filtroCidade) extras.push(cidadeSemPais(filtroCidade));
   else if(filtroRegiao) extras.push(rotuloRegiao(filtroRegiao));
   if(Number(filtroRaio) > 0 && pontoRef()) extras.push("≤ " + filtroRaio + " km");
+  if(smartOrder && secoesSmartAtual.length) extras.push("S Order · " + secoesSmartAtual.length + (secoesSmartAtual.length === 1 ? " seção" : " seções"));
   const sufixo = [...marcados, ...extras];
-  $("contador").textContent = visiveisAtual.length + (visiveisAtual.length === 1 ? " contato" : " contatos") + (sufixo.length ? " · " + sufixo.join(", ") : "");
+  $("contador").textContent = unicosVisiveisAtual + (unicosVisiveisAtual === 1 ? " contato" : " contatos") + (sufixo.length ? " · " + sufixo.join(", ") : "");
 }
 
 function agendarBuscaVazia(){
@@ -4433,7 +4612,19 @@ $("busca").addEventListener("input", () => {
   else timerBusca = setTimeout(executar, 150);
 });
 $("limpar").addEventListener("click", limparTudo);
-$("embaralhar").addEventListener("click", () => { ordem = ordenar(); render(); if(TELA_GRANDE.matches) voltarAoInicio(); });
+function atualizarBotaoSmartOrder(){
+  const b = $("smartOrder");
+  if(!b) return;
+  b.setAttribute("aria-pressed", String(smartOrder));
+  b.classList.toggle("ativo", smartOrder);
+}
+$("smartOrder").addEventListener("click", () => {
+  smartOrder = !smartOrder;
+  atualizarBotaoSmartOrder();
+  if(!smartOrder) ordem = ordenar();   // v33.0: ao desativar S Order, volta ao normal embaralhado novamente
+  render();
+  if(TELA_GRANDE.matches) voltarAoInicio();
+});
 $("perto").addEventListener("click", () => {
   if(pos){
     pos = null; ordem = ordenar();
@@ -4622,6 +4813,7 @@ function deveEsconderRecado(card){
     m.removedNodes.forEach(n => { if(n.nodeType === 1){ medidor.unobserve(n); pendentes.delete(n); } });
     m.addedNodes.forEach(n => { if(n.nodeType === 1) medidor.observe(n); });
   })).observe(lista, {childList: true});
+  encaixeSuportado = true;
   lista.classList.add("encaixe");
 })();
 
@@ -4826,7 +5018,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v32.1.html
+ Arquivo: Lista_Contatos_Musicos_v33.0.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -5755,6 +5947,23 @@ v32.1 — 2026-12-09
         exibe "📍 Ver endereço ▾".
   - Modo prévia (?previa=1): expande/recolhe a altura do iframe
     imediatamente ao abrir ou fechar o balão de endereço/selo.
+
+v33.0 — 2026-12-09
+  - Novo botão "✨ S Order" (Smart Order) no lugar de "🔀 Embaralhar":
+      * Ao ativar, organiza todos os contatos visíveis em seções com
+        títulos coloridos e contagem em ordem alfabética (instrumentos/
+        funções na aba Músicos, tipos de artista na aba ABC e categorias
+        na aba Empresas).
+      * Contatos com mais de um instrumento ou empresas com mais de uma
+        categoria aparecem em todas as suas seções correspondentes.
+      * Ao clicar novamente, desativa o S Order e volta ao modo normal
+        embaralhado novamente.
+  - Novos símbolos de telefone nos cartões e na lista de telefones:
+      * Telefone fixo (10 dígitos BR, 0800/400x ou rótulo Fixo) ganha
+        ícone próprio de telefone fixo de mesa (#i-fone-fixo).
+      * Celular ganha ícone próprio de celular (#i-fone-cel).
+      * Telefones restritos e de recuperação (e contatos mistos)
+        reaproveitam o ícone clássico atual (#i-fone).
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
