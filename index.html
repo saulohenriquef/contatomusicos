@@ -792,6 +792,22 @@
     text-decoration:none; cursor:pointer; border:1px solid var(--line); background:var(--bg); color:var(--text);
   }
   .balao-btn.maps{background:var(--accent); border-color:var(--accent); color:#fff}
+  /* ---------- v35.0: vínculo clicável ao lado dos selos IFC (@banda) e ENM (@proprietario) ---------- */
+  .selo-vinculo{
+    display:inline-flex; align-items:center; gap:3px; vertical-align:middle; margin-left:4px;
+    padding:2px 7px; border-radius:999px; font:inherit; font-size:.72rem; font-weight:650; line-height:1.25;
+    border:1px solid var(--line); background:var(--accent-soft); color:var(--accent); cursor:pointer;
+    max-width:210px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .selo-vinculo:hover{filter:brightness(.95)}
+  .selo-vinculo:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .selo-vinculo.enm{background:#e7f0ff; border-color:#9dbef5; color:#1a4b9c}
+  .selo-vinculo.abc{background:#f3ebff; border-color:#c9b0f2; color:#5b2b90}
+  @media (prefers-color-scheme: dark){
+    .selo-vinculo.enm{background:#182742; border-color:#3a5c99; color:#8ec0ff}
+    .selo-vinculo.abc{background:#2d1f44; border-color:#6a46a8; color:#d2b8ff}
+  }
   /* ---------- v34.0: endereço dentro do painel do telefone + toque longo (hold) para copiar ---------- */
   .fone.end-linha{
     margin-top:10px; padding-top:10px; border-top:1px dashed var(--line);
@@ -1058,7 +1074,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v34.1
+    Lista de Contatos de Músicos · v35.1
   </footer>
 </div>
 
@@ -1738,39 +1754,99 @@ const SELOS = {
 };
 // tom = cor do balão e do selo clicado; cor = a linha "Selo VERDE" do balão (só nos selos em que a cor quer dizer algo: IFC e ABC)
 const apelidoDe = n => { const m = String(n || "").match(/^(.*?)\s*(\([^()]*\))$/); return m ? [m[1], " " + m[2]] : [String(n || ""), ""]; };
+// v35.0: vínculos de @instagram nos selos IFC (@banda) e ENM (@proprietario) — só aparecem se o @ estiver cadastrado
+function listaInstasVinculo(entrada){
+  const arr = Array.isArray(entrada) ? entrada : (typeof entrada === "string" ? entrada.split(/[\s,;]+/) : []);
+  const out = [], vistos = new Set();
+  for(const raw of arr){
+    const u = usuarioInstagram(raw);
+    if(u && !vistos.has(u)){ vistos.add(u); out.push(u); if(out.length >= 5) break; }
+  }
+  return out;
+}
+function resolverVinculosSelo(listaUsers, origem, prefCat){
+  if(!Array.isArray(listaUsers) || !listaUsers.length) return [];
+  const res = [], vistosAlvo = new Set();
+  listaUsers.forEach(u => {
+    const cands = u && mapaInstagram.get(String(u).toLowerCase());
+    if(!cands || !cands.length) return;
+    const alvo = cands.find(x => x !== origem && x.categoria === prefCat)
+      || cands.find(x => x !== origem)
+      || cands[0];
+    if(!alvo || vistosAlvo.has(alvo)) return;
+    vistosAlvo.add(alvo);
+    res.push({usuario: u, candidatos: cands, alvo});
+  });
+  return res;
+}
 function dadosDoSelo(id, c){
   if(id === "IFC"){
     const disponibilidade = c.ifcDisponibilidade || "sim";
     const tom = disponibilidade === "sim" ? "verde" : disponibilidade === "nao" ? "vermelho" : "amarelo";
-    const base = "Este profissional é integrante fixo de um conjunto e tem sua agenda principal vinculada aos compromissos dele.";
-    return {...SELOS.IFC, classe: "selo-" + tom, tom, cor: tom,
+    const bandas = resolverVinculosSelo(c.ifcBandas, c, "artista");
+    const txtBandas = bandas.length
+      ? (" " + (bandas.length === 1 ? "Conjunto: " : "Conjuntos: ") + bandas.map(v => v.alvo.nome).join(", ") + ".")
+      : "";
+    const base = "Este profissional é integrante fixo de um conjunto e tem sua agenda principal vinculada aos compromissos dele." + txtBandas;
+    const acoes = bandas.map(v => ({
+      rotulo: "🎤 Ver " + v.alvo.nome,
+      onClick: b => alternarBalaoContato(b, v.candidatos, v.alvo)
+    }));
+    return {...SELOS.IFC, classe: "selo-" + tom, tom, cor: tom, acoes, vinculos: bandas,
       texto: tom === "verde" ? base + " Sua disponibilidade é limitada e depende da conciliação com a agenda do conjunto." : base,
       destaque: tom === "verde" ? "Aceita free-lances." : tom === "amarelo" ? "Raramente aceita free-lances." : "Não aceita free-lances."};
   }
   if(id === "ABC" && c.categoria === "musico"){
-    // v26: Membro ABC: o músico faz parte de um artista, banda ou cantor; a cor diz se aceita free-lances (como no IFC)
+    // v26 / v35.1: Membro ABC: o músico faz parte de um artista, banda ou cantor; agora aceita vínculo por @instagram (abcProjetos)
     const disponibilidade = c.abcDisponibilidade || "sim";
     const tom = disponibilidade === "sim" ? "verde" : disponibilidade === "nao" ? "vermelho" : "amarelo";
-    const projeto = projetoDoMembro(c);
-    const base = "Este profissional é membro de um artista, banda ou cantor e tem sua agenda principal vinculada aos compromissos do projeto." +
-      (projeto ? " Faz parte de: " + projeto + "." : "");
-    return {sigla: "ABC", nome: "Membro de Artista, Banda ou Cantor", classe: "selo-" + tom, tom, cor: tom,
+    const projetos = resolverVinculosSelo(c.abcProjetos, c, "artista");
+    const projetoZap = projetos.length ? "" : projetoDoMembro(c);
+    const txtProj = projetos.length
+      ? (" Faz parte de: " + projetos.map(v => v.alvo.nome).join(", ") + ".")
+      : (projetoZap ? " Faz parte de: " + projetoZap + "." : "");
+    const base = "Este profissional é membro de um artista, banda ou cantor e tem sua agenda principal vinculada aos compromissos do projeto." + txtProj;
+    const acoes = projetos.map(v => ({
+      rotulo: "🎤 Ver " + v.alvo.nome,
+      onClick: b => alternarBalaoContato(b, v.candidatos, v.alvo)
+    }));
+    return {sigla: "ABC", nome: "Membro de Artista, Banda ou Cantor", classe: "selo-" + tom, tom, cor: tom, acoes, vinculos: projetos, vinculoTipo: "abc",
       texto: tom === "verde" ? base + " Sua disponibilidade é limitada e depende da conciliação com a agenda do projeto." : base,
       destaque: tom === "verde" ? "Aceita free-lances." : tom === "amarelo" ? "Raramente aceita free-lances." : "Não aceita free-lances."};
   }
   if(id === "ABC"){
+    // v35.1: Artista/Banda/Cantor (ABC) também pode vincular integrantes/responsáveis por @instagram (abcMembros)
+    const membros = resolverVinculosSelo(c.abcMembros, c, "musico");
+    const txtMembros = membros.length
+      ? (" " + (membros.length === 1 ? "Integrante: " : "Integrantes: ") + membros.map(v => v.alvo.nome).join(", ") + ".")
+      : "";
+    const acoes = membros.map(v => ({
+      rotulo: "👤 Ver " + v.alvo.nome,
+      onClick: b => alternarBalaoContato(b, v.candidatos, v.alvo)
+    }));
     // artista que oferece free-lance (Sim ou Raramente): ABC verde ou amarelo; sem free-lance: ABC roxo
     if(ofereceFreelance(c)){
       const tom = c.abcDisponibilidade === "sim" ? "verde" : "amarelo";
-      const base = "Este profissional tem um projeto artístico próprio (artista, banda ou cantor) e sua agenda principal vinculada aos compromissos dele.";
-      return {...SELOS.ABC, classe: "selo-" + tom, tom, cor: tom,
+      const base = "Este profissional tem um projeto artístico próprio (artista, banda ou cantor) e sua agenda principal vinculada aos compromissos dele." + txtMembros;
+      return {...SELOS.ABC, classe: "selo-" + tom, tom, cor: tom, acoes, vinculos: membros, vinculoTipo: "abc-membro",
         texto: tom === "verde" ? base + " Sua disponibilidade é limitada e depende da conciliação com a agenda do projeto." : base,
         destaque: tom === "verde" ? "Aceita free-lances." : "Raramente aceita free-lances."};
     }
-    return {...SELOS.ABC, classe: "selo-abc", tom: "roxo", cor: "roxo", texto: "Artista, banda ou cantor com projeto próprio."};
+    return {...SELOS.ABC, classe: "selo-abc", tom: "roxo", cor: "roxo", acoes, vinculos: membros, vinculoTipo: "abc-membro",
+      texto: "Artista, banda ou cantor com projeto próprio." + txtMembros};
   }
-  if(id === "ENM") return {...SELOS.ENM, classe: "selo-enm", tom: "azul",
-    texto: "Empresa ou negócio ligado à música. O que oferece ou vende fica descrito no recado ou no perfil completo."};
+  if(id === "ENM"){
+    const props = resolverVinculosSelo(c.enmProprietarios, c, "musico");
+    const txtProps = props.length
+      ? (" " + (props.length === 1 ? "Proprietário: " : "Proprietários: ") + props.map(v => v.alvo.nome).join(", ") + ".")
+      : "";
+    const acoes = props.map(v => ({
+      rotulo: "👤 Ver " + v.alvo.nome,
+      onClick: b => alternarBalaoContato(b, v.candidatos, v.alvo)
+    }));
+    return {...SELOS.ENM, classe: "selo-enm", tom: "azul", acoes, vinculos: props,
+      texto: "Empresa ou negócio ligado à música. O que oferece ou vende fica descrito no recado ou no perfil completo." + txtProps};
+  }
   return null;
 }
 
@@ -2380,7 +2456,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v34.1";
+const VERSAO_LISTA = "v35.1";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -3919,6 +3995,24 @@ function criarCartao(c, estado = abertos, noBalao = false){
     b.setAttribute("aria-label", selo.sigla + ": " + selo.nome + ". Toque para saber mais.");
     b.addEventListener("click", () => alternarBalao(b, selo));
     nome.appendChild(b);
+    // v35.0 / v35.1: vínculos cadastrados (@banda no IFC, @artista/@integrante no ABC e @proprietario no ENM) aparecem logo ao lado do selo
+    if(Array.isArray(selo.vinculos) && selo.vinculos.length){
+      const ehPessoa = id === "ENM" || selo.vinculoTipo === "abc-membro";
+      const clsExtra = id === "ENM" ? " enm" : (id === "ABC" ? " abc" : "");
+      const rotuloTipo = id === "ENM" ? "Proprietário" : (selo.vinculoTipo === "abc-membro" ? "Integrante" : (id === "ABC" ? "Artista/Banda" : "Conjunto"));
+      selo.vinculos.forEach(v => {
+        const bv = document.createElement("button");
+        bv.type = "button";
+        bv.className = "selo-vinculo" + clsExtra;
+        bv.textContent = (ehPessoa ? "👤 " : "🎤 ") + v.alvo.nome;
+        bv.title = rotuloTipo + ": " + v.alvo.nome + " (@" + v.usuario + ") — toque para abrir o cartão";
+        bv.setAttribute("aria-haspopup", "dialog");
+        bv.setAttribute("aria-expanded", "false");
+        bv.setAttribute("aria-label", rotuloTipo + " " + v.alvo.nome + ": ver cartão");
+        bv.addEventListener("click", () => alternarBalaoContato(bv, v.candidatos, v.alvo));
+        nome.appendChild(bv);
+      });
+    }
   });
 
   const local = document.createElement("div");
@@ -4365,17 +4459,22 @@ function montarMapaInstagram(){
     const arr = mapaInstagram.get(u);
     if(arr) arr.push(c); else mapaInstagram.set(u, [c]);
   });
-  // v27.5: quem cita @usuario na referência também aparece ao buscar pelo nome do contato citado (ex.: "Banda Tequila")
+  // v27.5 / v35.0: quem cita @usuario na referência, no selo IFC (ifcBandas) ou no selo ENM (enmProprietarios) também aparece ao buscar pelo nome do contato citado
   CONTATOS.forEach(c => {
-    if(!c.referencia || !c.referencia.includes("@")) return;
     const extras = [];
-    let m;
-    RE_MENCAO.lastIndex = 0;
-    while((m = RE_MENCAO.exec(c.referencia))){
-      const u = m[2].replace(/\.+$/, "").toLowerCase();
-      const cands = u && mapaInstagram.get(u);
-      if(cands) cands.forEach(x => { if(x !== c && x.nome) extras.push(x.nome); });
+    if(c.referencia && c.referencia.includes("@")){
+      let m;
+      RE_MENCAO.lastIndex = 0;
+      while((m = RE_MENCAO.exec(c.referencia))){
+        const u = m[2].replace(/\.+$/, "").toLowerCase();
+        const cands = u && mapaInstagram.get(u);
+        if(cands) cands.forEach(x => { if(x !== c && x.nome) extras.push(x.nome); });
+      }
     }
+    [...(c.ifcBandas || []), ...(c.abcProjetos || []), ...(c.abcMembros || []), ...(c.enmProprietarios || [])].forEach(u => {
+      const cands = u && mapaInstagram.get(String(u).toLowerCase());
+      if(cands) cands.forEach(x => { if(x !== c && x.nome) extras.push(x.nome); });
+    });
     if(extras.length) c._buscaNorm = (c._buscaNorm || "") + " " + norm(extras.join(" "));
   });
 }
@@ -4477,7 +4576,7 @@ function alternarBalaoContato(btn, candidatos, inicial){
 }
 $("balaoContatoFechar").addEventListener("click", fecharBalaoContato);
 document.addEventListener("click", e => {
-  if(!e.target.closest("#balaoContato") && !e.target.closest(".mencao") && !e.target.closest("#balao") && !e.target.closest("#foto-zoom")) fecharBalaoContato();
+  if(!e.target.closest("#balaoContato") && !e.target.closest(".mencao") && !e.target.closest(".selo-vinculo") && !e.target.closest("#balao") && !e.target.closest("#foto-zoom")) fecharBalaoContato();
 });
 document.addEventListener("keydown", e => { if(e.key === "Escape") fecharBalaoContato(); });
 let larguraBalaoContato = window.innerWidth;   // só fecha ao girar/redimensionar (a barra do navegador também dispara resize no celular)
@@ -5068,6 +5167,10 @@ function prepararContato(c){
   const endereco = categoria === "empresa" ? AJ.endereco(c.endereco) : "";
   const localizacao = categoria === "empresa" ? AJ.localizacao(c.localizacao) : null;
   const coordsExatas = localizacao ? [localizacao.lat, localizacao.lon] : null;
+  const ifcBandas = categoria === "musico" && selos.includes("IFC") ? listaInstasVinculo(c.ifcBandas) : [];
+  const abcProjetos = categoria === "musico" && membroAbc ? listaInstasVinculo(c.abcProjetos) : [];
+  const abcMembros = categoria === "artista" ? listaInstasVinculo(c.abcMembros) : [];
+  const enmProprietarios = categoria === "empresa" ? listaInstasVinculo(c.enmProprietarios) : [];
   const hashtags = AJ.hashtags(c.hashtags);
   const servicos = AJ.servicos(c.servicos);
   const bio = AJ.bio(c.bio);
@@ -5089,7 +5192,7 @@ function prepararContato(c){
   return {
     ...c,
     nome, referencia, categoria, tipoArtista,
-    categoriasEmpresa, tagsBusca, endereco, localizacao, coordsExatas,
+    categoriasEmpresa, tagsBusca, endereco, localizacao, coordsExatas, ifcBandas, abcProjetos, abcMembros, enmProprietarios,
     ifcDisponibilidade: ["sim","raramente","nao"].includes(c.ifcDisponibilidade) ? c.ifcDisponibilidade : (categoria === "musico" && selos.includes("IFC") ? "sim" : ""),
     abcDisponibilidade: ["sim","raramente","nao"].includes(c.abcDisponibilidade) ? c.abcDisponibilidade : (membroAbc ? "sim" : "nao"),
     selos, cidades, instrumentos: instrs, hashtags, servicos, bio,
@@ -5243,7 +5346,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v34.1.html
+ Arquivo: Lista_Contatos_Musicos_v35.1.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -6228,6 +6331,30 @@ v34.1 — 2026-12-09
   - Link azul de localização com endereço (.btn-endereco) passa a usar o
     novo símbolo de pino de mapa (#i-end-pin) no lugar do emoji comum 📍,
     mantendo 📍 para contatos sem endereço físico.
+
+v35.0 — 2026-12-09
+  - Vínculos por @instagram nos selos IFC e ENM (teste sem alterar
+    Cadastro/Firebase):
+      * Selo IFC (campo opcional ifcBandas): vincula o(s) conjunto(s)
+        pelo @instagram (ex.: @banda). Se o @ estiver cadastrado na
+        lista, o conjunto aparece como pílula clicável junto ao selo IFC
+        e dentro do balão do selo (abrindo o cartão do conjunto) e entra
+        na busca; se ainda não estiver cadastrado, fica salvo no JSON e
+        não aparece até ser cadastrado no futuro.
+      * Selo ENM (campo opcional enmProprietarios): mesma lógica para
+        vincular o(s) proprietário(s) da empresa pelo @instagram (ex.:
+        @proprietario), exibindo pílula clicável 👤 junto ao selo ENM e
+        botão dentro do balão quando cadastrado.
+
+v35.1 — 2026-12-09
+  - Vínculos por @instagram também no selo ABC (mesma lógica do IFC e ENM):
+      * Membro ABC (em Músicos, campo abcProjetos): vincula o artista/banda
+        pelo @instagram, exibindo pílula clicável 🎤 ao lado do selo ABC e
+        botão no balão (mantendo compatibilidade com o vínculo antigo por
+        mesmo WhatsApp quando abcProjetos estiver vazio).
+      * Artista/Banda/Cantor (aba ABC, campo abcMembros): vincula os
+        integrantes/membros pelo @instagram, exibindo pílula clicável 👤 ao
+        lado do selo ABC e botão no balão quando cadastrados.
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
