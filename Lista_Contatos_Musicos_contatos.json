@@ -1017,5 +1017,18 @@
     "instagram": "rlinstrumentosmusicais",
     "whatsapp": "16993053603",
     "tipoWhatsapp": "Comercial"
+  },
+  {
+    "nome": "Bruno César & Luciano",
+    "categoria": "artista",
+    "foto": "bruno-cesar-luciano.jpg",
+    "cidades": ["Piumhi/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "brunocesarelucianobcl",
+    "email": "contato@brunocesareluciano.com.br",
+    "whatsapp": "37999584675",
+    "tipoWhatsapp": "Comercial"
   }
 ]
