@@ -1082,6 +1082,7 @@
     "nome": "Samu Fogos",
     "categoria": "empresa",
     "categoriasEmpresa": ["Iluminação / Palco"],
+    "enmProprietarios": ["_samu.silva"],
     "foto": "samu-fogos.jpg",
     "cidades": ["Passos/MG"],
     "instrumentos": [],
