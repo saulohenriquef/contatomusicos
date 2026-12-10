@@ -1095,7 +1095,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v37.1
+    Lista de Contatos de Músicos · v38.0
   </footer>
 </div>
 
@@ -1836,12 +1836,26 @@ function dadosDoSelo(id, c){
       destaque: tom === "verde" ? "Aceita free-lances." : tom === "amarelo" ? "Raramente aceita free-lances." : "Não aceita free-lances."};
   }
   if(id === "ABC"){
-    // v35.1: Artista/Banda/Cantor (ABC) também pode vincular integrantes/responsáveis por @instagram (abcMembros)
-    const membros = resolverVinculosSelo(c.abcMembros, c, "musico");
-    const txtMembros = membros.length
-      ? (" " + (membros.length === 1 ? "Integrante: " : "Integrantes: ") + membros.map(v => v.alvo.nome).join(", ") + ".")
+    // v35.1 / v38.0: via de mão dupla no ABC — reúne abcMembros explícitos + todos os músicos que vincularam o @ deste artista em abcProjetos ou ifcBandas, em ordem alfabética
+    const membrosExp = resolverVinculosSelo(c.abcMembros, c, "musico");
+    const uArt = usuarioInstagram(c.instagram);
+    const equipe = [...membrosExp];
+    const vistosEq = new Set(equipe.map(v => v.alvo));
+    if(uArt){
+      CONTATOS.forEach(x => {
+        if(!x || x === c || x.categoria !== "musico" || vistosEq.has(x)) return;
+        const cita = [...(x.abcProjetos || []), ...(x.ifcBandas || [])].some(u => String(u || "").toLowerCase() === uArt);
+        if(!cita) return;
+        vistosEq.add(x);
+        const uX = usuarioInstagram(x.instagram);
+        equipe.push({usuario: uX || "", candidatos: [x], alvo: x});
+      });
+    }
+    equipe.sort((a, b) => String(a.alvo.nome || "").localeCompare(String(b.alvo.nome || ""), "pt-BR"));
+    const txtMembros = equipe.length
+      ? (" Integrantes da equipe: " + equipe.map(v => v.alvo.nome).join(", ") + ".")
       : "";
-    const acoes = membros.map(v => ({
+    const acoes = equipe.map(v => ({
       rotulo: "👤 Ver " + v.alvo.nome,
       onClick: b => alternarBalaoContato(b, v.candidatos, v.alvo)
     }));
@@ -1849,11 +1863,11 @@ function dadosDoSelo(id, c){
     if(ofereceFreelance(c)){
       const tom = c.abcDisponibilidade === "sim" ? "verde" : "amarelo";
       const base = "Este profissional tem um projeto artístico próprio (artista, banda ou cantor) e sua agenda principal vinculada aos compromissos dele." + txtMembros;
-      return {...SELOS.ABC, classe: "selo-" + tom, tom, cor: tom, acoes, vinculos: membros, vinculoTipo: "abc-membro",
+      return {...SELOS.ABC, classe: "selo-" + tom, tom, cor: tom, acoes, vinculos: membrosExp, vinculoTipo: "abc-membro",
         texto: tom === "verde" ? base + " Sua disponibilidade é limitada e depende da conciliação com a agenda do projeto." : base,
         destaque: tom === "verde" ? "Aceita free-lances." : "Raramente aceita free-lances."};
     }
-    return {...SELOS.ABC, classe: "selo-abc", tom: "roxo", cor: "roxo", acoes, vinculos: membros, vinculoTipo: "abc-membro",
+    return {...SELOS.ABC, classe: "selo-abc", tom: "roxo", cor: "roxo", acoes, vinculos: membrosExp, vinculoTipo: "abc-membro",
       texto: "Artista, banda ou cantor com projeto próprio." + txtMembros};
   }
   if(id === "ENM"){
@@ -2479,7 +2493,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v37.1";
+const VERSAO_LISTA = "v38.0";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -4577,6 +4591,9 @@ function alternarBalaoContato(btn, candidatos, inicial){
   const primeiro = inicial || listaCand[0];
   const bal = $("balaoContato");
   const dentro = !bal.hidden && bal.contains(btn);          // @menção dentro do próprio balão: troca o cartão no mesmo lugar
+  // v38.0: mede a posição ANTES de fecharBalao() (botão dentro de #balao-acoes é removido do DOM ao fechar #balao!)
+  const origemSelo = ($("balao") && $("balao").contains(btn) && balaoDe && balaoDe.isConnected) ? balaoDe : btn;
+  const rectAncora = (!dentro && origemSelo && origemSelo.isConnected) ? origemSelo.getBoundingClientRect() : null;
   fecharBalao();
   if(videoAtivo && bal.contains(videoAtivo.caixa)) fecharVideo();
   if(balaoContatoDe) balaoContatoDe.setAttribute("aria-expanded", "false");
@@ -4613,7 +4630,7 @@ function alternarBalaoContato(btn, candidatos, inicial){
     bal.style.width = largura + "px";
     bal.style.visibility = "hidden";
     bal.hidden = false;
-    const r = btn.getBoundingClientRect();
+    const r = rectAncora || btn.getBoundingClientRect();
     const alto = bal.offsetHeight;
     const centro = r.left + r.width / 2;
     const esq = Math.max(8, Math.min(centro - largura / 2, window.innerWidth - largura - 8));
@@ -4624,8 +4641,12 @@ function alternarBalaoContato(btn, candidatos, inicial){
     bal.style.setProperty("--seta", Math.max(18, Math.min(centro - esq, largura - 18)) + "px");
     bal.style.visibility = "visible";
   }
-  btn.setAttribute("aria-expanded", "true");
-  balaoContatoDe = btn;
+  if(origemSelo && origemSelo.isConnected){
+    origemSelo.setAttribute("aria-expanded", "true");
+    balaoContatoDe = origemSelo;
+  }else{
+    balaoContatoDe = btn;
+  }
 }
 $("balaoContatoFechar").addEventListener("click", fecharBalaoContato);
 document.addEventListener("click", e => {
@@ -5400,7 +5421,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v37.1.html
+ Arquivo: Lista_Contatos_Musicos_v38.0.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -6439,6 +6460,19 @@ v37.1 — 2026-12-09
     mesmo tamanho/altura das etiquetas de instrumentos (.78rem), sem negrito
     pesado, fundo cinza suave sem borda, cantos quadrados (4px) e sigla "ENM"
     como marca d'água suave atrás do nome da empresa.
+
+v38.0 — 2026-12-09
+  - Via de mão dupla no selo ABC (somente Artistas/Bandas/Cantores):
+      * Dentro do balão do selo ABC, lista automaticamente em ordem
+        alfabética ("Integrantes da equipe:") todos os músicos que
+        vincularam o @ deste artista (via abcProjetos ou ifcBandas, além
+        de abcMembros explícitos), com botão clicável "👤 Ver <Nome>" para
+        abrir o cartão de cada integrante.
+  - Correção de posicionamento do balão de contato (#balaoContato):
+      * Quando aberto a partir de um botão dentro do balão de selo
+        (#balao-acoes), mede a posição do selo clicado ANTES de fechar o
+        #balao (antes, o botão já tinha sido removido do DOM e o balão
+        abria longe, no canto superior esquerdo).
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
