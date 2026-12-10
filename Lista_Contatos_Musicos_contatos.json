@@ -1126,5 +1126,18 @@
     "abcDisponibilidade": "nao",
     "instagram": "sergioestrada_se",
     "whatsapp": ""
+  },
+  {
+    "nome": "Martelo, A Lenda",
+    "referencia": "O últim",
+    "categoria": "artista",
+    "foto": "martelo-a-lenda.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "marteloalenda",
+    "whatsapp": "",
+    "observacoes": "O último boêmio de Passos."
   }
 ]
