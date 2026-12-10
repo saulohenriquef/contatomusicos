@@ -792,6 +792,44 @@
     text-decoration:none; cursor:pointer; border:1px solid var(--line); background:var(--bg); color:var(--text);
   }
   .balao-btn.maps{background:var(--accent); border-color:var(--accent); color:#fff}
+  /* ---------- v38.1: mini cards de contatos vinculados no rodapé do balão de selo ---------- */
+  .balao-vinculos{margin-top:10px; padding-top:9px; border-top:1px solid var(--line)}
+  .balao-vinculos[hidden]{display:none}
+  .balao-vinculos-titulo{
+    margin:0 0 6px; font-size:.71rem; font-weight:750; letter-spacing:.05em;
+    text-transform:uppercase; color:var(--muted);
+  }
+  .balao-vinculos-lista{
+    display:grid; gap:6px; max-height:216px; overflow-y:auto; overscroll-behavior:contain;
+    scrollbar-width:thin; scrollbar-color:var(--line) transparent;
+  }
+  .balao-card{
+    display:flex; align-items:center; gap:9px; width:100%; padding:6px 9px; text-align:left;
+    background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px;
+    font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent;
+    transition:border-color .15s, background-color .15s, transform .08s;
+  }
+  @media (hover:hover){
+    .balao-card:hover{border-color:var(--accent); background:var(--accent-soft)}
+  }
+  .balao-card:active{transform:scale(.985)}
+  .balao-card:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .balao-card-av{
+    position:relative; overflow:hidden; flex:none; width:34px; height:34px; border-radius:50%;
+    background:var(--accent-soft); color:var(--accent);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.76rem;
+  }
+  .balao-card-av.colorido{background:hsl(var(--h) 55% 90%); color:hsl(var(--h) 55% 30%)}
+  .balao-card-av img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .2s}
+  .balao-card-av img.ok{opacity:1}
+  .balao-card-info{flex:1 1 auto; min-width:0; display:grid; gap:1px}
+  .balao-card-nome{font-size:.84rem; font-weight:700; line-height:1.25; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .balao-card-sub{font-size:.72rem; line-height:1.25; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .balao-card-seta{flex:none; font-size:1.15rem; line-height:1; color:var(--muted); opacity:.75; margin-left:2px}
+  @media (prefers-color-scheme: dark){
+    .balao-card-av.colorido{background:hsl(var(--h) 28% 20%); color:hsl(var(--h) 60% 74%)}
+  }
+  @media (prefers-reduced-motion: reduce){ .balao-card, .balao-card-av img{transition:none} .balao-card:active{transform:none} }
   /* ---------- v35.0: vínculo clicável ao lado dos selos IFC (@banda) e ENM (@proprietario) ---------- */
   .selo-vinculo{
     display:inline-flex; align-items:center; gap:3px; vertical-align:middle; margin-left:4px;
@@ -1095,7 +1133,7 @@
     <div class="sair-lista">Não quer ter seu nome nesta lista? <a id="linkSair" href="excluir-cadastro.html" rel="noopener">Ocultar ou excluir meu cadastro</a></div>
     A ordem muda toda vez que a página é aberta. Se você liberar a localização, os mais próximos aparecem primeiro; ela fica só no seu aparelho.
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Lista de Contatos de Músicos · v38.0
+    Lista de Contatos de Músicos · v38.1
   </footer>
 </div>
 
@@ -1103,6 +1141,7 @@
   <div id="balao-titulo" class="balao-titulo"></div>
   <div id="balao-cor" class="balao-cor" hidden></div>
   <div id="balao-texto"></div>
+  <div id="balao-vinculos" class="balao-vinculos" hidden></div>
   <div id="balao-acoes" class="balao-acoes" hidden></div>
   <span class="balao-seta"></span>
 </div>
@@ -1805,38 +1844,33 @@ function dadosDoSelo(id, c){
     const disponibilidade = c.ifcDisponibilidade || "sim";
     const tom = disponibilidade === "sim" ? "verde" : disponibilidade === "nao" ? "vermelho" : "amarelo";
     const bandas = resolverVinculosSelo(c.ifcBandas, c, "artista");
-    const txtBandas = bandas.length
-      ? (" " + (bandas.length === 1 ? "Conjunto: " : "Conjuntos: ") + bandas.map(v => v.alvo.nome).join(", ") + ".")
-      : "";
-    const base = "Este profissional é integrante fixo de um conjunto e tem sua agenda principal vinculada aos compromissos dele." + txtBandas;
-    const acoes = bandas.map(v => ({
-      rotulo: "🎤 Ver " + v.alvo.nome,
-      onClick: b => alternarBalaoContato(b, v.candidatos, v.alvo)
-    }));
-    return {...SELOS.IFC, classe: "selo-" + tom, tom, cor: tom, acoes, vinculos: bandas,
+    const base = "Este profissional é integrante fixo de um conjunto e tem sua agenda principal vinculada aos compromissos dele.";
+    const vinculosSecao = bandas.length
+      ? {titulo: bandas.length === 1 ? "Conjunto" : "Conjuntos", itens: bandas}
+      : null;
+    return {...SELOS.IFC, classe: "selo-" + tom, tom, cor: tom, vinculos: bandas, vinculosSecao,
       texto: tom === "verde" ? base + " Sua disponibilidade é limitada e depende da conciliação com a agenda do conjunto." : base,
       destaque: tom === "verde" ? "Aceita free-lances." : tom === "amarelo" ? "Raramente aceita free-lances." : "Não aceita free-lances."};
   }
   if(id === "ABC" && c.categoria === "musico"){
-    // v26 / v35.1: Membro ABC: o músico faz parte de um artista, banda ou cantor; agora aceita vínculo por @instagram (abcProjetos)
+    // v26 / v35.1 / v38.1: Membro ABC: exibe o(s) artista(s)/banda(s) como mini cards no rodapé do balão (também quando vinculados pelo mesmo WhatsApp)
     const disponibilidade = c.abcDisponibilidade || "sim";
     const tom = disponibilidade === "sim" ? "verde" : disponibilidade === "nao" ? "vermelho" : "amarelo";
     const projetos = resolverVinculosSelo(c.abcProjetos, c, "artista");
-    const projetoZap = projetos.length ? "" : projetoDoMembro(c);
-    const txtProj = projetos.length
-      ? (" Faz parte de: " + projetos.map(v => v.alvo.nome).join(", ") + ".")
-      : (projetoZap ? " Faz parte de: " + projetoZap + "." : "");
-    const base = "Este profissional é membro de um artista, banda ou cantor e tem sua agenda principal vinculada aos compromissos do projeto." + txtProj;
-    const acoes = projetos.map(v => ({
-      rotulo: "🎤 Ver " + v.alvo.nome,
-      onClick: b => alternarBalaoContato(b, v.candidatos, v.alvo)
-    }));
-    return {sigla: "ABC", nome: "Membro de Artista, Banda ou Cantor", classe: "selo-" + tom, tom, cor: tom, acoes, vinculos: projetos, vinculoTipo: "abc",
+    const projetoZapObj = projetos.length ? null : projetoDoMembroContato(c);
+    const projetosBalao = projetos.length
+      ? projetos
+      : (projetoZapObj ? [{usuario: usuarioInstagram(projetoZapObj.instagram) || "", candidatos: [projetoZapObj], alvo: projetoZapObj}] : []);
+    const base = "Este profissional é membro de um artista, banda ou cantor e tem sua agenda principal vinculada aos compromissos do projeto.";
+    const vinculosSecao = projetosBalao.length
+      ? {titulo: projetosBalao.length === 1 ? "Artista / Banda" : "Artistas / Bandas", itens: projetosBalao}
+      : null;
+    return {sigla: "ABC", nome: "Membro de Artista, Banda ou Cantor", classe: "selo-" + tom, tom, cor: tom, vinculos: projetos, vinculosSecao, vinculoTipo: "abc",
       texto: tom === "verde" ? base + " Sua disponibilidade é limitada e depende da conciliação com a agenda do projeto." : base,
       destaque: tom === "verde" ? "Aceita free-lances." : tom === "amarelo" ? "Raramente aceita free-lances." : "Não aceita free-lances."};
   }
   if(id === "ABC"){
-    // v35.1 / v38.0: via de mão dupla no ABC — reúne abcMembros explícitos + todos os músicos que vincularam o @ deste artista em abcProjetos ou ifcBandas, em ordem alfabética
+    // v35.1 / v38.0 / v38.1: via de mão dupla no ABC — reúne abcMembros explícitos + todos os músicos que vincularam o @ deste artista em abcProjetos ou ifcBandas, em ordem alfabética, como mini cards no rodapé do balão
     const membrosExp = resolverVinculosSelo(c.abcMembros, c, "musico");
     const uArt = usuarioInstagram(c.instagram);
     const equipe = [...membrosExp];
@@ -1852,45 +1886,108 @@ function dadosDoSelo(id, c){
       });
     }
     equipe.sort((a, b) => String(a.alvo.nome || "").localeCompare(String(b.alvo.nome || ""), "pt-BR"));
-    const txtMembros = equipe.length
-      ? (" Integrantes da equipe: " + equipe.map(v => v.alvo.nome).join(", ") + ".")
-      : "";
-    const acoes = equipe.map(v => ({
-      rotulo: "👤 Ver " + v.alvo.nome,
-      onClick: b => alternarBalaoContato(b, v.candidatos, v.alvo)
-    }));
+    const vinculosSecao = equipe.length
+      ? {titulo: equipe.length === 1 ? "Integrante da equipe" : "Integrantes da equipe", itens: equipe}
+      : null;
     // artista que oferece free-lance (Sim ou Raramente): ABC verde ou amarelo; sem free-lance: ABC roxo
     if(ofereceFreelance(c)){
       const tom = c.abcDisponibilidade === "sim" ? "verde" : "amarelo";
-      const base = "Este profissional tem um projeto artístico próprio (artista, banda ou cantor) e sua agenda principal vinculada aos compromissos dele." + txtMembros;
-      return {...SELOS.ABC, classe: "selo-" + tom, tom, cor: tom, acoes, vinculos: membrosExp, vinculoTipo: "abc-membro",
+      const base = "Este profissional tem um projeto artístico próprio (artista, banda ou cantor) e sua agenda principal vinculada aos compromissos dele.";
+      return {...SELOS.ABC, classe: "selo-" + tom, tom, cor: tom, vinculos: membrosExp, vinculosSecao, vinculoTipo: "abc-membro",
         texto: tom === "verde" ? base + " Sua disponibilidade é limitada e depende da conciliação com a agenda do projeto." : base,
         destaque: tom === "verde" ? "Aceita free-lances." : "Raramente aceita free-lances."};
     }
-    return {...SELOS.ABC, classe: "selo-abc", tom: "roxo", cor: "roxo", acoes, vinculos: membrosExp, vinculoTipo: "abc-membro",
-      texto: "Artista, banda ou cantor com projeto próprio." + txtMembros};
+    return {...SELOS.ABC, classe: "selo-abc", tom: "roxo", cor: "roxo", vinculos: membrosExp, vinculosSecao, vinculoTipo: "abc-membro",
+      texto: "Artista, banda ou cantor com projeto próprio."};
   }
   if(id === "ENM"){
     const props = resolverVinculosSelo(c.enmProprietarios, c, "musico");
-    const txtProps = props.length
-      ? (" " + (props.length === 1 ? "Proprietário: " : "Proprietários: ") + props.map(v => v.alvo.nome).join(", ") + ".")
-      : "";
-    const acoes = props.map(v => ({
-      rotulo: "👤 Ver " + v.alvo.nome,
-      onClick: b => alternarBalaoContato(b, v.candidatos, v.alvo)
-    }));
-    return {...SELOS.ENM, classe: "selo-enm", tom: "azul", acoes, vinculos: props,
-      texto: "Empresa ou negócio ligado à música. O que oferece ou vende fica descrito no recado ou no perfil completo." + txtProps};
+    const vinculosSecao = props.length
+      ? {titulo: props.length === 1 ? "Proprietário" : "Proprietários", itens: props}
+      : null;
+    return {...SELOS.ENM, classe: "selo-enm", tom: "azul", vinculos: props, vinculosSecao,
+      texto: "Empresa ou negócio ligado à música. O que oferece ou vende fica descrito no recado ou no perfil completo."};
   }
   return null;
 }
 
-// v26: o artista, banda ou cantor com o mesmo WhatsApp do músico (o mesmo número pode ter um cadastro em cada seção)
-function projetoDoMembro(c){
+// v26 / v38.1: o artista, banda ou cantor com o mesmo WhatsApp do músico (o mesmo número pode ter um cadastro em cada seção)
+function projetoDoMembroContato(c){
   const w = nacional(c.whatsapp);
-  if(!w) return "";
-  const p = CONTATOS.find(x => x !== c && x.categoria === "artista" && nacional(x.whatsapp) === w);
+  if(!w) return null;
+  return CONTATOS.find(x => x !== c && x.categoria === "artista" && nacional(x.whatsapp) === w) || null;
+}
+function projetoDoMembro(c){
+  const p = projetoDoMembroContato(c);
   return p ? String(p.nome || "").trim() : "";
+}
+
+// v38.1: subtítulo curto para o mini card de contato vinculado no balão do selo
+function resumoMiniCard(alvo){
+  if(!alvo) return "";
+  const partes = [];
+  const tags = alvo.categoria === "empresa"
+    ? ((Array.isArray(alvo.categoriasEnm) && alvo.categoriasEnm.length) ? alvo.categoriasEnm : (alvo.instrumentos || []))
+    : (alvo.instrumentos || []);
+  const listaTags = Array.isArray(tags) ? tags.filter(Boolean).slice(0, 2) : [];
+  if(listaTags.length) partes.push(listaTags.join(", "));
+  const cid = cidadeSemPais((Array.isArray(alvo.cidades) && alvo.cidades[0]) || alvo.cidade || "");
+  if(cid) partes.push(cid);
+  return partes.join(" · ");
+}
+
+function criarMiniCardVinculo(v){
+  const alvo = v.alvo;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "balao-card";
+  b.setAttribute("aria-label", alvo.nome);
+
+  const av = document.createElement("span");
+  av.className = "balao-card-av";
+  av.setAttribute("aria-hidden", "true");
+  av.textContent = iniciais(alvo.nome || "");
+  if(COR_POR_NOME){
+    av.classList.add("colorido");
+    av.style.setProperty("--h", matiz(alvo.nome || ""));
+  }
+  const src = urlFoto(alvo.foto);
+  if(src){
+    const img = document.createElement("img");
+    img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+    img.addEventListener("load", () => img.classList.add("ok"));
+    img.addEventListener("error", () => img.remove());
+    img.src = src;
+    av.appendChild(img);
+  }
+  b.appendChild(av);
+
+  const info = document.createElement("span");
+  info.className = "balao-card-info";
+  const nome = document.createElement("span");
+  nome.className = "balao-card-nome";
+  nome.textContent = alvo.nome || "";
+  info.appendChild(nome);
+  const subTxt = resumoMiniCard(alvo);
+  if(subTxt){
+    const sub = document.createElement("span");
+    sub.className = "balao-card-sub";
+    sub.textContent = subTxt;
+    info.appendChild(sub);
+  }
+  b.appendChild(info);
+
+  const seta = document.createElement("span");
+  seta.className = "balao-card-seta";
+  seta.setAttribute("aria-hidden", "true");
+  seta.textContent = "›";
+  b.appendChild(seta);
+
+  b.addEventListener("click", ev => {
+    ev.stopPropagation();
+    alternarBalaoContato(b, v.candidatos, v.alvo);
+  });
+  return b;
 }
 
 let balaoDe = null;   // botão do selo que está com o balão aberto
@@ -1898,6 +1995,7 @@ let balaoDe = null;   // botão do selo que está com o balão aberto
 function fecharBalao(){
   $("balao").hidden = true;
   $("balao").classList.remove("balao-verde", "balao-amarelo", "balao-vermelho", "balao-roxo", "balao-azul");
+  if($("balao-vinculos")){ $("balao-vinculos").textContent = ""; $("balao-vinculos").hidden = true; }
   if($("balao-acoes")){ $("balao-acoes").textContent = ""; $("balao-acoes").hidden = true; }
   if(balaoDe){ balaoDe.setAttribute("aria-expanded", "false"); balaoDe = null; }
   if(PREVIA) avisarAltura();
@@ -1915,6 +2013,24 @@ function alternarBalao(btn, selo){
   if(selo.cor){ const forte = document.createElement("strong"); forte.textContent = selo.cor.toUpperCase(); cor.append("Selo ", forte); }
   $("balao-texto").textContent = selo.texto;
   if(selo.destaque){ const d = document.createElement("strong"); d.textContent = selo.destaque; $("balao-texto").append(" ", d); }   // em negrito, na cor do selo
+  const vincEl = $("balao-vinculos");
+  const temVinculos = !!(vincEl && selo.vinculosSecao && Array.isArray(selo.vinculosSecao.itens) && selo.vinculosSecao.itens.length);
+  if(vincEl){
+    vincEl.textContent = "";
+    if(temVinculos){
+      const tit = document.createElement("div");
+      tit.className = "balao-vinculos-titulo";
+      tit.textContent = selo.vinculosSecao.titulo;
+      vincEl.appendChild(tit);
+      const lista = document.createElement("div");
+      lista.className = "balao-vinculos-lista";
+      selo.vinculosSecao.itens.forEach(v => lista.appendChild(criarMiniCardVinculo(v)));
+      vincEl.appendChild(lista);
+      vincEl.hidden = false;
+    }else{
+      vincEl.hidden = true;
+    }
+  }
   const acoes = $("balao-acoes");
   if(acoes){
     acoes.textContent = "";
@@ -1940,7 +2056,7 @@ function alternarBalao(btn, selo){
     }
   }
 
-  const largura = Math.min(310, window.innerWidth - 16);
+  const largura = Math.min(temVinculos ? 328 : 310, window.innerWidth - 16);
   bal.style.width = largura + "px";
   bal.style.visibility = "hidden";
   bal.hidden = false;
@@ -2493,7 +2609,7 @@ function criarIcone(id){
    Para não contar os próprios toques (o dono, testando): abra a lista uma vez com ?naoContar=1 no fim do endereço,
    em cada aparelho (?contar=1 volta a contar). */
 const FIREBASE = {projectId: "contatomusicos", apiKey: "AIzaSyCTDRjRPv_yIgXg2-yLyYnv31U3njzOPac"};   // vazio = não registra nada
-const VERSAO_LISTA = "v38.0";
+const VERSAO_LISTA = "v38.1";
 let naoContarCliques = false;
 try{
   const q = new URLSearchParams(location.search);
@@ -5421,7 +5537,7 @@ iniciar();
 <!--
 ================================================================
  LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Lista_Contatos_Musicos_v38.0.html
+ Arquivo: Lista_Contatos_Musicos_v38.1.html
  Dados:   o HTML lê os mesmos arquivos do GitHub,
           Lista_Contatos_Musicos_contatos.json (com campos opcionais de referência,
           categoria, selos, disponibilidade, oculto, perfil e contatos) e
@@ -6473,6 +6589,19 @@ v38.0 — 2026-12-09
         (#balao-acoes), mede a posição do selo clicado ANTES de fechar o
         #balao (antes, o botão já tinha sido removido do DOM e o balão
         abria longe, no canto superior esquerdo).
+
+v38.1 — 2026-12-10
+  - Vínculos nos balões dos selos (IFC, Membro ABC, ABC e ENM) movidos
+    para uma seção organizada no rodapé do balão (#balao-vinculos), em vez
+    de misturados no meio do texto explicativo:
+      * O texto do selo agora fica limpo até o fim (incluindo "Aceita
+        free-lances."), seguido por uma divisória e o título da seção
+        ("Conjunto(s)", "Artista / Banda", "Integrante(s) da equipe" ou
+        "Proprietário(s)").
+      * Cada vínculo aparece como mini card de contato clicável (foto/iniciais,
+        nome, subtítulo com atuação/cidade e seta ›), sem a palavra "Ver",
+        abrindo o cartão completo do contato ao tocar (incluindo Membro ABC
+        vinculado pelo mesmo WhatsApp).
   - Pendências:
       * A questão de contatos ocultos (que permanecem no contatos.json
         público com "oculto": true) e cadastros excluídos (cujo documento
