@@ -212,10 +212,13 @@
   },
   {
     "nome": "Douglas Bass",
+    "categoria": "musico",
     "foto": "douglas-bass.jpg",
     "cidades": ["Alpinópolis/MG"],
     "instrumentos": ["Baixo"],
+    "musicoEmpresas": ["musicstore.alpinopolis"],
     "selos": ["IFC"],
+    "ifcDisponibilidade": "sim",
     "instagram": "",
     "whatsapp": "35998861268"
   },
