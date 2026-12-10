@@ -1,0 +1,21 @@
+[
+  {
+    "id": "00000000000",
+    "adicionadoEm": "2026-12-09T22:11:38-03:00",
+    "origem": "cadastro_pendente",
+    "motivo": "",
+    "contato": {
+      "nome": "Teste de Conexão (Pode Apagar)",
+      "categoria": "musico",
+      "cidades": [
+        "Teste/SP"
+      ],
+      "instrumentos": [
+        "Teste"
+      ],
+      "abcDisponibilidade": "nao",
+      "instagram": "",
+      "whatsapp": "00000000000"
+    }
+  }
+]
