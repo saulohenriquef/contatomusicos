@@ -1112,5 +1112,16 @@
     "instagram": "blacks.oficiall",
     "whatsapp": "35991167077",
     "tipoWhatsapp": "Comercial"
+  },
+  {
+    "nome": "Sérgio Estrada",
+    "categoria": "artista",
+    "foto": "sergio-estrada.jpg",
+    "cidades": ["Itaú de Minas/MG"],
+    "instrumentos": [],
+    "selos": ["ABC"],
+    "abcDisponibilidade": "nao",
+    "instagram": "sergioestrada_se",
+    "whatsapp": ""
   }
 ]
