@@ -582,6 +582,9 @@
           <label class="campo" for="fTipoOutro">Qual? Escreva o tipo do seu projeto</label>
           <input id="fTipoOutro" class="entrada" type="text" maxlength="40" autocomplete="off" placeholder="Ex.: Orquestra, Trio, Coral">
         </div>
+        <label class="campo" for="fAbcMembros">Integrante(s) no Instagram <span>(opcional)</span></label>
+        <input id="fAbcMembros" class="entrada" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: @joao @maria (separe por espaço ou vírgula)">
+        <p class="dica">Se o @ do integrante estiver cadastrado na lista, aparecerá vinculado ao selo ABC (se ainda não estiver, fica salvo para o futuro).</p>
       </div>
 
       <div id="blocoEmpresa" hidden>
@@ -609,6 +612,10 @@
           <summary>✨ Escolher entre tags prontas (opcional)</summary>
           <div id="chipsTagsSugeridas" class="chips" style="margin-top:8px"></div>
         </details>
+
+        <label class="campo" for="fEnmProprietarios">Proprietário(s) no Instagram <span>(opcional)</span></label>
+        <input id="fEnmProprietarios" class="entrada" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: @proprietario (separe por espaço ou vírgula)">
+        <p class="dica">Se o @ do proprietário estiver cadastrado na lista, aparecerá vinculado ao selo ENM (se ainda não estiver, fica salvo para o futuro).</p>
       </div>
 
       <div id="boxConviteMusico" class="caixa-aviso convite-musico" hidden>
@@ -668,6 +675,9 @@
           <label><input type="radio" name="ifcDisponibilidade" value="sim"> Sim <span class="selo selo-verde" title="IFC verde: aceita convites de free-lance">IFC</span></label>
           <label><input type="radio" name="ifcDisponibilidade" value="raramente"> Raramente <span class="selo selo-amarelo" title="IFC amarelo: aceita convites raramente">IFC</span></label>
           <label><input type="radio" name="ifcDisponibilidade" value="nao"> Não <span class="selo selo-vermelho" title="IFC vermelho: não aceita convites de free-lance">IFC</span></label>
+          <label class="campo" for="fIfcBandas" style="margin-top:10px">Instagram do conjunto/banda <span>(opcional)</span></label>
+          <input id="fIfcBandas" class="entrada" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: @bandatequila">
+          <p class="dica">Se o @ do conjunto estiver na lista, aparecerá junto ao selo IFC (se ainda não estiver, fica salvo para o futuro).</p>
         </div>
       </div>
       <div id="boxMembroAbc">
@@ -692,7 +702,15 @@
           <label><input type="radio" name="abcDisponibilidade" value="sim"> Sim <span class="selo selo-verde" title="ABC verde: aceita free-lances">ABC</span></label>
           <label><input type="radio" name="abcDisponibilidade" value="raramente"> Raramente <span class="selo selo-amarelo" title="ABC amarelo: raramente aceita free-lances">ABC</span></label>
           <label><input type="radio" name="abcDisponibilidade" value="nao"> Não <span class="selo selo-vermelho" title="ABC vermelho: não aceita free-lances">ABC</span></label>
+          <label class="campo" for="fAbcProjetos" style="margin-top:10px">Instagram do artista/banda <span>(opcional)</span></label>
+          <input id="fAbcProjetos" class="entrada" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: @artista ou @banda">
+          <p class="dica">Se o @ estiver cadastrado na lista, aparecerá junto ao selo ABC (se ainda não estiver, fica salvo para o futuro).</p>
         </div>
+      </div>
+      <div id="boxMusicoEmpresas">
+        <label class="campo" for="fMusicoEmpresas">Tem uma empresa na música (ENM)? Informe o @ dela <span>(opcional)</span></label>
+        <input id="fMusicoEmpresas" class="entrada" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: @suaempresa">
+        <p class="dica">Se a empresa estiver cadastrada na lista, aparecerá junto aos seus instrumentos.</p>
       </div>
     </section>
 
@@ -984,7 +1002,7 @@
 
   <footer>
     <div class="creditos">Criado por <strong>Saulo Henrique Fernandes</strong> · <a href="https://www.instagram.com/saulohenriquef" target="_blank" rel="noopener">@saulohenriquef</a></div>
-    Cadastro de Músicos · Lista de Contatos de Músicos · v22.0
+    Cadastro de Músicos · Lista de Contatos de Músicos · v23.0
   </footer>
 </div>
 
@@ -1439,7 +1457,7 @@ const reduzMovimento = () => !!(window.matchMedia && matchMedia("(prefers-reduce
 const rolarPara = (el, bloco) => el.scrollIntoView({block: bloco || "center", behavior: reduzMovimento() ? "auto" : "smooth"});
 
 /* ---------- ajustes ---------- */
-const VERSAO = "v22.0";
+const VERSAO = "v23.0";
 const PAGINA = "Cadastro_Musicos_" + VERSAO;
 // Firebase = o banco onde os cadastros chegam (Firestore). Estes dois dados NÃO são segredos: qualquer página que usa o Firebase os mostra.
 // Quem protege o banco são as regras do Firestore (arquivo Firestore_Regras_Cadastros_v14.rules: publique-as ANTES desta página).
@@ -2832,18 +2850,38 @@ function coletar(){
   if(categoria === "musico" && $("fMembroAbc").checked && !["sim","raramente","nao"].includes(abcDisponibilidade)) falha("opcoesMembroAbc", "Marque se aceita free-lances como membro de um artista, banda ou cantor.");
   const c = {};
   c.nome = nome;
+  // v23.0: vínculos por @instagram (ifcBandas, abcProjetos, abcMembros, enmProprietarios, musicoEmpresas)
+  const lerInstasVinculo = entrada => {
+    const arr = Array.isArray(entrada) ? entrada : String(entrada || "").split(/[\s,;]+/);
+    const out = [], vistos = new Set();
+    for(const raw of arr){
+      const r = instaDoCampo(raw);
+      const u = r && r.valor && !/^https?:\/\//i.test(r.valor) ? r.valor.replace(/\.+$/, "").toLowerCase() : "";
+      if(u && /^[a-z0-9._]{1,30}$/.test(u) && !vistos.has(u)){ vistos.add(u); out.push(u); if(out.length >= 5) break; }
+    }
+    return out;
+  };
   definir(c, "referencia", referencia);
   c.categoria = categoria;
-  if(categoria === "artista") definir(c, "tipoArtista", $("fTipoArtista").value);
+  if(categoria === "artista"){
+    definir(c, "tipoArtista", $("fTipoArtista").value);
+    const memAbc = lerInstasVinculo($("fAbcMembros") ? $("fAbcMembros").value : "");
+    definir(c, "abcMembros", memAbc.length ? memAbc : null);
+  }
   if(categoria === "empresa"){
     const catsLimpas = AJ.categoriasEmpresaLista(catsEmpresa);
     const tagsLimpas = AJ.tagsBusca(tagsBusca);
     const endLimpo = AJ.endereco($("fEnderecoEnm") ? $("fEnderecoEnm").value : "");
     const locLimpa = AJ.localizacao(localizacaoEnm);
+    const propsEnm = lerInstasVinculo($("fEnmProprietarios") ? $("fEnmProprietarios").value : "");
     definir(c, "categoriasEmpresa", catsLimpas.length ? catsLimpas : null);
+    definir(c, "enmProprietarios", propsEnm.length ? propsEnm : null);
     definir(c, "tagsBusca", tagsLimpas.length ? tagsLimpas : null);
     definir(c, "endereco", endLimpo);
     definir(c, "localizacao", locLimpa);
+  }else{
+    const empsPes = lerInstasVinculo($("fMusicoEmpresas") ? $("fMusicoEmpresas").value : "");
+    definir(c, "musicoEmpresas", empsPes.length ? empsPes : null);
   }
   c.cidades = [...cidades];
   c.instrumentos = categoria === "musico" ? AJ.instrumentos(instr) : [];   // v16.0: só o músico oferece instrumentos (o free-lance do artista é o cadastro de músico, à parte)
@@ -2853,8 +2891,16 @@ function coletar(){
   if(categoria === "artista") selos.push("ABC");
   if(categoria === "empresa") selos.push("ENM");
   definir(c, "selos", selos.length ? selos : null);
-  if(categoria === "musico" && $("fIfc").checked) c.ifcDisponibilidade = ifcDisponibilidade;
-  if(categoria === "musico" && $("fMembroAbc").checked) c.abcDisponibilidade = abcDisponibilidade;
+  if(categoria === "musico" && $("fIfc").checked){
+    c.ifcDisponibilidade = ifcDisponibilidade;
+    const bIfc = lerInstasVinculo($("fIfcBandas") ? $("fIfcBandas").value : "");
+    definir(c, "ifcBandas", bIfc.length ? bIfc : null);
+  }
+  if(categoria === "musico" && $("fMembroAbc").checked){
+    c.abcDisponibilidade = abcDisponibilidade;
+    const pAbc = lerInstasVinculo($("fAbcProjetos") ? $("fAbcProjetos").value : "");
+    definir(c, "abcProjetos", pAbc.length ? pAbc : null);
+  }
   if(categoria === "artista") c.abcDisponibilidade = "nao";   // (o artista não oferece free-lance aqui; as regras pedem "nao")
   definir(c, "instagram", ig.valor || "");
   definir(c, "youtube", yt.valor || "");
@@ -3162,6 +3208,9 @@ function estadoAtual(){
     tipoArtista: $("fTipoArtista").value, instr, catsEmpresa, tagsBusca, enderecoEnm: $("fEnderecoEnm") ? $("fEnderecoEnm").value : "", localizacaoEnm,
     cidades, ifc: $("fIfc").checked,
     ifcDisponibilidade, abcDisponibilidade, membroAbc: $("fMembroAbc").checked, outroCadastro: $("fOutroCadastro").checked, funcoes: [...funcoesDigitadas],
+    ifcBandas: $("fIfcBandas") ? $("fIfcBandas").value : "", abcProjetos: $("fAbcProjetos") ? $("fAbcProjetos").value : "",
+    abcMembros: $("fAbcMembros") ? $("fAbcMembros").value : "", enmProprietarios: $("fEnmProprietarios") ? $("fEnmProprietarios").value : "",
+    musicoEmpresas: $("fMusicoEmpresas") ? $("fMusicoEmpresas").value : "",
     whats: $("fWhats").value, tipoWhats: $("fTipoWhats").value, tipoWhatsOutro: $("fTipoWhatsOutro").value, tipoWhatsOriginalVazio,
     contatoWhats: $("fContatoWhats").value, ocultarWhats: $("fOcultarWhats").checked, insta: $("fInsta").value, email: $("fEmail").value, youtube: $("fYoutube").value,
     tels: telefones, links, obs: $("fObs").value,
@@ -3219,6 +3268,11 @@ function restaurarRascunho(){
     catsEmpresa = AJ.categoriasEmpresaLista(e.catsEmpresa);
     tagsBusca = AJ.tagsBusca(e.tagsBusca);
     if($("fEnderecoEnm")) $("fEnderecoEnm").value = AJ.endereco(e.enderecoEnm);
+    if($("fIfcBandas")) $("fIfcBandas").value = cortar(e.ifcBandas, 180);
+    if($("fAbcProjetos")) $("fAbcProjetos").value = cortar(e.abcProjetos, 180);
+    if($("fAbcMembros")) $("fAbcMembros").value = cortar(e.abcMembros, 180);
+    if($("fEnmProprietarios")) $("fEnmProprietarios").value = cortar(e.enmProprietarios, 180);
+    if($("fMusicoEmpresas")) $("fMusicoEmpresas").value = cortar(e.musicoEmpresas, 180);
     localizacaoEnm = AJ.localizacao(e.localizacaoEnm);
     desenharTiposArtista();
     desenharCategoriasEmpresa();
@@ -3604,15 +3658,26 @@ function contatoDeFora(b){
   c.referencia = semControle(texto(b.referencia)).replace(/\s+/g, " ").trim().slice(0, 60);
   c.categoria = ["musico","artista","empresa"].includes(b.categoria) ? b.categoria : (lista(b.selos).includes("ABC") ? "artista" : lista(b.selos).includes("ENM") ? "empresa" : "musico");
   c.tipoArtista = texto(b.tipoArtista);
+  const lerVinc = arr => lista(arr).map(x => instaDoCampo(texto(x)).valor).filter(u => u && !/^https?:\/\//i.test(u) && /^[a-z0-9._]{1,30}$/i.test(u)).map(u => u.toLowerCase()).slice(0, 5);
+  if(c.categoria === "artista"){
+    const am = lerVinc(b.abcMembros); if(am.length) c.abcMembros = am;
+  }
   if(c.categoria === "empresa"){
     const catsE = AJ.categoriasEmpresaLista(lista(b.categoriasEmpresa).filter(x => typeof x === "string"));
     if(catsE.length) c.categoriasEmpresa = catsE;
+    const ep = lerVinc(b.enmProprietarios); if(ep.length) c.enmProprietarios = ep;
     const tgs = AJ.tagsBusca(lista(b.tagsBusca).filter(x => typeof x === "string"));
     if(tgs.length) c.tagsBusca = tgs;
     const end = AJ.endereco(texto(b.endereco));
     if(end) c.endereco = end;
     const loc = AJ.localizacao(b.localizacao);
     if(loc) c.localizacao = loc;
+  }else{
+    const me = lerVinc(b.musicoEmpresas); if(me.length) c.musicoEmpresas = me;
+  }
+  if(c.categoria === "musico"){
+    const ib = lerVinc(b.ifcBandas); if(ib.length) c.ifcBandas = ib;
+    const ap = lerVinc(b.abcProjetos); if(ap.length) c.abcProjetos = ap;
   }
   c.ifcDisponibilidade = ["sim","raramente","nao"].includes(b.ifcDisponibilidade) ? b.ifcDisponibilidade
     : (c.categoria === "musico" && lista(b.selos).includes("IFC") ? "sim" : "");
@@ -3681,6 +3746,11 @@ function preencherContato(c){
   catsEmpresa = c.categoria === "empresa" ? AJ.categoriasEmpresaLista(c.categoriasEmpresa) : [];
   tagsBusca = c.categoria === "empresa" ? AJ.tagsBusca(c.tagsBusca) : [];
   if($("fEnderecoEnm")) $("fEnderecoEnm").value = c.categoria === "empresa" ? AJ.endereco(c.endereco) : "";
+  if($("fIfcBandas")) $("fIfcBandas").value = (c.ifcBandas || []).map(u => "@" + u).join(" ");
+  if($("fAbcProjetos")) $("fAbcProjetos").value = (c.abcProjetos || []).map(u => "@" + u).join(" ");
+  if($("fAbcMembros")) $("fAbcMembros").value = (c.abcMembros || []).map(u => "@" + u).join(" ");
+  if($("fEnmProprietarios")) $("fEnmProprietarios").value = (c.enmProprietarios || []).map(u => "@" + u).join(" ");
+  if($("fMusicoEmpresas")) $("fMusicoEmpresas").value = (c.musicoEmpresas || []).map(u => "@" + u).join(" ");
   localizacaoEnm = c.categoria === "empresa" ? AJ.localizacao(c.localizacao) : null;
   desenharTiposArtista();
   desenharCategoriasEmpresa();
@@ -4774,7 +4844,7 @@ function zerarTudo(){
   logoNova = ""; logoLista = ""; logoRemovida = false; atualizarLogoUI();
   previaFoneAberto = false; previaPerfilAberto = false;
   funcoesDigitadas = new Set(); tipoOutroAberto = false;
-  ["fNome", "fApelido", "fCidade", "fOutroInstr", "fOutraFuncao", "fTipoOutro", "fCatEnmOutro", "fTagBusca", "fEnderecoEnm", "fCoordEnm", "fWhats", "fInsta", "fEmail", "fYoutube", "fObs", "fHashtags", "fBio", "fServicos", "campoIsca"].forEach(id => { if($(id)) $(id).value = ""; });
+  ["fNome", "fApelido", "fCidade", "fOutroInstr", "fOutraFuncao", "fTipoOutro", "fCatEnmOutro", "fTagBusca", "fEnderecoEnm", "fCoordEnm", "fIfcBandas", "fAbcProjetos", "fAbcMembros", "fEnmProprietarios", "fMusicoEmpresas", "fWhats", "fInsta", "fEmail", "fYoutube", "fObs", "fHashtags", "fBio", "fServicos", "campoIsca"].forEach(id => { if($(id)) $(id).value = ""; });
   if($("boxCatEnmOutro")) $("boxCatEnmOutro").hidden = true;
   if($("detTagsSugeridas")) $("detTagsSugeridas").open = false;
   if($("detCoordEnm")) $("detCoordEnm").open = false;
@@ -4875,8 +4945,10 @@ function atualizarCamposCategoria(){
   $("boxMembroAbc").hidden = !musico;
   $("opcoesIfc").hidden = !musico || !$("fIfc").checked;
   $("opcoesMembroAbc").hidden = !musico || !$("fMembroAbc").checked;
+  if($("boxMusicoEmpresas")) $("boxMusicoEmpresas").hidden = empresa;
   if($("t2")) $("t2").textContent = empresa ? "Onde fica a empresa" : "Onde você mora";
 }
+["fIfcBandas", "fAbcProjetos", "fAbcMembros", "fEnmProprietarios", "fMusicoEmpresas"].forEach(id => { if($(id)) $(id).addEventListener("input", mudou); });
 const apelidoDe = n => { const m = String(n || "").match(/^(.*?)\s*(\([^()]*\))$/); return m ? [m[1], " " + m[2]] : [String(n || ""), ""]; };
 function classeDisponibilidade(valor){ return valor === "sim" ? "selo-verde" : valor === "nao" ? "selo-vermelho" : "selo-amarelo"; }
 $("fCategoria").addEventListener("change", () => {
@@ -5729,7 +5801,7 @@ funilCadastro.iniciar();
 <!--
 ================================================================
  CADASTRO DE MÚSICOS — LISTA DE CONTATOS DE MÚSICOS — CHANGELOG
- Arquivo: Cadastro_Musicos_v22.0.html
+ Arquivo: Cadastro_Musicos_v23.0.html
  Dados:   cada cadastro vira um documento na pasta "cadastros" do
           Firestore (Firebase) do projeto, com o WhatsApp (só dígitos)
           como nome e status "pendente",
@@ -5741,6 +5813,15 @@ funilCadastro.iniciar();
           FIREBASE vazio (ou ?demo=1 no endereço) a página não envia
           nada: fica em modo demonstração, como na v1.
 ================================================================
+
+v23.0 — 2026-12-09
+  - Vínculos opcionais por @instagram alinhados com Lista v37.1, Painel v45.0
+    e Regras Firestore v18.0:
+      * IFC: ifcBandas (@banda)
+      * Membro ABC: abcProjetos (@artista/@banda)
+      * Artista/Banda ABC: abcMembros (@integrante)
+      * Empresas ENM: enmProprietarios (@proprietario)
+      * Músicos/Artistas: musicoEmpresas (@empresa)
 
 v22.0 — 2026-12-09
   - Lembrete de cidade repetida no campo de endereço da empresa (ENM):
