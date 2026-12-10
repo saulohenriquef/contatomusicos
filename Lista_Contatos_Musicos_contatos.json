@@ -1138,5 +1138,17 @@
     "instagram": "marteloalenda",
     "whatsapp": "",
     "observacoes": "O último boêmio de Passos."
+  },
+  {
+    "nome": "Eclipse Som e Luz",
+    "categoria": "empresa",
+    "categoriasEmpresa": ["Iluminação / Palco", "Sonorização"],
+    "foto": "eclipse-som-e-luz.jpg",
+    "cidades": ["Passos/MG"],
+    "instrumentos": [],
+    "selos": ["ENM"],
+    "instagram": "eclipsesomeluz",
+    "whatsapp": "",
+    "bio": "Eclipse é uma empresa de sonorização e iluminação realizamos locação de equipamentos para shows peças teatrais, casamentos 15 anos e corporativos"
   }
 ]
